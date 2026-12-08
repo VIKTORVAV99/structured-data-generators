@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { toJsonLd, type StructuredDataSchema } from "structured-data-generators";
-  import { SITE_NAME, SITE_URL } from "$lib/config";
+  import { SITE_NAME, SITE_URL } from "#lib/config.ts";
 
   let {
     title,

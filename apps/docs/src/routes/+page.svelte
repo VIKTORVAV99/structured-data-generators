@@ -4,8 +4,8 @@
     createSoftwareSourceCodeSchema,
     createWebSiteSchema,
   } from "structured-data-generators";
-  import DocsHead from "$lib/components/DocsHead.svelte";
-  import { AUTHOR_NAME, AUTHOR_URL, NPM_URL, REPO_URL, SITE_NAME, SITE_URL } from "$lib/config";
+  import DocsHead from "#lib/components/DocsHead.svelte";
+  import { AUTHOR_NAME, AUTHOR_URL, NPM_URL, REPO_URL, SITE_NAME, SITE_URL } from "#lib/config.ts";
 
   const DESCRIPTION =
     "Type-safe schema.org structured data factories and safe JSON-LD serialization for TypeScript.";

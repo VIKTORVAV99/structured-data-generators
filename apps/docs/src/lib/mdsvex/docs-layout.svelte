@@ -6,9 +6,9 @@
     createNodeRef,
     createWebPageSchema,
   } from "structured-data-generators";
-  import DocsHead from "$lib/components/DocsHead.svelte";
-  import { SITE_NAME, SITE_URL } from "$lib/config";
-  import { sectionLabelFor } from "$lib/nav";
+  import DocsHead from "#lib/components/DocsHead.svelte";
+  import { SITE_NAME, SITE_URL } from "#lib/config.ts";
+  import { sectionLabelFor } from "#lib/nav.ts";
 
   let {
     title,

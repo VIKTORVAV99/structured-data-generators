@@ -10,7 +10,16 @@ updates:
     open-pull-requests-limit: 10
 
   - package-ecosystem: "npm"
-    directories: ["/", "/packages/*", "/apps/*"]
+    directories: ["/", "/packages/*"]
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "09:00"
+      timezone: CET
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "npm"
+    directories: ["/apps/*"]
     schedule:
       interval: "weekly"
       day: "saturday"
@@ -18,6 +27,7 @@ updates:
       timezone: CET
     open-pull-requests-limit: 10
     ignore:
-      # 4.7.5+ requires a dual typescript@6 + tsgo setup; unpin deliberately, not via bump PR
-      - dependency-name: "svelte-check"
-        versions: [">4.7.4"]
+      # SvelteKit 3 needs TS ^6 || ^7.1 and svelte-check needs ^5 || ^6; move docs to TS 7
+      # deliberately once 7.1 is stable and svelte-check accepts it (see CLAUDE.md).
+      - dependency-name: "typescript"
+        versions: [">=7"]

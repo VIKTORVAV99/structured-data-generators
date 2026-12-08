@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { AUTHOR_NAME, AUTHOR_URL, NPM_URL, RELEASES_URL, REPO_URL, SITE_NAME } from "$lib/config";
+  import { AUTHOR_NAME, AUTHOR_URL, NPM_URL, RELEASES_URL, REPO_URL, SITE_NAME } from "#lib/config.ts";
   import "../app.css";
 
   let { children }: { children: Snippet } = $props();
