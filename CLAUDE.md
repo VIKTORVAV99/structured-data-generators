@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm workspaces monorepo (Node ≥ 24, `.node-version` pins 26) for the `structured-data-generators` npm package:
 
 - **packages/structured-data-generators/** — the published package: zero-dependency, ESM-only TypeScript. schema.org interfaces with literal-typed `@type`, `create*Schema` factories, and the `toJsonLd` serializer (escapes `<`, `>`, `&`, U+2028, U+2029 for safe `<script>` embedding).
-- **apps/docs/** — SvelteKit documentation site (adapter-static, fully prerendered, deployed as an assets-only Cloudflare Worker). Depends on the package with a plain `"*"` range (npm has no `workspace:` protocol) and dogfoods it for its own JSON-LD.
+- **apps/docs/** — SvelteKit documentation site (adapter-static, fully prerendered, deployed as an assets-only Cloudflare Worker on the custom domain structured-data-generators.com). Depends on the package with a plain `"*"` range (npm has no `workspace:` protocol) and dogfoods it for its own JSON-LD.
 
 ## Commands
 
