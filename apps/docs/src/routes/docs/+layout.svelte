@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { page } from "$app/state";
-  import { NAV } from "$lib/nav";
+  import { NAV } from "#lib/nav.ts";
 
   let { children }: { children: Snippet } = $props();
 

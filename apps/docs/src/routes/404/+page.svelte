@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DocsHead from "$lib/components/DocsHead.svelte";
+  import DocsHead from "#lib/components/DocsHead.svelte";
 </script>
 
 <DocsHead title="404 · structured-data-generators" description="Page not found." noindex />

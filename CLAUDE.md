@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm workspaces monorepo (Node ≥ 24, `.node-version` pins 26) for the `structured-data-generators` npm package:
 
 - **packages/structured-data-generators/** — the published package: zero-dependency, ESM-only TypeScript. schema.org interfaces with literal-typed `@type`, `create*Schema` factories, and the `toJsonLd` serializer (escapes `<`, `>`, `&`, U+2028, U+2029 for safe `<script>` embedding).
-- **apps/docs/** — SvelteKit documentation site (adapter-static, fully prerendered, deployed as an assets-only Cloudflare Worker on the custom domain structured-data-generators.com). Depends on the package with a plain `"*"` range (npm has no `workspace:` protocol) and dogfoods it for its own JSON-LD.
+- **apps/docs/** — SvelteKit 3 documentation site (adapter-static, fully prerendered, deployed as an assets-only Cloudflare Worker on the custom domain structured-data-generators.com). Depends on the package with a plain `"*"` range (npm has no `workspace:` protocol) and dogfoods it for its own JSON-LD. All Kit and mdsvex config lives in `apps/docs/vite.config.ts`, because Kit 3 refuses to start if a `svelte.config.js` exists. `$lib` is gone; import through the `#lib/*` subpath import in `apps/docs/package.json`, with explicit extensions (`#lib/config.ts`).
 
 ## Commands
 
@@ -42,4 +42,5 @@ Publishing uses **npm OIDC trusted publishing** — there is no NPM_TOKEN secret
 - **oxlint + oxfmt** configs at the repo root cover all workspaces; run them from the root. oxlint prints nothing when clean.
 - **Test runner:** `node --test` with `node:assert/strict` (not bun:test, not vitest).
 - **publint + @arethetypeswrong/cli** validate the packed tarball in CI and in `prepublishOnly`; attw needs `--profile esm-only` or it fails ESM-only packages on node10 noise.
-- **svelte-check is pinned to exactly 4.7.4** (docs workspace): 4.7.5+ refuses to run with TypeScript 7 unless a dual typescript@6 + tsgo-alias setup is added. Revisit the pin when bumping to that setup deliberately.
+- **The docs workspace is on TypeScript 6 (`~6.0.3`), the package on TypeScript 7.** SvelteKit 3 needs TS `^6 || ^7.1`; on 7.0 it warns and skips route type generation. svelte-check accepts only `^5 || ^6`. npm nests Kit, svelte-check and TS 6 under `apps/docs/node_modules`; check with `npm ls typescript`. Dependabot ignores TS ≥ 7 for `/apps/*`. Move docs to TS 7 once 7.1 is stable and a svelte-check release accepts `^7.1`.
+- **mdsvex 1 Markdown is not CommonMark.** In mdsvex, `*x*` is bold, `_x_` is italic and `**x**` is nested bold. oxfmt formats `.md` as CommonMark and rewrites `*x*` to `_x_`, silently turning bold into italics. Write bold as `<strong>…</strong>` in docs pages; both tools leave it alone.

@@ -21,8 +21,8 @@ Because the literals survive, unions like `StructuredDataSchema` discriminate co
 
 Factories add nothing behind your back: no default language, no derived fields. The output object is `{ "@type": ..., ...yourOptions }`, which has two consequences worth knowing:
 
-1. **You own every value.** If you want `inLanguage: "en"`, say so at the call site.
-2. **JSON key order follows your option order.** `JSON.stringify` serializes keys in insertion order, so the emitted bytes are stable and snapshot-friendly. This is a tested guarantee, not an accident.
+1. <strong>You own every value.</strong> If you want `inLanguage: "en"`, say so at the call site.
+2. <strong>JSON key order follows your option order.</strong> `JSON.stringify` serializes keys in insertion order, so the emitted bytes are stable and snapshot-friendly. This is a tested guarantee, not an accident.
 
 ## Identify nodes with @id, connect them with references
 

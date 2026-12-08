@@ -2,6 +2,9 @@
   "name": "docs",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -14,15 +17,16 @@
     "structured-data-generators": "*"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.11",
-    "@sveltejs/kit": "^2.70.2",
-    "@sveltejs/vite-plugin-svelte": "^7.2.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "mdsvex": "^0.12.8",
-    "shiki": "^4.3.1",
-    "svelte": "^5.56.8",
-    "svelte-check": "4.7.4",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.2.4"
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "mdsvex": "^1.2.0",
+    "shiki": "^4.6.1",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2"
   }
 }

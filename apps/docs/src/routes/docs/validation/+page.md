@@ -5,10 +5,10 @@ description: Confirm search engines read what you meant to say.
 
 ## The two validators
 
-- **[Schema.org validator](https://validator.schema.org)** — checks that the JSON-LD parses and the properties exist on their types. Run this first; it accepts a URL or pasted markup.
-- **[Google Rich Results Test](https://search.google.com/test/rich-results)** — checks eligibility for Google's rich result features specifically (articles, breadcrumbs, profile pages, …). Stricter than schema.org about required properties per feature.
+- <strong>[Schema.org validator](https://validator.schema.org)</strong> — checks that the JSON-LD parses and the properties exist on their types. Run this first; it accepts a URL or pasted markup.
+- <strong>[Google Rich Results Test](https://search.google.com/test/rich-results)</strong> — checks eligibility for Google's rich result features specifically (articles, breadcrumbs, profile pages, …). Stricter than schema.org about required properties per feature.
 
-Test the **deployed page by URL**, not pasted source — you want to validate what crawlers actually receive after your framework renders it.
+Test the <strong>deployed page by URL</strong>, not pasted source — you want to validate what crawlers actually receive after your framework renders it.
 
 ## Spot-check from the terminal
 
