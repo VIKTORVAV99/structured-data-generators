@@ -22,7 +22,7 @@
     "oxlint": "^1.97.0",
     "publint": "^0.3.25",
     "typescript": "^7.0.2",
-    "wrangler": "^4.172.0"
+    "wrangler": "^4.172.1"
   },
   "engines": {
     "node": ">=24"
