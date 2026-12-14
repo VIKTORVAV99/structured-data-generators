@@ -25,9 +25,9 @@ const webSiteType = "WebSite" as const;
  */
 export interface PostalAddressSchema {
   "@type": typeof postalAddressType;
-  /** The town or city, such as `"Malmö"`. */
+  /** The town or city, such as `"London"`. */
   addressLocality?: string;
-  /** The country, preferably as a two-letter ISO 3166-1 alpha-2 code such as `"SE"`. */
+  /** The country, preferably as a two-letter ISO 3166-1 alpha-2 code such as `"GB"`. */
   addressCountry?: string;
 }
 
@@ -49,11 +49,11 @@ export interface PlaceSchema {
  * [`addressLocality`](https://schema.org/addressLocality).
  * @param addressCountry - The country, emitted as the address's
  * [`addressCountry`](https://schema.org/addressCountry). schema.org recommends a two-letter
- * ISO 3166-1 alpha-2 code, such as `"SE"`.
+ * ISO 3166-1 alpha-2 code, such as `"GB"`.
  *
  * @example
  * ```ts
- * const place = createPlaceSchema("Malmö", "SE");
+ * const place = createPlaceSchema("London", "GB");
  * ```
  *
  * @see {@link createCountrySchema} when only the country is known
@@ -76,7 +76,7 @@ export const createPlaceSchema = (
  */
 export interface CountrySchema {
   "@type": typeof countryType;
-  /** The country's name, such as `"Sweden"`. */
+  /** The country's name, such as `"United Kingdom"`. */
   name: string;
 }
 
@@ -88,7 +88,7 @@ export interface CountrySchema {
  *
  * @example
  * ```ts
- * const country = createCountrySchema("Sweden");
+ * const country = createCountrySchema("United Kingdom");
  * ```
  *
  * @see {@link createPlaceSchema} for a place with a locality
@@ -129,13 +129,13 @@ export interface OrganizationSchema {
  * @example
  * ```ts
  * const org = createOrganizationSchema({
- *   name: "Electricity Maps",
- *   url: "https://www.electricitymaps.com",
- *   description: "Electricity grid data platform",
- *   location: createPlaceSchema("Copenhagen", "DK"),
+ *   name: "Wikimedia Foundation",
+ *   url: "https://wikimediafoundation.org",
+ *   description: "Nonprofit that hosts Wikipedia",
+ *   location: createPlaceSchema("San Francisco", "US"),
  *   sameAs: [
- *     "https://www.wikidata.org/wiki/Q109023297",
- *     "https://www.linkedin.com/company/electricitymaps/",
+ *     "https://www.wikidata.org/wiki/Q180",
+ *     "https://en.wikipedia.org/wiki/Wikimedia_Foundation",
  *   ],
  * });
  * ```
@@ -158,7 +158,7 @@ export interface EmployeeRoleSchema {
   "@type": typeof employeeRoleType;
   /** The job title in this role, such as `"Software Engineer"`. */
   roleName?: string;
-  /** When the role started, as an ISO 8601 date such as `"2025-07"`. */
+  /** When the role started, as an ISO 8601 date such as `"2024-03"`. */
   startDate?: string;
   /** When the role ended, as an ISO 8601 date. Leave it out for a current role. */
   endDate?: string;
@@ -181,8 +181,8 @@ export interface EmployeeRoleSchema {
  * ```ts
  * const role = createEmployeeRoleSchema({
  *   roleName: "Software Engineer",
- *   startDate: "2025-07",
- *   worksFor: createOrganizationSchema({ name: "Electricity Maps" }),
+ *   startDate: "2024-03",
+ *   worksFor: createOrganizationSchema({ name: "Example Corp" }),
  * });
  * ```
  *
@@ -271,10 +271,10 @@ export interface CollegeOrUniversitySchema {
  * @example
  * ```ts
  * const university = createCollegeOrUniversitySchema({
- *   name: "Halmstad University",
- *   url: "https://www.hh.se",
- *   location: createPlaceSchema("Halmstad", "SE"),
- *   sameAs: ["https://www.wikidata.org/wiki/Q502842"],
+ *   name: "University of Cambridge",
+ *   url: "https://www.cam.ac.uk",
+ *   location: createPlaceSchema("Cambridge", "GB"),
+ *   sameAs: ["https://www.wikidata.org/wiki/Q35794"],
  * });
  * ```
  *
@@ -316,8 +316,8 @@ export interface HighSchoolSchema {
  * @example
  * ```ts
  * const school = createHighSchoolSchema({
- *   name: "Haganässkolan",
- *   location: createPlaceSchema("Älmhult", "SE"),
+ *   name: "Example High School",
+ *   location: createPlaceSchema("Cambridge", "GB"),
  * });
  * ```
  *
@@ -361,13 +361,13 @@ export interface EducationalCredentialSchema {
  * @example
  * ```ts
  * const degree = createEducationalCredentialSchema({
- *   name: "Bachelor of Science in Digital Design and Innovation",
- *   credentialCategory: createDefinedTermSchema({ name: "Degree", termCode: "BSc" }),
+ *   name: "Bachelor of Arts in Mathematics",
+ *   credentialCategory: createDefinedTermSchema({ name: "Degree", termCode: "BA" }),
  *   educationalLevel: "Bachelor",
- *   datePublished: "2025-06",
+ *   datePublished: "2024-06",
  *   recognizedBy: createCollegeOrUniversitySchema({
- *     name: "Halmstad University",
- *     url: "https://www.hh.se",
+ *     name: "University of Cambridge",
+ *     url: "https://www.cam.ac.uk",
  *   }),
  * });
  * ```
@@ -518,21 +518,21 @@ export interface SoftwareSourceCodeSchema {
  * @example
  * ```ts
  * const repo = createSoftwareSourceCodeSchema({
- *   "@id": "https://structured-data-generators.com/#software",
- *   name: "structured-data-generators",
- *   url: "https://structured-data-generators.com",
- *   description: "Typed schema.org factories and safe JSON-LD serialization",
- *   codeRepository: "https://github.com/VIKTORVAV99/structured-data-generators",
+ *   "@id": "https://example.com/#software",
+ *   name: "example-lib",
+ *   url: "https://example.com",
+ *   description: "A small example library",
+ *   codeRepository: "https://github.com/example/example-lib",
  *   programmingLanguage: "TypeScript", // or an array
- *   license: "https://github.com/VIKTORVAV99/structured-data-generators/blob/main/LICENSE",
+ *   license: "https://github.com/example/example-lib/blob/main/LICENSE",
  *   author: createPersonSchema({
- *     "@id": "https://viktor.andersson.tech/#person",
- *     name: "Viktor Andersson",
- *     url: "https://viktor.andersson.tech",
+ *     "@id": "https://example.com/#person",
+ *     name: "Ada Lovelace",
+ *     url: "https://example.com",
  *   }),
  *   sameAs: [
- *     "https://www.npmjs.com/package/structured-data-generators",
- *     "https://github.com/VIKTORVAV99/structured-data-generators",
+ *     "https://www.npmjs.com/package/example-lib",
+ *     "https://github.com/example/example-lib",
  *   ],
  * });
  * ```
@@ -1066,7 +1066,7 @@ export interface WebSiteSchema {
   url: string;
   /** What the site is about. */
   description?: string;
-  /** The site's language as an IETF BCP 47 tag, such as `"en"` or `"sv-SE"`. */
+  /** The site's language as an IETF BCP 47 tag, such as `"en"` or `"en-GB"`. */
   inLanguage?: string;
   /** Who made the site. */
   author?: PersonSchema | OrganizationSchema;
@@ -1082,7 +1082,7 @@ export interface WebSiteSchema {
  * through `isPartOf`.
  *
  * @remarks
- * `inLanguage` takes an IETF BCP 47 language tag, such as `en` or `sv-SE`.
+ * `inLanguage` takes an IETF BCP 47 language tag, such as `en` or `en-GB`.
  *
  * `author` and `publisher` take a full node, or a slim one with just `@id`, `name` and `url` when
  * the full node lives on another page.

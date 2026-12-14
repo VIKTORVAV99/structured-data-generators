@@ -51,14 +51,17 @@ describe("options-bag factories stamp their literal @type", () => {
 
 describe("positional factories", () => {
   it("createPlaceSchema nests a PostalAddress", () => {
-    assert.deepEqual(createPlaceSchema("Malmö", "SE"), {
+    assert.deepEqual(createPlaceSchema("London", "GB"), {
       "@type": "Place",
-      address: { "@type": "PostalAddress", addressLocality: "Malmö", addressCountry: "SE" },
+      address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
     });
   });
 
   it("createCountrySchema", () => {
-    assert.deepEqual(createCountrySchema("Sweden"), { "@type": "Country", name: "Sweden" });
+    assert.deepEqual(createCountrySchema("United Kingdom"), {
+      "@type": "Country",
+      name: "United Kingdom",
+    });
   });
 
   it("createCollectionPageRefSchema", () => {
