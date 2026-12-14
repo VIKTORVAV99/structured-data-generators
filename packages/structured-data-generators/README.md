@@ -60,6 +60,10 @@ Factories stamp `@type` and pass your options through verbatim: no hidden defaul
 - `toJsonLd` returns `"{}"` (and logs the error) if the schema cannot be stringified, so a bad node never breaks the page.
 - Set `inLanguage`, dates, and other locale-specific fields yourself — the factories add nothing behind your back.
 
+## Author
+
+Made by [Viktor Andersson](https://viktor.andersson.tech).
+
 ## License
 
 [MIT](./LICENSE)
