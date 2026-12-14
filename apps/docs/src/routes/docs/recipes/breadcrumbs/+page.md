@@ -5,7 +5,7 @@ description: A BreadcrumbList per route, derived from data you already have.
 
 ## The shape
 
-Pass the trail in order; the factory numbers positions from 1 and turns `url` into the `item` property. The current page goes last, without a `url` — an entry with no `url` gets no `item` key at all, which is exactly what Google's breadcrumb documentation asks for. Every other crumb needs a `url`: Google reports "Missing field 'item'" for a middle crumb without one, so a grouping that has no page of its own can't be a crumb.
+Pass the trail in order; the factory numbers positions from 1 and turns `url` into the `item` property. The current page goes last, without a `url` — an entry with no `url` gets no `item` key at all, which is exactly what Google's breadcrumb documentation asks for.
 
 ```ts
 import { createBreadcrumbListSchema } from "structured-data-generators";
@@ -37,4 +37,4 @@ const tagCrumbs = (tag: string) =>
   ]);
 ```
 
-Ship the breadcrumb list alongside the page's main node as an array — see [Multi-node @graph](/docs/recipes/graph). This site's docs pages emit a two-crumb trail, home then page, because the sidebar sections have no pages of their own; check any docs page's source.
+Ship the breadcrumb list alongside the page's main node as an array — see [Multi-node @graph](/docs/recipes/graph). Every docs page on this site emits its own breadcrumb list; check any page's source.

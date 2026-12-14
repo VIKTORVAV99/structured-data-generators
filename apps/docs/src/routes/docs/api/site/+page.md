@@ -62,7 +62,7 @@ createItemListSchema(["https://example.com/blog/a", "https://example.com/blog/b"
 
 ## createBreadcrumbListSchema
 
-Takes `{ name, url? }` pairs in order. Leave `url` off the last crumb — the current page shouldn't link to itself — and give every other crumb one, or Google reports "Missing field 'item'". See the [breadcrumbs recipe](/docs/recipes/breadcrumbs).
+Takes `{ name, url? }` pairs in order. Leave `url` off the last crumb — the current page shouldn't link to itself. See the [breadcrumbs recipe](/docs/recipes/breadcrumbs).
 
 ```ts
 createBreadcrumbListSchema([
