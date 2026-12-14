@@ -1,13 +1,13 @@
 // Generates the API reference from the package's JSDoc: one page per factory, grouped by
 // `@category`. TypeDoc reads the comments; this script checks they are complete, type-checks and
 // runs every `@example` against the built package, and writes the page data to src/lib/generated/.
-// The docs dev, build and check scripts run it first, so build the package before them.
+// The docs dev, build and check scripts run it first. The root `npm run build` builds the package
+// before them; a docs-only build has no package to run the examples against.
 
 import { Marked } from "marked";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createHighlighter } from "shiki";
-import * as sdg from "structured-data-generators";
 import {
   Application,
   type CommentDisplayPart,
@@ -27,6 +27,15 @@ const PACKAGE_DIR = fileURLToPath(
   new URL("../../../packages/structured-data-generators/", import.meta.url),
 );
 const OUT_DIR = fileURLToPath(new URL("../src/lib/generated/", import.meta.url));
+
+// The examples run against the built package, the way a consumer gets it.
+const sdg = await import("structured-data-generators").catch((error: unknown) => {
+  console.error(
+    `generate-api: can't load the built package: ${String(error).split("\n")[0]}\n` +
+      "Build it first: `npm run build` from the repo root builds the package, then the docs.",
+  );
+  process.exit(1);
+});
 
 /**
  * Each `@category` has a hand-written overview page at its path, with one page per factory below
