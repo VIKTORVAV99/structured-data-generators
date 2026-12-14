@@ -143,7 +143,13 @@ export const createWebPageSchema = (options: Omit<WebPageSchema, "@type">): WebP
 
 export interface SoftwareSourceCodeSchema {
   "@type": typeof softwareSourceCodeType;
+  /**
+   * Canonical identifier for the project node, e.g. "https://example.com/#software".
+   * Other nodes and other sites can reference the same project by this "@id".
+   */
+  "@id"?: string;
   name: string;
+  url?: string; // The project's official homepage (schema.org/url)
   description?: string;
   codeRepository?: string; // URL to the source repository
   programmingLanguage?: string | string[]; // e.g., ["TypeScript", "Svelte"]
@@ -151,6 +157,11 @@ export interface SoftwareSourceCodeSchema {
   license?: string; // URL to the license (e.g., MIT)
   dateCreated?: string;
   dateModified?: string;
+  /**
+   * Reference pages that unambiguously identify the project, e.g. its npm package page or
+   * GitHub repository (schema.org/sameAs). The official homepage belongs in `url`.
+   */
+  sameAs?: string[];
 }
 
 export const createSoftwareSourceCodeSchema = (

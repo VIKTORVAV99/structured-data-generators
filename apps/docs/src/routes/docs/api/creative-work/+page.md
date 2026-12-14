@@ -36,13 +36,21 @@ Describes a code repository — fitting for project pages and portfolio sites.
 
 ```ts
 const repo = createSoftwareSourceCodeSchema({
+  "@id": "https://structured-data-generators.com/#software",
   name: "structured-data-generators",
+  url: "https://structured-data-generators.com",
   description: "Typed schema.org factories and safe JSON-LD serialization",
   codeRepository: "https://github.com/VIKTORVAV99/structured-data-generators",
   programmingLanguage: "TypeScript", // or an array
   license: "https://github.com/VIKTORVAV99/structured-data-generators/blob/main/LICENSE",
   author: person,
+  sameAs: [
+    "https://www.npmjs.com/package/structured-data-generators",
+    "https://github.com/VIKTORVAV99/structured-data-generators",
+  ],
 });
 ```
 
-This page's own head contains exactly this node — view source.
+`name` is required; everything else is optional. `url` is the project's official homepage, `codeRepository` is where the source lives, and `sameAs` lists other pages that identify the project, such as its npm page. Give the node an `@id` when other pages or sites should point at the same project.
+
+The [home page](/)'s head contains this node — view source.

@@ -162,6 +162,21 @@ describe("factories inject nothing and preserve key order", () => {
     );
   });
 
+  it("createSoftwareSourceCodeSchema with @id, url and sameAs", () => {
+    assert.equal(
+      JSON.stringify(
+        createSoftwareSourceCodeSchema({
+          "@id": "https://example.com/#software",
+          name: "n",
+          url: "https://example.com",
+          codeRepository: "https://github.com/o/r",
+          sameAs: ["https://www.npmjs.com/package/n"],
+        }),
+      ),
+      '{"@type":"SoftwareSourceCode","@id":"https://example.com/#software","name":"n","url":"https://example.com","codeRepository":"https://github.com/o/r","sameAs":["https://www.npmjs.com/package/n"]}',
+    );
+  });
+
   it("options keep their literal order: inLanguage first lands right after @type", () => {
     assert.equal(
       JSON.stringify(createArticleSchema({ inLanguage: "en", headline: "h", datePublished: "d" })),
