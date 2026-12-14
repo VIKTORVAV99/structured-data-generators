@@ -18,7 +18,7 @@ npm run check:ci     # tsc --noEmit (package, includes tests/types.test-d.ts) + 
 npm run build        # package (tsc -p tsconfig.build.json → dist/), then docs
 npm run lint         # oxlint from the root (configs live at the root)
 npm run format       # oxfmt from the root
-npm run dev          # build package once, then docs dev server (docs resolve the package via dist/)
+npm run dev          # build package once, generate the API pages, then docs dev server (docs resolve the package via dist/)
 npm run deploy:docs  # wrangler deploy from apps/docs (manual; no CI deploy)
 ```
 
@@ -28,6 +28,7 @@ npm run deploy:docs  # wrangler deploy from apps/docs (manual; no CI deploy)
 - Package tests import `"structured-data-generators"` by name — Node self-reference resolves through the `exports` map to `dist/`, so every test run validates the exports map and the shipped artifact. That's why `npm test` builds first.
 - `tests/types.test-d.ts` holds compile-time assertions; it is checked by `tsc --noEmit` and deliberately not matched by the `node --test` glob.
 - The source is fully erasable TypeScript syntax so `node --test` can run `.ts` test files natively.
+- **The API reference is generated from the package's JSDoc.** `apps/docs/scripts/generate-api.ts` runs TypeDoc on `src/index.ts` and writes one page's data per factory to `apps/docs/src/lib/generated/` (gitignored), served by the `docs/api/[category]/[slug]` route. The docs `dev`, `build` and `check` scripts run it first. Every `create*` export needs a summary whose first paragraph becomes the page's lead and meta description, `@category` matching a title in the script's `CATEGORIES`, and a fenced ` ```ts ` `@example` whose last top-level `const` is the shown output. It also needs a doc comment on every field of its options interface, or `@param` for positional arguments. `@remarks` becomes Notes and `@see` becomes Related. The script type-checks and runs every example against `dist/`, and fails the docs build on a gap or a broken `{@link}`. The category overview pages and `toJsonLd`'s page stay hand-written.
 - The package was extracted from viktorvav99/portfolio's `$lib/seo`; the portfolio consumes it and keeps its own site-specific wrapper (`ROBOTS`, site refs, `SEO.svelte`).
 
 ## Releasing

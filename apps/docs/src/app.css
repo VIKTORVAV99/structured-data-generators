@@ -155,6 +155,46 @@
   vertical-align: top;
 }
 
+/* A factory's fields table holds long identifiers (mainEntityOfPage,
+   EducationalOrganizationSchema), which must never break mid-word. Four columns don't fit a
+   phone, so there each row stacks: the name, then its type and whether it's required, then the
+   description. */
+.prose table.fields td:first-child,
+.prose table.fields td:nth-child(2) code {
+  white-space: nowrap;
+}
+
+@media (width < 40rem) {
+  .prose table.fields thead {
+    display: none;
+  }
+
+  .prose table.fields tr {
+    display: block;
+    padding-block: calc(var(--spacing) * 3);
+    border-bottom: 1px solid var(--color-surface-800);
+  }
+
+  .prose table.fields td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .prose table.fields td:nth-child(2),
+  .prose table.fields td:nth-child(3) {
+    display: inline;
+  }
+
+  .prose table.fields td:nth-child(3)::before {
+    content: " · ";
+  }
+
+  .prose table.fields td:nth-child(4) {
+    margin-top: var(--spacing);
+  }
+}
+
 .prose blockquote {
   border-left: 2px solid var(--color-surface-700);
   padding-left: calc(var(--spacing) * 4);

@@ -1,6 +1,10 @@
+import { API_CATEGORIES } from "#lib/api.ts";
+
 export interface NavLink {
   title: string;
   path: string;
+  /** Leaf pages under a category page, one per factory, shown indented in the sidebar. */
+  children?: NavLink[];
 }
 
 export interface NavSection {
@@ -21,11 +25,12 @@ export const NAV: NavSection[] = [
     label: "API",
     links: [
       { title: "toJsonLd", path: "/docs/api/serialize" },
-      { title: "Site & navigation", path: "/docs/api/site" },
-      { title: "Creative work", path: "/docs/api/creative-work" },
-      { title: "Person", path: "/docs/api/person" },
-      { title: "Organization", path: "/docs/api/organization" },
-      { title: "Education", path: "/docs/api/education" },
+      // One page per factory, generated from the package's JSDoc by scripts/generate-api.ts.
+      ...API_CATEGORIES.map(({ title, path, entries }) => ({
+        title,
+        path,
+        children: entries.map(({ name, path: leaf }) => ({ title: name, path: leaf })),
+      })),
     ],
   },
   {
@@ -39,3 +44,12 @@ export const NAV: NavSection[] = [
     ],
   },
 ];
+
+const TOP_LINKS: NavLink[] = NAV.flatMap((section) => section.links);
+
+/** Every docs page in sidebar order, each category followed by its leaves. */
+export const NAV_PAGES: NavLink[] = TOP_LINKS.flatMap((link) => [link, ...(link.children ?? [])]);
+
+/** The category page a leaf page sits under; undefined for top-level pages. */
+export const parentOf = (path: string): NavLink | undefined =>
+  TOP_LINKS.find((link) => link.children?.some((child) => child.path === path));
