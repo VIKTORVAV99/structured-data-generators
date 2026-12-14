@@ -5,7 +5,7 @@ description: Ship several related nodes in one script tag.
 
 ## Arrays become @graph
 
-A page usually has more than one thing to say — the page's main entity plus breadcrumbs is the common pair. Pass an array and `toJsonLd` wraps it:
+A page usually has more than one thing to say — the page's main entity plus breadcrumbs is the common pair. Pass an array and [`toJsonLd`](/docs/api/serialize) wraps it:
 
 ```ts
 toJsonLd([article, breadcrumbs]);

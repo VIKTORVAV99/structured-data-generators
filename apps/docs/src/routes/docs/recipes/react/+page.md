@@ -5,7 +5,7 @@ description: Render JSON-LD with dangerouslySetInnerHTML — safe here by constr
 
 ## The pattern
 
-React treats a script tag's serialized JSON like any other content, so the string goes in via `dangerouslySetInnerHTML`. That prop name is a deliberate warning label — but `toJsonLd` output cannot contain a raw `<`, `>`, or `&`, so nothing in it can close the tag or start a new one. This is the one place the prop's danger doesn't apply:
+React treats a script tag's serialized JSON like any other content, so the string goes in via `dangerouslySetInnerHTML`. That prop name is a deliberate warning label — but [`toJsonLd`](/docs/api/serialize) output cannot contain a raw `<`, `>`, or `&`, so nothing in it can close the tag or start a new one. This is the one place the prop's danger doesn't apply:
 
 ```tsx
 import { createArticleSchema, toJsonLd } from "structured-data-generators";

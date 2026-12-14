@@ -39,7 +39,7 @@ This works with prerendering: the load runs at build time and the JSON-LD lands 
 
 Svelte escapes text content, which would mangle JSON — so the script tag goes through `{@html}`. Two things make this safe and valid:
 
-1. `toJsonLd` output can't contain `</script>` (or any raw `<`), so the interpolation can't break out.
+1. [`toJsonLd`](/docs/api/serialize) output can't contain `</script>` (or any raw `<`), so the interpolation can't break out.
 2. The closing tag is split (`` `<` + `/script>` ``) so the Svelte compiler doesn't mistake it for the end of the component's own script block.
 
 ```svelte

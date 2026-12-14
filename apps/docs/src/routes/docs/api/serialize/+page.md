@@ -46,3 +46,9 @@ const person = createPersonSchema({ name: "Ada" });
 person.mainEntityOfPage = person as never; // cycle
 toJsonLd(person); // "{}" (and one console.error)
 ```
+
+## Related
+
+- [Multi-node @graph](/docs/recipes/graph): ship several nodes in one script tag
+- [SvelteKit](/docs/recipes/sveltekit) and [React & Next.js](/docs/recipes/react): render the result into the page head
+- [`createNodeRef`](/docs/api/site/create-node-ref): reference a node declared elsewhere in the graph

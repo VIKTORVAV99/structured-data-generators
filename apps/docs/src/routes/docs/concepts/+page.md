@@ -63,6 +63,6 @@ until a value contains user-supplied text:
 JSON.stringify({ review: "nice site </script><script>steal(document.cookie)" });
 ```
 
-That closes your JSON-LD block early and hands the browser a live script tag. `toJsonLd` escapes `<`, `>`, and `&` to `\u003c`, `\u003e`, `\u0026` — valid JSON escapes that parse back to the same characters but can never terminate the element. It also escapes U+2028/U+2029, which are legal in JSON but historically broke JavaScript string contexts.
+That closes your JSON-LD block early and hands the browser a live script tag. [`toJsonLd`](/docs/api/serialize) escapes `<`, `>`, and `&` to `\u003c`, `\u003e`, `\u0026` — valid JSON escapes that parse back to the same characters but can never terminate the element. It also escapes U+2028/U+2029, which are legal in JSON but historically broke JavaScript string contexts.
 
 The escaping is transparent: `JSON.parse(toJsonLd(x))` deep-equals `{ "@context": "https://schema.org/", ...x }`.

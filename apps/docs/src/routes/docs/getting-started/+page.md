@@ -31,7 +31,7 @@ person["@type"]; // typed as the literal "Person"
 
 ## Serialize it
 
-`toJsonLd` wraps the schema with `"@context": "https://schema.org/"` and escapes every character that could break out of a `<script>` tag. Interpolating the result into HTML is safe by construction.
+[`toJsonLd`](/docs/api/serialize) wraps the schema with `"@context": "https://schema.org/"` and escapes every character that could break out of a `<script>` tag. Interpolating the result into HTML is safe by construction.
 
 ```ts
 import { toJsonLd } from "structured-data-generators";
