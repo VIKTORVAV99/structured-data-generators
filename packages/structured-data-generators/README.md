@@ -4,9 +4,9 @@ Type-safe [schema.org](https://schema.org) structured data factories and safe JS
 
 **Docs:** [structured-data-generators.com](https://structured-data-generators.com)
 
-- **Literal-typed factories** — `createPersonSchema(...)["@type"]` is the literal `"Person"`, not `string`, so graphs stay correct at compile time.
-- **Script-safe serializer** — `toJsonLd` escapes `<`, `>`, `&`, U+2028, and U+2029, so the output can be embedded in a `<script type="application/ld+json">` tag without breaking out of it.
-- **Zero dependencies, ESM-only, framework-agnostic** — plain TypeScript; works in any runtime or framework.
+- **Literal-typed factories:** `createPersonSchema(...)["@type"]` is the literal `"Person"`, not `string`, so graphs stay correct at compile time.
+- **Script-safe serializer:** `toJsonLd` escapes `<`, `>`, `&`, U+2028, and U+2029, so the output can be embedded in a `<script type="application/ld+json">` tag without breaking out of it.
+- **Zero dependencies, ESM-only, framework-agnostic:** plain TypeScript that works in any runtime or framework.
 
 ## Install
 
@@ -51,14 +51,14 @@ const ref = createNodeRef("https://example.com/#website");
 
 ## What's included
 
-Factories for `Person`, `Organization`, `WebSite`, `WebPage`, `Article`/`BlogPosting`/`NewsArticle`, `ProfilePage`, `CollectionPage`, `ItemList`, `BreadcrumbList`, `SoftwareSourceCode`, `Place`, `Country`, `DefinedTerm`, `EmployeeRole`, and educational organization/credential types — plus the `StructuredDataSchema` union and the `toJsonLd` serializer.
+Factories for `Person`, `Organization`, `WebSite`, `WebPage`, `Article`/`BlogPosting`/`NewsArticle`, `ProfilePage`, `CollectionPage`, `ItemList`, `BreadcrumbList`, `SoftwareSourceCode`, `Place`, `Country`, `DefinedTerm`, `EmployeeRole`, and educational organization/credential types. It also exports the `StructuredDataSchema` union and the `toJsonLd` serializer.
 
 Factories stamp `@type` and pass your options through verbatim: no hidden defaults, and JSON key order follows your option order (useful when snapshot-testing emitted markup).
 
 ## Notes
 
 - `toJsonLd` returns `"{}"` (and logs the error) if the schema cannot be stringified, so a bad node never breaks the page.
-- Set `inLanguage`, dates, and other locale-specific fields yourself — the factories add nothing behind your back.
+- Set `inLanguage`, dates, and other locale-specific fields yourself. The factories add nothing behind your back.
 
 ## Author
 
