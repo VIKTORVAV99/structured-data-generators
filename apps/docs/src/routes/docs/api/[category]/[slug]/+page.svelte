@@ -7,17 +7,17 @@
   const api = $derived(data.api);
 </script>
 
-<DocsLayout title={api.name} description={api.description}>
+<DocsLayout title={api.name} description={api.description} identifier>
   {@html api.introHtml}
 
   <h2>Signature</h2>
   {@html api.signatureHtml}
 
-  <h2>{api.fieldsHeading}</h2>
+  <h2>{api.takesOptions ? "Fields" : "Parameters"}</h2>
   <table class="fields">
     <thead>
       <tr>
-        <th>{api.fieldsHeading === "Fields" ? "Field" : "Parameter"}</th>
+        <th>{api.takesOptions ? "Field" : "Parameter"}</th>
         <th>Type</th>
         <th>Required</th>
         <th>Description</th>
@@ -31,11 +31,7 @@
             {:else}<code>{field.name}</code>{/if}
           </td>
           <td>{@html field.typeHtml}</td>
-          <td>
-            <!-- A phone has no header row to say what "Yes" means; see app.css. -->
-            <span class="max-sm:hidden">{field.required ? "Yes" : "No"}</span>
-            <span class="sm:hidden">{field.required ? "Required" : "Optional"}</span>
-          </td>
+          <td>{field.required ? "Required" : "Optional"}</td>
           <td>{@html field.descriptionHtml}</td>
         </tr>
       {/each}

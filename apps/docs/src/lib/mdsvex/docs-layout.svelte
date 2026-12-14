@@ -14,10 +14,13 @@
   let {
     title,
     description,
+    identifier = false,
     children,
   }: {
     title: string;
     description: string;
+    /** The title is a code identifier, such as a factory's name. */
+    identifier?: boolean;
     children?: Snippet;
   } = $props();
 
@@ -44,7 +47,7 @@
 <DocsHead title={`${title} · ${SITE_NAME}`} {description} {structuredData} />
 
 <article class="prose">
-  <h1>{#if title.includes(" ")}{title}{:else}<Identifier name={title} />{/if}</h1>
+  <h1>{#if identifier}<Identifier name={title} />{:else}{title}{/if}</h1>
   <p class="-mt-2 mb-8 text-lg text-surface-400">{description}</p>
   {@render children?.()}
 </article>

@@ -6,7 +6,7 @@ import generated from "#lib/generated/api.json";
 export interface ApiEntry {
   name: string;
   path: string;
-  /** The first paragraph of the factory's summary. */
+  /** The summary's first paragraph, lowercased to follow the name: "createX builds a …". */
   leadHtml: string;
 }
 
@@ -28,13 +28,18 @@ export interface ApiField {
 }
 
 /** A factory's page. */
-export interface ApiPage extends ApiEntry {
-  /** The lead as plain text, for the meta description. */
+export interface ApiPage {
+  /** The route's `[category]` param. */
+  category: string;
+  /** The route's `[slug]` param. */
+  slug: string;
+  name: string;
+  /** The summary's first paragraph as plain text, for the meta description. */
   description: string;
   introHtml: string;
   signatureHtml: string;
-  /** "Fields" for an options object, "Parameters" for positional arguments. */
-  fieldsHeading: string;
+  /** Whether `fields` lists an options object's properties, rather than positional parameters. */
+  takesOptions: boolean;
   fields: ApiField[];
   exampleHtml: string;
   outputHtml: string;

@@ -3,14 +3,9 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { mdsvex } from "mdsvex";
-import { createHighlighter } from "shiki";
 import { defineConfig } from "vite";
 
-const shikiHighlighter = await createHighlighter({
-  themes: ["github-dark"],
-  langs: ["javascript", "typescript", "tsx", "svelte", "html", "bash", "json"],
-});
-const loadedLangs = new Set(shikiHighlighter.getLoadedLanguages());
+import { highlight } from "./src/lib/highlight.ts";
 
 export default defineConfig({
   plugins: [
@@ -25,11 +20,7 @@ export default defineConfig({
       highlight: (code, { lang, inline }) =>
         inline
           ? null
-          : "<!-- svelte-ignore a11y_no_noninteractive_tabindex -->" +
-            shikiHighlighter.codeToHtml(code, {
-              lang: loadedLangs.has(lang) ? lang : "text",
-              theme: "github-dark",
-            }),
+          : `<!-- svelte-ignore a11y_no_noninteractive_tabindex -->${highlight(code, lang)}`,
     }),
     sveltekit({
       extensions: [".svelte", ".md"],

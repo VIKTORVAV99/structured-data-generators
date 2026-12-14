@@ -10,13 +10,12 @@ import type { EntryGenerator, PageServerLoad } from "./$types";
 const API_PAGES: ApiPage[] = generated;
 
 export const entries: EntryGenerator = () =>
-  API_PAGES.map(({ path }) => {
-    const [category = "", slug = ""] = path.split("/").slice(-2);
-    return { category, slug };
-  });
+  API_PAGES.map(({ category, slug }) => ({ category, slug }));
 
 export const load: PageServerLoad = ({ params }) => {
-  const api = API_PAGES.find(({ path }) => path === `/docs/api/${params.category}/${params.slug}`);
+  const api = API_PAGES.find(
+    ({ category, slug }) => category === params.category && slug === params.slug,
+  );
   if (!api) error(404, "Not found");
   return { api };
 };

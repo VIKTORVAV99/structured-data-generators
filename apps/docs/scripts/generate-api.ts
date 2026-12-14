@@ -7,20 +7,21 @@
 import { Marked } from "marked";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createHighlighter } from "shiki";
 import {
   Application,
   type CommentDisplayPart,
   type DeclarationReflection,
+  type ParameterReflection,
   Reflection,
   ReflectionKind,
   type SomeType,
 } from "typedoc";
 import ts from "typescript";
 
-import type { ApiCategory, ApiField, ApiPage } from "../src/lib/api.ts";
+import type { ApiCategory, ApiEntry, ApiField, ApiPage } from "../src/lib/api.ts";
 
 import { SITE_URL } from "../src/lib/config.ts";
+import { highlight } from "../src/lib/highlight.ts";
 
 const DOCS_DIR = fileURLToPath(new URL("..", import.meta.url));
 const PACKAGE_DIR = fileURLToPath(
@@ -37,16 +38,19 @@ const sdg = await import("structured-data-generators").catch((error: unknown) =>
   process.exit(1);
 });
 
+/** The `docs/api/[category]/[slug]` route serves the generated pages. */
+const API_PATH = "/docs/api";
+
 /**
- * Each `@category` has a hand-written overview page at its path, with one page per factory below
- * it. The order here is the sidebar's.
+ * Each `@category` has a hand-written overview page at `${API_PATH}/${slug}`, with one page per
+ * factory below it. The order here is the sidebar's.
  */
 const CATEGORIES = [
-  { title: "Site & navigation", path: "/docs/api/site" },
-  { title: "Creative work", path: "/docs/api/creative-work" },
-  { title: "Person", path: "/docs/api/person" },
-  { title: "Organization", path: "/docs/api/organization" },
-  { title: "Education", path: "/docs/api/education" },
+  { title: "Site & navigation", slug: "site" },
+  { title: "Creative work", slug: "creative-work" },
+  { title: "Person", slug: "person" },
+  { title: "Organization", slug: "organization" },
+  { title: "Education", slug: "education" },
 ];
 
 /** Exports documented on a hand-written page instead of a generated one. */
@@ -87,13 +91,20 @@ const categoryOf = new Map(
 
 const slugOf = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
+/** The route params of each generated page. */
+const routeOf = new Map<string, { category: string; slug: string }>();
 /** Page path per documented function. */
 const pagePath = new Map(Object.entries(HAND_WRITTEN));
 for (const fn of functions) {
   if (pagePath.has(fn.name)) continue;
   const category = CATEGORIES.find(({ title }) => title === categoryOf.get(fn.name));
-  if (category) pagePath.set(fn.name, `${category.path}/${slugOf(fn.name)}`);
-  else fail(fn.name, `needs @category, one of: ${CATEGORIES.map(({ title }) => title).join(", ")}`);
+  if (!category) {
+    fail(fn.name, `needs @category, one of: ${CATEGORIES.map(({ title }) => title).join(", ")}`);
+    continue;
+  }
+  const route = { category: category.slug, slug: slugOf(fn.name) };
+  routeOf.set(fn.name, route);
+  pagePath.set(fn.name, `${API_PATH}/${route.category}/${route.slug}`);
 }
 
 /** An interface links to the page of the factory that returns it. */
@@ -111,10 +122,7 @@ const hrefOf = (target: Reflection): string | undefined =>
 
 // ─── Comments to Markdown and HTML ───────────────────────────────────────────────────────────────
 
-/**
- * Joins TypeDoc comment parts into Markdown, turning `{@link}` tags into site links. Links to this
- * site become relative, so the prerender crawler checks them; URLs inside code stay as written.
- */
+/** Joins TypeDoc comment parts into Markdown, turning `{@link}` tags into site links. */
 const toMarkdown = (where: string, parts: readonly CommentDisplayPart[]): string =>
   parts
     .map((part) => {
@@ -125,7 +133,6 @@ const toMarkdown = (where: string, parts: readonly CommentDisplayPart[]): string
       return href ? `[\`${part.text}\`](${href})` : `\`${part.text}\``;
     })
     .join("")
-    .replaceAll(`](${SITE_URL}/`, "](/")
     .trim();
 
 /** Markdown to plain text, for meta descriptions. */
@@ -136,19 +143,14 @@ const toPlainText = (markdown: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-const SHIKI_THEME = "github-dark"; // Same theme as the mdsvex pages in vite.config.ts.
-const highlighter = await createHighlighter({
-  themes: [SHIKI_THEME],
-  langs: ["typescript", "json"],
-});
-const highlight = (code: string, lang: string): string =>
-  highlighter.codeToHtml(code, {
-    lang: highlighter.getLoadedLanguages().includes(lang) ? lang : "text",
-    theme: SHIKI_THEME,
-  });
-
 const marked = new Marked({
-  renderer: { code: ({ text, lang }) => highlight(text, lang ?? "text") },
+  // Links to this site become relative, so the prerender crawler checks them.
+  walkTokens: (token) => {
+    if (token.type === "link" && token.href.startsWith(`${SITE_URL}/`)) {
+      token.href = token.href.slice(SITE_URL.length);
+    }
+  },
+  renderer: { code: ({ text, lang }) => highlight(text, lang) },
 });
 const toHtml = (markdown: string): string => marked.parse(markdown, { async: false });
 const toInlineHtml = (markdown: string): string => marked.parseInline(markdown, { async: false });
@@ -165,10 +167,6 @@ const memberSource = (name: string, optional: boolean, type: SomeType | undefine
 /** A type as TypeScript source, for signatures. */
 const typeSource = (type: SomeType): string => {
   switch (type.type) {
-    case "intrinsic":
-      return type.name;
-    case "literal":
-      return typeof type.value === "string" ? JSON.stringify(type.value) : String(type.value);
     case "reference":
       return type.typeArguments?.length
         ? `${type.name}<${type.typeArguments.map(typeSource).join(", ")}>`
@@ -201,14 +199,12 @@ const orList = (items: string[]): string =>
 const typeMarkdown = (type: SomeType): string => {
   const code = `\`${typeSource(type)}\``;
   switch (type.type) {
-    case "reference": {
-      const href = type.reflection && typePath.get(type.reflection.name);
-      return href ? `[${code}](${href})` : code;
-    }
+    case "reference":
     case "array": {
-      const element = type.elementType;
+      // An array links where its element type does.
+      const target = type.type === "array" ? type.elementType : type;
       const href =
-        element.type === "reference" && element.reflection && typePath.get(element.reflection.name);
+        target.type === "reference" && target.reflection ? hrefOf(target.reflection) : undefined;
       return href ? `[${code}](${href})` : code;
     }
     case "union": {
@@ -243,51 +239,44 @@ interface Row {
   doc: readonly CommentDisplayPart[] | undefined;
 }
 
+/** A row for an options property or a positional parameter. */
+const row = (member: DeclarationReflection | ParameterReflection): Row => ({
+  name: member.name,
+  type: member.type,
+  optional: member.flags.isOptional,
+  doc: member.comment?.summary,
+});
+
 /**
  * The properties of an options-bag type such as `Omit<PersonSchema, "@type">`, or undefined when
- * the type isn't one. A property without its own comment falls back to the omitted interface's.
+ * the type isn't one.
  */
-const optionsRows = (type: SomeType, base?: DeclarationReflection): Row[] | undefined => {
-  const row = (member: DeclarationReflection): Row => ({
-    name: member.name,
-    type: member.type,
-    optional: member.flags.isOptional,
-    doc: (member.comment ?? base?.getChildByName(member.name)?.comment)?.summary,
-  });
+const optionsRows = (type: SomeType): Row[] | undefined => {
   switch (type.type) {
     case "reflection":
       return (type.declaration.children ?? []).map(row);
     case "intersection": {
-      const omitted = type.types.find((part) => part.type === "reference" && part.name === "Omit");
-      const omittedBase =
-        omitted?.type === "reference" ? omittedInterface(omitted.typeArguments) : undefined;
-      const parts = type.types.map((part) => optionsRows(part, omittedBase ?? base));
+      const parts = type.types.map(optionsRows);
       return parts.every((part) => part !== undefined) ? parts.flat() : undefined;
     }
     case "reference": {
-      if (type.name !== "Omit") return undefined;
-      const iface = omittedInterface(type.typeArguments);
-      const keys = type.typeArguments?.[1];
+      // `Omit<Interface, Keys>`: the interface's properties, minus the keys.
+      const [target, keys] = type.typeArguments ?? [];
+      if (type.name !== "Omit" || target?.type !== "reference") return undefined;
+      const iface = target.reflection;
+      if (!iface?.kindOf(ReflectionKind.Interface)) return undefined;
       const omit = new Set(
         (keys?.type === "union" ? keys.types : keys ? [keys] : [])
           .filter((key) => key.type === "literal")
           .map((key) => String(key.value)),
       );
-      return iface?.children?.filter(({ name }) => !omit.has(name)).map(row);
+      return (iface as DeclarationReflection).children
+        ?.filter(({ name }) => !omit.has(name))
+        .map(row);
     }
     default:
       return undefined;
   }
-};
-
-/** The interface in `Omit<Interface, Keys>`. */
-const omittedInterface = (
-  typeArguments: SomeType[] | undefined,
-): DeclarationReflection | undefined => {
-  const target = typeArguments?.[0];
-  return target?.type === "reference" && target.reflection?.kindOf(ReflectionKind.Interface)
-    ? (target.reflection as DeclarationReflection)
-    : undefined;
 };
 
 /** JSON-LD keywords first, then source order. */
@@ -347,6 +336,7 @@ const runExample = (code: string, result: string): unknown => {
 
 const examples = new Map<string, string>();
 const pages: ApiPage[] = [];
+const entries: { category: string; entry: ApiEntry }[] = [];
 
 for (const fn of functions) {
   const signature = fn.signatures?.[0];
@@ -358,7 +348,9 @@ for (const fn of functions) {
   }
 
   const [lead = "", ...rest] = toMarkdown(fn.name, comment.summary).split(/\n{2,}/);
-  if (!lead) fail(fn.name, "needs a summary");
+  // The category page lists it as "createPersonSchema builds a …", lowercasing the first letter.
+  if (!/^[A-Z][a-z]/.test(lead))
+    fail(fn.name, 'needs a summary that starts with a word, such as "Builds"');
 
   const exampleMarkdown = toMarkdown(fn.name, comment.getTag("@example")?.content ?? []);
   const exampleCode = /^```(?:ts|typescript)\n([\s\S]*?)\n```$/m.exec(exampleMarkdown)?.[1];
@@ -371,7 +363,8 @@ for (const fn of functions) {
     continue;
   }
   examples.set(fn.name, exampleCode);
-  if (fn.name in HAND_WRITTEN) continue;
+  const route = routeOf.get(fn.name);
+  if (!route) continue; // A hand-written page.
 
   let output: unknown;
   try {
@@ -384,14 +377,7 @@ for (const fn of functions) {
   const [only] = signature.parameters ?? [];
   const options =
     signature.parameters?.length === 1 && only?.type ? optionsRows(only.type) : undefined;
-  const rows: Row[] =
-    options ??
-    (signature.parameters ?? []).map((parameter) => ({
-      name: parameter.name,
-      type: parameter.type,
-      optional: parameter.flags.isOptional,
-      doc: parameter.comment?.summary,
-    }));
+  const rows = options ?? (signature.parameters ?? []).map(row);
   const fields: ApiField[] = rows.sort(byKeywordFirst).map((row) => {
     const description = toMarkdown(fn.name, row.doc ?? []);
     if (!description)
@@ -420,18 +406,25 @@ for (const fn of functions) {
   const see = toMarkdown(fn.name, comment.getTag("@see")?.content ?? []);
 
   pages.push({
+    ...route,
     name: fn.name,
-    path,
     description: toPlainText(lead),
-    leadHtml: toInlineHtml(lead),
     introHtml: toHtml(rest.join("\n\n")),
     signatureHtml: highlight(signatureSource, "typescript"),
-    fieldsHeading: options ? "Fields" : "Parameters",
+    takesOptions: options !== undefined,
     fields,
     exampleHtml: highlight(exampleCode, "typescript"),
     outputHtml: highlight(JSON.stringify(output, null, 2), "json"),
     remarksHtml: remarks ? toHtml(remarks) : "",
     seeHtml: see ? toHtml(see.startsWith("- ") ? see : `- ${see}`) : "",
+  });
+  entries.push({
+    category: route.category,
+    entry: {
+      name: fn.name,
+      path,
+      leadHtml: toInlineHtml(lead.replace(/^[A-Z]/, (c) => c.toLowerCase())),
+    },
   });
 }
 
@@ -444,13 +437,13 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-const categories: ApiCategory[] = CATEGORIES.map(({ title, path }) => ({
+const categories: ApiCategory[] = CATEGORIES.map(({ title, slug }) => ({
   title,
-  path,
-  entries: pages
-    .filter((page) => page.path.startsWith(`${path}/`))
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map(({ name, path: pagePath, leadHtml }) => ({ name, path: pagePath, leadHtml })),
+  path: `${API_PATH}/${slug}`,
+  entries: entries
+    .filter(({ category }) => category === slug)
+    .map(({ entry }) => entry)
+    .sort((a, b) => a.name.localeCompare(b.name)),
 }));
 
 mkdirSync(OUT_DIR, { recursive: true });

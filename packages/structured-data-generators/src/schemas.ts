@@ -51,17 +51,14 @@ export interface PlaceSchema {
  * [`addressCountry`](https://schema.org/addressCountry). schema.org recommends a two-letter
  * ISO 3166-1 alpha-2 code, such as `"SE"`.
  *
- * @remarks
- * Use it for an organization's `location`, an educational organization's `location`, and a
- * person's `homeLocation` or `birthPlace`.
- *
  * @example
  * ```ts
  * const place = createPlaceSchema("Malmö", "SE");
  * ```
  *
  * @see {@link createCountrySchema} when only the country is known
- * @see {@link createOrganizationSchema}, which takes a place as `location`
+ * @see {@link createOrganizationSchema} and {@link createEducationalOrganizationSchema}, which take a
+ * place as `location`
  * @see {@link createPersonSchema}, which takes a place as `homeLocation` or `birthPlace`
  *
  * @category Organization
@@ -88,10 +85,6 @@ export interface CountrySchema {
  * as a person's `birthPlace`.
  *
  * @param name - The country's name, emitted as [`name`](https://schema.org/name).
- *
- * @remarks
- * Use it where a country is the right granularity. When you know the locality too, use
- * {@link createPlaceSchema} instead.
  *
  * @example
  * ```ts
@@ -131,8 +124,6 @@ export interface OrganizationSchema {
  * publisher or a company.
  *
  * @remarks
- * `location` takes a plain string or a {@link PlaceSchema}; prefer the structured form.
- *
  * `sameAs` with a Wikidata entry is the strongest disambiguation signal you can send.
  *
  * @example
@@ -660,7 +651,7 @@ export const createPersonSchema = (options: Omit<PersonSchema, "@type">): Person
  * [`NewsArticle`](https://schema.org/NewsArticle), as built by {@link createArticleSchema}.
  */
 export interface ArticleSchema {
-  /** The article type. {@link createArticleSchema} defaults it to `"BlogPosting"`. */
+  /** The article type. */
   "@type": "Article" | "BlogPosting" | "NewsArticle";
   /** The article's title. */
   headline: string;
@@ -747,7 +738,10 @@ export interface ArticleSchema {
  * @category Creative work
  */
 export const createArticleSchema = (
-  options: Omit<ArticleSchema, "@type"> & { "@type"?: "Article" | "BlogPosting" | "NewsArticle" },
+  options: Omit<ArticleSchema, "@type"> & {
+    /** The article type. Defaults to `"BlogPosting"`. */
+    "@type"?: "Article" | "BlogPosting" | "NewsArticle";
+  },
 ): ArticleSchema => ({
   "@type": options["@type"] || blogPostingType,
   ...options,
@@ -938,17 +932,13 @@ export interface DefinedTermSchema {
  * Builds a schema.org [`DefinedTerm`](https://schema.org/DefinedTerm), a named term with an
  * optional code.
  *
- * @remarks
- * Use it for a credential's `credentialCategory` and a {@link CollectionPageSchema}'s `about`,
- * such as a tag page's tag.
- *
  * @example
  * ```ts
  * const term = createDefinedTermSchema({ name: "TypeScript", termCode: "ts" });
  * ```
  *
  * @see {@link createEducationalCredentialSchema}, which takes a term as `credentialCategory`
- * @see {@link createCollectionPageSchema}, which takes a term as `about`
+ * @see {@link createCollectionPageSchema}, which takes a term as `about`, such as a tag page's tag
  *
  * @category Education
  */
