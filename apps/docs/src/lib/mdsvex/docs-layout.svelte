@@ -8,7 +8,6 @@
   } from "structured-data-generators";
   import DocsHead from "#lib/components/DocsHead.svelte";
   import { SITE_NAME, SITE_URL } from "#lib/config.ts";
-  import { sectionLabelFor } from "#lib/nav.ts";
 
   let {
     title,
@@ -21,18 +20,15 @@
   } = $props();
 
   const pageUrl = $derived(SITE_URL + page.url.pathname.replace(/\/$/, ""));
-  const section = $derived(sectionLabelFor(page.url.pathname.replace(/\/$/, "")));
   const structuredData = $derived([
     createWebPageSchema({
       "@id": pageUrl,
       url: pageUrl,
       isPartOf: createNodeRef(`${SITE_URL}/#website`),
     }),
-    createBreadcrumbListSchema([
-      { name: SITE_NAME, url: SITE_URL },
-      ...(section ? [{ name: section }] : []),
-      { name: title },
-    ]),
+    // Sidebar sections have no pages of their own, so they can't be crumbs:
+    // Google requires an item URL on every crumb except the last.
+    createBreadcrumbListSchema([{ name: SITE_NAME, url: SITE_URL }, { name: title }]),
   ]);
 </script>
 

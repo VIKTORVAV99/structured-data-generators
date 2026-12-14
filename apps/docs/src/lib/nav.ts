@@ -39,7 +39,3 @@ export const NAV: NavSection[] = [
     ],
   },
 ];
-
-/** Section label for a docs path, used for breadcrumb middles. */
-export const sectionLabelFor = (pathname: string): string | undefined =>
-  NAV.find((section) => section.links.some((link) => link.path === pathname))?.label;
