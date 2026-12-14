@@ -26,12 +26,15 @@
       author,
     }),
     createSoftwareSourceCodeSchema({
+      "@id": `${SITE_URL}/#software`,
       name: SITE_NAME,
+      url: SITE_URL,
       description: DESCRIPTION,
       codeRepository: REPO_URL,
       programmingLanguage: "TypeScript",
       license: `${REPO_URL}/blob/main/LICENSE`,
       author,
+      sameAs: [NPM_URL, REPO_URL],
     }),
   ];
 </script>

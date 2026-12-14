@@ -60,4 +60,4 @@ const website = createWebSiteSchema({
 
 Consumers that merge JSON-LD by `@id` — Google's knowledge graph pipeline does — connect every article, the website, and the profile page to the same entity. One biography to maintain, referenced from everywhere.
 
-This is the exact pattern behind [viktor.andersson.tech](https://viktor.andersson.tech)'s structured data, where this package was extracted from.
+This is the exact pattern behind [viktor.andersson.tech's structured data](https://viktor.andersson.tech/about), where this package was extracted from.

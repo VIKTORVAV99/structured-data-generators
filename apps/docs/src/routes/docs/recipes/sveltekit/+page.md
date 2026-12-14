@@ -56,4 +56,4 @@ Svelte escapes text content, which would mangle JSON — so the script tag goes 
 
 ## Wrap it once
 
-Most sites put that `{@html}` line in a small `SEO.svelte`/`Head.svelte` component together with title, description, canonical, and Open Graph tags, and give every page one head component. [viktor.andersson.tech](https://viktor.andersson.tech) and this docs site both follow that pattern.
+Most sites put that `{@html}` line in a small `SEO.svelte`/`Head.svelte` component together with title, description, canonical, and Open Graph tags, and give every page one head component. [viktor.andersson.tech](https://viktor.andersson.tech/blog/website-stack) and this docs site both follow that pattern.
