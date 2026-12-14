@@ -5,7 +5,7 @@ description: Build schemas in load functions and render them through svelte:head
 
 ## Build the schema where the data lives
 
-Schemas are plain data — build them in `+page.server.ts` (or `+page.ts`) next to the content they describe, and pass them through `data`:
+Schemas are plain data. Build them in `+page.server.ts` (or `+page.ts`) next to the content they describe, and pass them through `data`:
 
 ```ts
 // +page.server.ts
@@ -37,7 +37,7 @@ This works with prerendering: the load runs at build time and the JSON-LD lands 
 
 ## Render it in the head
 
-Svelte escapes text content, which would mangle JSON — so the script tag goes through `{@html}`. Two things make this safe and valid:
+Svelte escapes text content, which would mangle JSON, so the script tag goes through `{@html}`. Two things make this safe and valid:
 
 1. [`toJsonLd`](/docs/api/serialize) output can't contain `</script>` (or any raw `<`), so the interpolation can't break out.
 2. The closing tag is split (`` `<` + `/script>` ``) so the Svelte compiler doesn't mistake it for the end of the component's own script block.

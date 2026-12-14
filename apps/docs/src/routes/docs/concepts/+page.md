@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: The three ideas behind the API — literal types, verbatim options, and safe serialization.
+description: "The three ideas behind the API: literal types, verbatim options, and safe serialization."
 ---
 
 ## Factories stamp a literal @type
@@ -12,7 +12,7 @@ const org = createOrganizationSchema({ name: "Acme" });
 // org["@type"] is the literal "Organization"
 
 createPersonSchema({ "@type": "Person", name: "x" });
-// type error — options exclude "@type"; the factory owns it
+// type error: the factory owns "@type", so options exclude it
 ```
 
 Because the literals survive, unions like `StructuredDataSchema` discriminate correctly, and passing the wrong node where a `PersonSchema` is expected fails at compile time.
@@ -26,7 +26,7 @@ Factories add nothing behind your back: no default language, no derived fields. 
 
 ## Identify nodes with @id, connect them with references
 
-Give long-lived entities an `@id` — a URL you control, conventionally with a fragment:
+Give long-lived entities an `@id`. Use a URL you control, conventionally with a fragment:
 
 ```ts
 const person = createPersonSchema({
@@ -47,11 +47,11 @@ const article = createArticleSchema({
 });
 ```
 
-Consumers that understand JSON-LD (Google does) resolve the reference to the full node — even one declared on a different page of your site. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
+Consumers that understand JSON-LD (Google does) resolve the reference to the full node, even one declared on a different page of your site. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
 
 ## Why the serializer escapes
 
-A `<script>` element ends at the first `</script>` sequence — including one inside a JSON string. This is fine:
+A `<script>` element ends at the first `</script>` sequence, even one inside a JSON string. This is fine:
 
 ```ts
 JSON.stringify({ name: "Ada" });
@@ -63,6 +63,6 @@ until a value contains user-supplied text:
 JSON.stringify({ review: "nice site </script><script>steal(document.cookie)" });
 ```
 
-That closes your JSON-LD block early and hands the browser a live script tag. [`toJsonLd`](/docs/api/serialize) escapes `<`, `>`, and `&` to `\u003c`, `\u003e`, `\u0026` — valid JSON escapes that parse back to the same characters but can never terminate the element. It also escapes U+2028/U+2029, which are legal in JSON but historically broke JavaScript string contexts.
+That closes your JSON-LD block early and hands the browser a live script tag. [`toJsonLd`](/docs/api/serialize) escapes `<`, `>`, and `&` to `\u003c`, `\u003e`, and `\u0026`. These are valid JSON escapes that parse back to the same characters but can never terminate the element. It also escapes U+2028/U+2029, which are legal in JSON but historically broke JavaScript string contexts.
 
 The escaping is transparent: `JSON.parse(toJsonLd(x))` deep-equals `{ "@context": "https://schema.org/", ...x }`.

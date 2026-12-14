@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 npm workspaces monorepo (Node ≥ 24, `.node-version` pins 26) for the `structured-data-generators` npm package:
 
-- **packages/structured-data-generators/** — the published package: zero-dependency, ESM-only TypeScript. schema.org interfaces with literal-typed `@type`, `create*Schema` factories, and the `toJsonLd` serializer (escapes `<`, `>`, `&`, U+2028, U+2029 for safe `<script>` embedding).
-- **apps/docs/** — SvelteKit 3 documentation site (adapter-static, fully prerendered, deployed as an assets-only Cloudflare Worker on the custom domain structured-data-generators.com). Depends on the package with a plain `"*"` range (npm has no `workspace:` protocol) and dogfoods it for its own JSON-LD. All Kit and mdsvex config lives in `apps/docs/vite.config.ts`, because Kit 3 refuses to start if a `svelte.config.js` exists. `$lib` is gone; import through the `#lib/*` subpath import in `apps/docs/package.json`, with explicit extensions (`#lib/config.ts`).
+- **packages/structured-data-generators/** is the published package: zero-dependency, ESM-only TypeScript. schema.org interfaces with literal-typed `@type`, `create*Schema` factories, and the `toJsonLd` serializer (escapes `<`, `>`, `&`, U+2028, U+2029 for safe `<script>` embedding).
+- **apps/docs/** is the SvelteKit 3 documentation site (adapter-static, fully prerendered, deployed as an assets-only Cloudflare Worker on the custom domain structured-data-generators.com). Depends on the package with a plain `"*"` range (npm has no `workspace:` protocol) and dogfoods it for its own JSON-LD. All Kit and mdsvex config lives in `apps/docs/vite.config.ts`, because Kit 3 refuses to start if a `svelte.config.js` exists. `$lib` is gone; import through the `#lib/*` subpath import in `apps/docs/package.json`, with explicit extensions (`#lib/config.ts`).
 
 ## Commands
 
@@ -24,8 +24,8 @@ npm run deploy:docs  # wrangler deploy from apps/docs (manual; no CI deploy)
 
 ## Architecture constraints
 
-- **Emitted JSON bytes are the contract.** Factories stamp `@type` first and spread options verbatim — no injected defaults, and JSON key order follows the caller's option order. Consumers byte-snapshot this output. Exact-string tests in `tests/schemas.test.ts` pin it; changing emitted bytes (key order, escaping, `@context`, adding defaults) is never a patch release.
-- Package tests import `"structured-data-generators"` by name — Node self-reference resolves through the `exports` map to `dist/`, so every test run validates the exports map and the shipped artifact. That's why `npm test` builds first.
+- **Emitted JSON bytes are the contract.** Factories stamp `@type` first and spread options verbatim. They inject no defaults, and JSON key order follows the caller's option order. Consumers byte-snapshot this output. Exact-string tests in `tests/schemas.test.ts` pin it; changing emitted bytes (key order, escaping, `@context`, adding defaults) is never a patch release.
+- Package tests import `"structured-data-generators"` by name. Node self-reference resolves it through the `exports` map to `dist/`, so every test run validates the exports map and the shipped artifact. That's why `npm test` builds first.
 - `tests/types.test-d.ts` holds compile-time assertions; it is checked by `tsc --noEmit` and deliberately not matched by the `node --test` glob.
 - The source is fully erasable TypeScript syntax so `node --test` can run `.ts` test files natively.
 - **The API reference is generated from the package's JSDoc.** `apps/docs/scripts/generate-api.ts` runs TypeDoc on `src/index.ts` and writes one page's data per factory to `apps/docs/src/lib/generated/` (gitignored), served by the `docs/api/[category]/[slug]` route. The docs `dev`, `build` and `check` scripts run it first. Every `create*` export needs a summary whose first paragraph becomes the page's lead and meta description and starts with a word such as "Builds" (the category list lowercases it after the name), `@category` matching a title in the script's `CATEGORIES`, and a fenced ` ```ts ` `@example` whose last top-level `const` is the shown output. It also needs a doc comment on every field of its options interface, or `@param` for positional arguments. `@remarks` becomes Notes and `@see` becomes Related. The script type-checks and runs every example against `dist/`, and fails the docs build on a gap or a broken `{@link}`. The category overview pages and `toJsonLd`'s page stay hand-written.
@@ -34,9 +34,9 @@ npm run deploy:docs  # wrangler deploy from apps/docs (manual; no CI deploy)
 ## Releasing
 
 1. Bump `version` in `packages/structured-data-generators/package.json`, commit as `release: vX.Y.Z`.
-2. `git tag vX.Y.Z && git push origin main --follow-tags` — `release.yaml` publishes to npm and creates the GitHub Release (that's the changelog; no CHANGELOG file).
+2. Run `git tag vX.Y.Z && git push origin main --follow-tags`. `release.yaml` publishes to npm and creates the GitHub Release, which is the changelog (there's no CHANGELOG file).
 
-Publishing uses **npm OIDC trusted publishing** — there is no NPM_TOKEN secret and none must ever be created. The npmjs.com trusted-publisher config binds this repo + the workflow filename `release.yaml`; renaming that file silently breaks publishing until the npm-side config is updated. The first-ever publish (v0.1.0) was manual from a laptop because OIDC cannot create a new package; every publish after goes through the tag flow. `--provenance` stays explicit in the workflow. Versioning: during 0.x, new schemas = minor, fixes = patch, any emitted-JSON byte change = minor with a loud release note.
+Publishing uses **npm OIDC trusted publishing**. There is no NPM_TOKEN secret, and none must ever be created. The npmjs.com trusted-publisher config binds this repo + the workflow filename `release.yaml`; renaming that file silently breaks publishing until the npm-side config is updated. The first-ever publish (v0.1.0) was manual from a laptop because OIDC cannot create a new package; every publish after goes through the tag flow. `--provenance` stays explicit in the workflow. Versioning: during 0.x, new schemas = minor, fixes = patch, any emitted-JSON byte change = minor with a loud release note.
 
 ## Tooling
 

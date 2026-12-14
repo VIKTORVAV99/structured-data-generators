@@ -39,7 +39,7 @@ Applied after `JSON.stringify`, so the output is still valid JSON that parses ba
 
 ## Failure mode
 
-If the schema can't be stringified (for example, a circular reference), `toJsonLd` logs the error with `console.error` and returns `"{}"` — a harmless empty object, so a bad node degrades to "no structured data" instead of broken markup or a crashed render.
+If the schema can't be stringified (for example, a circular reference), `toJsonLd` logs the error with `console.error` and returns `"{}"`. That's a harmless empty object, so a bad node degrades to "no structured data" instead of broken markup or a crashed render.
 
 ```ts
 const person = createPersonSchema({ name: "Ada" });

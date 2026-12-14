@@ -39,7 +39,7 @@
   ];
 </script>
 
-<DocsHead title="{SITE_NAME} — typed schema.org JSON-LD" description={DESCRIPTION} {structuredData} />
+<DocsHead title="{SITE_NAME}: typed schema.org JSON-LD" description={DESCRIPTION} {structuredData} />
 
 <section class="py-16 lg:py-24">
   <div class="grid items-center gap-12 lg:grid-cols-2">
@@ -99,7 +99,7 @@
         <code class="font-mono text-surface-400">toJsonLd</code> escapes
         <code class="font-mono text-surface-400">&lt;</code>,
         <code class="font-mono text-surface-400">&gt;</code>,
-        <code class="font-mono text-surface-400">&amp;</code>, U+2028, and U+2029 — untrusted
+        <code class="font-mono text-surface-400">&amp;</code>, U+2028, and U+2029, so untrusted
         strings can't close the tag.
       </figcaption>
     </figure>
@@ -110,7 +110,7 @@
   <h2 class="text-2xl">One minute to first schema</h2>
   <div class="mt-6 overflow-x-auto rounded-xl border border-surface-800 bg-surface-900 p-4">
     <pre class="font-mono text-sm leading-relaxed text-surface-300"><code
-        ><span class="text-surface-500">// 1. create — factories stamp the literal @type</span>
+        ><span class="text-surface-500">// 1. create: factories stamp the literal @type</span>
 <span class="text-accent">import</span> {"{"} createPersonSchema, toJsonLd {"}"} <span
           class="text-accent">from</span> <span class="text-surface-100"
           >"structured-data-generators"</span>;
@@ -122,7 +122,7 @@
   url: <span class="text-surface-100">"https://example.com"</span>,
 {"}"});
 
-<span class="text-surface-500">// 2. serialize — safe to interpolate into HTML</span>
+<span class="text-surface-500">// 2. serialize: safe to interpolate into HTML</span>
 <span class="text-accent">const</span> tag = <span class="text-surface-100"
           >`&lt;script type="application/ld+json"&gt;</span>${"{"}toJsonLd(person){"}"}<span
           class="text-surface-100">&lt;/script&gt;`</span>;</code></pre>
@@ -157,10 +157,7 @@
     <div>
       <dt class="font-mono text-base font-semibold text-surface-100">Zero dependencies</dt>
       <dd class="mt-2 text-sm leading-relaxed text-surface-400">
-        Plain ESM TypeScript. No framework coupling — this site renders its own head tags with it,
-        and so does <a href="https://viktor.andersson.tech" class="text-accent hover:underline"
-          >viktor.andersson.tech</a
-        >.
+        Plain ESM TypeScript with no framework coupling. This site renders its own head tags with it.
       </dd>
     </div>
   </dl>

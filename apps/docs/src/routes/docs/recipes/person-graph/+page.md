@@ -5,7 +5,7 @@ description: Declare one canonical Person and reference it from every page.
 
 ## Declare the canonical node once
 
-Give the person a stable `@id` and declare the full node on the page that's about them — typically `/about` inside a `ProfilePage`:
+Give the person a stable `@id` and declare the full node on the page that's about them, typically `/about` inside a `ProfilePage`:
 
 ```ts
 const person = createPersonSchema({
@@ -34,7 +34,7 @@ const profilePage = createProfilePageSchema({
 
 ## Reference it everywhere else
 
-Other pages don't repeat the biography — they use a slim person carrying only the `@id` (plus `name` and `url` for consumers that don't resolve references):
+Other pages don't repeat the biography. They use a slim person carrying only the `@id` (plus `name` and `url` for consumers that don't resolve references):
 
 ```ts
 const personRef = createPersonSchema({
@@ -58,6 +58,6 @@ const website = createWebSiteSchema({
 });
 ```
 
-Consumers that merge JSON-LD by `@id` — Google's knowledge graph pipeline does — connect every article, the website, and the profile page to the same entity. One biography to maintain, referenced from everywhere.
+Consumers that merge JSON-LD by `@id`, such as Google's knowledge graph pipeline, connect every article, the website, and the profile page to the same entity. One biography to maintain, referenced from everywhere.
 
 This is the exact pattern behind [viktor.andersson.tech's structured data](https://viktor.andersson.tech/about), where this package was extracted from.
