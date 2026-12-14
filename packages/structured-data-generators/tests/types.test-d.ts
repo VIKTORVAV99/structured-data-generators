@@ -15,10 +15,10 @@ export const articleType: "Article" | "BlogPosting" | "NewsArticle" = createArti
   datePublished: "d",
 })["@type"];
 
-// @ts-expect-error — options exclude "@type"; the factory stamps it
+// @ts-expect-error: the factory stamps "@type", so options exclude it
 export const stamped = createPersonSchema({ "@type": "Person", name: "x" });
 
-// @ts-expect-error — headline and datePublished are required
+// @ts-expect-error: headline and datePublished are required
 export const missingRequired = createArticleSchema({});
 
 // Results are assignable to the serializer's input union

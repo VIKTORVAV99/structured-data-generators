@@ -7,13 +7,13 @@ Type-safe schema.org structured data factories and safe JSON-LD serialization fo
 
 This is the development monorepo. For usage, see the
 [docs site](https://structured-data-generators.com) or the
-[package README](packages/structured-data-generators/README.md) — the same document shown on
-[npm](https://www.npmjs.com/package/structured-data-generators).
+[package README](packages/structured-data-generators/README.md), which is also the
+[npm](https://www.npmjs.com/package/structured-data-generators) page.
 
 ## Workspaces
 
-- **[packages/structured-data-generators](packages/structured-data-generators)** — the published package: zero-dependency, ESM-only TypeScript
-- **[apps/docs](apps/docs)** — documentation site (SvelteKit, prerendered, deployed to Cloudflare Workers); consumes the package as its own head-tag source
+- **[packages/structured-data-generators](packages/structured-data-generators)** is the published package: zero-dependency, ESM-only TypeScript.
+- **[apps/docs](apps/docs)** is the documentation site (SvelteKit, prerendered, deployed to Cloudflare Workers). It renders its own head tags with the package.
 
 ## Commands
 

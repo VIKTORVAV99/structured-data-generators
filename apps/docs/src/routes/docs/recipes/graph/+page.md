@@ -5,7 +5,7 @@ description: Ship several related nodes in one script tag.
 
 ## Arrays become @graph
 
-A page usually has more than one thing to say — the page's main entity plus breadcrumbs is the common pair. Pass an array and `toJsonLd` wraps it:
+A page usually has more than one thing to say. The page's main entity plus breadcrumbs is the common pair. Pass an array and [`toJsonLd`](/docs/api/serialize) wraps it:
 
 ```ts
 toJsonLd([article, breadcrumbs]);
@@ -16,7 +16,7 @@ One script tag with a `@graph` and separate script tags per node are both valid;
 
 ## A home page graph
 
-The home page is a natural place to declare site-wide nodes — the `WebSite`, the owner, and (for a code-centric site) the repository:
+The home page is a natural place to declare site-wide nodes: the `WebSite`, the owner, and (for a code-centric site) the repository:
 
 ```ts
 const person = createPersonSchema({
@@ -49,7 +49,7 @@ toJsonLd([website, person, repo]);
 Nodes declared in one page's graph can be referenced from any other page by `@id`:
 
 ```ts
-// On /blog/some-post — no need to redeclare the website node:
+// On /blog/some-post, there's no need to redeclare the website node:
 const post = createArticleSchema({
   headline: "...",
   datePublished: "...",
@@ -57,4 +57,4 @@ const post = createArticleSchema({
 });
 ```
 
-Keep `@id` values boring and stable: your canonical origin plus a short fragment (`#person`, `#website`). They're identifiers, not links — but making them resolvable URLs on your own domain is good practice.
+Keep `@id` values boring and stable: your canonical origin plus a short fragment (`#person`, `#website`). They're identifiers, not links, but making them resolvable URLs on your own domain is good practice.

@@ -1,12 +1,29 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { page } from "$app/state";
-  import { NAV } from "#lib/nav.ts";
+  import Identifier from "#lib/components/Identifier.svelte";
+  import { NAV, type NavLink } from "#lib/nav.ts";
 
   let { children }: { children: Snippet } = $props();
 
   const isActive = (path: string) => page.url.pathname.replace(/\/$/, "") === path;
 </script>
+
+{#snippet navLink(link: NavLink, leaf = false)}
+  <a
+    href={link.path}
+    aria-current={isActive(link.path) ? "page" : undefined}
+    class="block hover:text-accent {leaf ? 'font-mono text-xs' : ''} {isActive(link.path)
+      ? 'text-accent'
+      : 'text-surface-300'}"
+  >
+    {#if leaf}
+      <Identifier name={link.title} />
+    {:else}
+      {link.title}
+    {/if}
+  </a>
+{/snippet}
 
 {#snippet navLinks()}
   {#each NAV as section (section.label)}
@@ -17,15 +34,14 @@
       <ul class="space-y-1.5 text-sm">
         {#each section.links as link (link.path)}
           <li>
-            <a
-              href={link.path}
-              aria-current={isActive(link.path) ? "page" : undefined}
-              class="block hover:text-accent {isActive(link.path)
-                ? 'text-accent'
-                : 'text-surface-300'}"
-            >
-              {link.title}
-            </a>
+            {@render navLink(link)}
+            {#if link.children}
+              <ul class="mt-1.5 mb-3 space-y-1 border-l border-surface-800 pl-3">
+                {#each link.children as child (child.path)}
+                  <li>{@render navLink(child, true)}</li>
+                {/each}
+              </ul>
+            {/if}
           </li>
         {/each}
       </ul>

@@ -35,7 +35,7 @@
     </p>
     <p>
       <a href={RELEASES_URL} class="hover:text-accent">Changelog</a>
-      · This site emits its own JSON-LD with the package — view source.
+      · This site emits its own JSON-LD with the package. View source to see it.
     </p>
   </div>
 </footer>

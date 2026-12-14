@@ -1,18 +1,23 @@
 {
   "name": "structured-data-generators",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Type-safe schema.org structured data factories and safe JSON-LD serialization",
   "keywords": [
     "json-ld",
     "jsonld",
+    "rich-results",
+    "schema-org",
     "schema.org",
     "seo",
     "structured-data",
     "typescript"
   ],
-  "homepage": "https://github.com/VIKTORVAV99/structured-data-generators",
+  "homepage": "https://structured-data-generators.com",
   "license": "MIT",
-  "author": "Viktor Andersson",
+  "author": {
+    "name": "Viktor Andersson",
+    "url": "https://viktor.andersson.tech"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/VIKTORVAV99/structured-data-generators.git",

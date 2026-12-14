@@ -9,7 +9,7 @@ description: Install the package, build your first schema, and put it in your pa
 npm install structured-data-generators
 ```
 
-ESM-only, zero dependencies, plain TypeScript — it runs anywhere JavaScript does (Node, Bun, workers, browsers, any bundler).
+ESM-only, zero dependencies, plain TypeScript. It runs anywhere JavaScript does (Node, Bun, workers, browsers, any bundler).
 
 ## Build a schema
 
@@ -31,7 +31,7 @@ person["@type"]; // typed as the literal "Person"
 
 ## Serialize it
 
-`toJsonLd` wraps the schema with `"@context": "https://schema.org/"` and escapes every character that could break out of a `<script>` tag. Interpolating the result into HTML is safe by construction.
+[`toJsonLd`](/docs/api/serialize) wraps the schema with `"@context": "https://schema.org/"` and escapes every character that could break out of a `<script>` tag. Interpolating the result into HTML is safe by construction.
 
 ```ts
 import { toJsonLd } from "structured-data-generators";
@@ -39,16 +39,16 @@ import { toJsonLd } from "structured-data-generators";
 const html = `<script type="application/ld+json">${toJsonLd(person)}</script>`;
 ```
 
-Pass an array instead of a single schema and the nodes are wrapped in a `@graph` — see [Multi-node @graph](/docs/recipes/graph).
+Pass an array instead of a single schema and the nodes are wrapped in a `@graph`. See [Multi-node @graph](/docs/recipes/graph).
 
 ## Put it in the head
 
 How the string reaches your `<head>` depends on your stack:
 
-- [SvelteKit](/docs/recipes/sveltekit) — `<svelte:head>` and the `{@html}` assembly
-- [React & Next.js](/docs/recipes/react) — `dangerouslySetInnerHTML` in a server component
+- [SvelteKit](/docs/recipes/sveltekit): `<svelte:head>` and the `{@html}` assembly
+- [React & Next.js](/docs/recipes/react): `dangerouslySetInnerHTML` in a server component
 
-Anywhere else, it's a plain string — interpolate it into whatever produces your HTML, exactly as in the serialize example above.
+Anywhere else, it's a plain string. Interpolate it into whatever produces your HTML, as in the serialize example above.
 
 ## Check your work
 

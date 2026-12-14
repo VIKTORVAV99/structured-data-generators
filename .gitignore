@@ -9,3 +9,5 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .wrangler
+# Generated from the package's JSDoc by apps/docs/scripts/generate-api.ts
+apps/docs/src/lib/generated

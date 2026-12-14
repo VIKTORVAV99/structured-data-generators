@@ -51,14 +51,17 @@ describe("options-bag factories stamp their literal @type", () => {
 
 describe("positional factories", () => {
   it("createPlaceSchema nests a PostalAddress", () => {
-    assert.deepEqual(createPlaceSchema("Malmö", "SE"), {
+    assert.deepEqual(createPlaceSchema("London", "GB"), {
       "@type": "Place",
-      address: { "@type": "PostalAddress", addressLocality: "Malmö", addressCountry: "SE" },
+      address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
     });
   });
 
   it("createCountrySchema", () => {
-    assert.deepEqual(createCountrySchema("Sweden"), { "@type": "Country", name: "Sweden" });
+    assert.deepEqual(createCountrySchema("United Kingdom"), {
+      "@type": "Country",
+      name: "United Kingdom",
+    });
   });
 
   it("createCollectionPageRefSchema", () => {
@@ -159,6 +162,21 @@ describe("factories inject nothing and preserve key order", () => {
         createCollectionPageSchema({ name: "n", url: "https://example.com", mainEntity: list }),
       ),
       '{"@type":"CollectionPage","name":"n","url":"https://example.com","mainEntity":{"@type":"ItemList","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://example.com/a"}]}}',
+    );
+  });
+
+  it("createSoftwareSourceCodeSchema with @id, url and sameAs", () => {
+    assert.equal(
+      JSON.stringify(
+        createSoftwareSourceCodeSchema({
+          "@id": "https://example.com/#software",
+          name: "n",
+          url: "https://example.com",
+          codeRepository: "https://github.com/o/r",
+          sameAs: ["https://www.npmjs.com/package/n"],
+        }),
+      ),
+      '{"@type":"SoftwareSourceCode","@id":"https://example.com/#software","name":"n","url":"https://example.com","codeRepository":"https://github.com/o/r","sameAs":["https://www.npmjs.com/package/n"]}',
     );
   });
 

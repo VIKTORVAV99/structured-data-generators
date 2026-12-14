@@ -6,12 +6,13 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "generate:api": "node scripts/generate-api.ts",
+    "dev": "npm run generate:api && vite dev",
+    "build": "npm run generate:api && vite build",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:ci": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --output machine --fail-on-warnings"
+    "check": "npm run generate:api && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:ci": "npm run generate:api && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --output machine --fail-on-warnings"
   },
   "dependencies": {
     "structured-data-generators": "*"
@@ -21,11 +22,13 @@
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
+    "marked": "^18.4.1",
     "mdsvex": "^1.2.0",
     "shiki": "^4.6.1",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tailwindcss": "^4.3.5",
+    "typedoc": "^0.28.20",
     "typescript": "~6.0.3",
     "vite": "^8.4.2"
   }
