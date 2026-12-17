@@ -25,7 +25,7 @@ export function ArticleJsonLd({ post }: { post: Post }) {
 }
 ```
 
-Google reads JSON-LD from the body as well as the head, so the script can render right where your page component lives, with no head-management library.
+A JSON-LD script tag is valid in the body as well as the head, so the script can render right where your page component lives, with no head-management library.
 
 ## Next.js App Router
 

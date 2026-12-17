@@ -34,8 +34,7 @@
       isPartOf: createNodeRef(`${SITE_URL}/#website`),
     }),
     // A leaf's category page is a real page, so it becomes the middle crumb. Sidebar
-    // sections ("Guide", "API", "Recipes") have no pages, so they never become crumbs:
-    // Google requires an item URL on every crumb except the last.
+    // sections ("Guide", "API", "Recipes") have no pages to link, so they never become crumbs.
     createBreadcrumbListSchema([
       { name: SITE_NAME, url: SITE_URL },
       ...(parent ? [{ name: parent.title, url: SITE_URL + parent.path }] : []),

@@ -772,8 +772,6 @@ export interface ProfilePageSchema {
  * whose `mainEntity` is a person.
  *
  * @remarks
- * Google's profile page rich result reads this shape.
- *
  * Put the full person here and reference it by `@id` from every other page.
  *
  * @example

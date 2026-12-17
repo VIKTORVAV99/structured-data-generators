@@ -5,7 +5,7 @@ description: A BreadcrumbList per route, derived from data you already have.
 
 ## The shape
 
-Pass the trail in order; the factory numbers positions from 1 and turns `url` into the `item` property. The current page goes last, without a `url`. An entry with no `url` gets no `item` key at all, which is what Google's breadcrumb documentation asks for.
+Pass the trail in order; the factory numbers positions from 1 and turns `url` into the `item` property. The current page goes last, without a `url`.
 
 ```ts
 import { createBreadcrumbListSchema } from "structured-data-generators";

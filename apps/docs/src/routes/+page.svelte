@@ -6,6 +6,7 @@
   } from "structured-data-generators";
   import DocsHead from "#lib/components/DocsHead.svelte";
   import { AUTHOR_NAME, AUTHOR_URL, NPM_URL, REPO_URL, SITE_NAME, SITE_URL } from "#lib/config.ts";
+  import { NAV } from "#lib/nav.ts";
 
   const DESCRIPTION =
     "Type-safe schema.org structured data factories and safe JSON-LD serialization for TypeScript.";
@@ -161,4 +162,22 @@
       </dd>
     </div>
   </dl>
+</section>
+
+<section class="border-t border-surface-800 py-16">
+  <h2 class="text-2xl">Documentation</h2>
+  <div class="mt-8 grid gap-8 sm:grid-cols-3">
+    {#each NAV as section (section.label)}
+      <div>
+        <h3 class="font-mono text-xs font-normal tracking-widest text-surface-500 uppercase">
+          {section.label}
+        </h3>
+        <ul class="mt-3 space-y-2 text-sm">
+          {#each section.links as link (link.path)}
+            <li><a href={link.path} class="text-surface-300 hover:text-accent">{link.title}</a></li>
+          {/each}
+        </ul>
+      </div>
+    {/each}
+  </div>
 </section>
