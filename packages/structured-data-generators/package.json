@@ -43,7 +43,7 @@
     "prepublishOnly": "rm -rf dist && npm run build && npx publint && npm_config_dry_run=false npx @arethetypeswrong/cli --pack . --profile esm-only"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
