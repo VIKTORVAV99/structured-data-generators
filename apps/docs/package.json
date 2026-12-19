@@ -26,7 +26,7 @@
     "mdsvex": "^1.2.0",
     "shiki": "^4.6.1",
     "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
+    "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "typedoc": "^0.28.20",
     "typescript": "~6.0.3",
