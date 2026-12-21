@@ -5,14 +5,14 @@ const offerType = "Offer" as const;
 
 /**
  * A schema.org [`ItemAvailability`](https://schema.org/ItemAvailability) value, as the full URL that
- * the `availability` of an {@link OfferSchema} or an {@link AggregateOfferSchema} takes.
+ * an `availability` field takes.
  */
 export type ItemAvailability =
   `https://schema.org/${"BackOrder" | "Discontinued" | "InStock" | "InStoreOnly" | "LimitedAvailability" | "MadeToOrder" | "OnlineOnly" | "OutOfStock" | "PreOrder" | "PreSale" | "Reserved" | "SoldOut"}`;
 
 /**
  * A schema.org [`OfferItemCondition`](https://schema.org/OfferItemCondition) value, as the full URL
- * that the `itemCondition` of an {@link OfferSchema} or an {@link AggregateOfferSchema} takes.
+ * that an `itemCondition` field takes.
  */
 export type OfferItemCondition =
   `https://schema.org/${"DamagedCondition" | "NewCondition" | "RefurbishedCondition" | "UsedCondition"}`;

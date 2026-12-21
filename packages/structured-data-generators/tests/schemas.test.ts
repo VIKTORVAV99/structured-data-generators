@@ -824,7 +824,20 @@ describe("SoftwareApplication and its building blocks keep the caller's key orde
 });
 
 describe("Product, Brand and AggregateOffer keep the caller's key order", () => {
-  it("createAggregateOfferSchema, with an offer's itemCondition and priceValidUntil", () => {
+  it("createOfferSchema with itemCondition and priceValidUntil", () => {
+    assert.equal(
+      JSON.stringify(
+        createOfferSchema({
+          priceValidUntil: "2026-12-31",
+          itemCondition: "https://schema.org/UsedCondition",
+          price: 119.99,
+        }),
+      ),
+      '{"@type":"Offer","priceValidUntil":"2026-12-31","itemCondition":"https://schema.org/UsedCondition","price":119.99}',
+    );
+  });
+
+  it("createAggregateOfferSchema", () => {
     assert.equal(
       JSON.stringify(
         createAggregateOfferSchema({
@@ -833,14 +846,7 @@ describe("Product, Brand and AggregateOffer keep the caller's key order", () => 
           highPrice: "199.99",
           priceCurrency: "USD",
           offerCount: 2,
-          offers: [
-            createOfferSchema({
-              priceValidUntil: "2026-12-31",
-              itemCondition: "https://schema.org/UsedCondition",
-              price: 119.99,
-            }),
-            createOfferSchema({ price: "199.99" }),
-          ],
+          offers: [createOfferSchema({ price: 119.99 }), createOfferSchema({ price: 199.99 })],
           availability: "https://schema.org/InStock",
           itemCondition: "https://schema.org/NewCondition",
           url: "https://example.com/anvil/offers",
@@ -850,7 +856,7 @@ describe("Product, Brand and AggregateOffer keep the caller's key order", () => 
           category: "Tools",
         }),
       ),
-      '{"@type":"AggregateOffer","@id":"https://example.com/anvil#offers","lowPrice":119.99,"highPrice":"199.99","priceCurrency":"USD","offerCount":2,"offers":[{"@type":"Offer","priceValidUntil":"2026-12-31","itemCondition":"https://schema.org/UsedCondition","price":119.99},{"@type":"Offer","price":"199.99"}],"availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","url":"https://example.com/anvil/offers","validFrom":"2026-01-01","priceValidUntil":"2026-12-31","seller":{"@type":"Organization","name":"Org"},"category":"Tools"}',
+      '{"@type":"AggregateOffer","@id":"https://example.com/anvil#offers","lowPrice":119.99,"highPrice":"199.99","priceCurrency":"USD","offerCount":2,"offers":[{"@type":"Offer","price":119.99},{"@type":"Offer","price":199.99}],"availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","url":"https://example.com/anvil/offers","validFrom":"2026-01-01","priceValidUntil":"2026-12-31","seller":{"@type":"Organization","name":"Org"},"category":"Tools"}',
     );
   });
 

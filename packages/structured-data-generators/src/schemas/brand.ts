@@ -31,10 +31,6 @@ export interface BrandSchema {
  * Builds a schema.org [`Brand`](https://schema.org/Brand), the name a product or a group of products
  * is sold under.
  *
- * @remarks
- * A brand is a label, not a company. For the company behind it, use
- * {@link createOrganizationSchema}; a product's `brand` takes either.
- *
  * @example
  * ```ts
  * const brand = createBrandSchema({
@@ -46,6 +42,7 @@ export interface BrandSchema {
  * ```
  *
  * @see {@link createProductSchema}, which takes a brand as `brand`
+ * @see {@link createOrganizationSchema} for the company behind a brand
  * @see {@link createImageObjectSchema} for a logo with dimensions
  *
  * @category Products

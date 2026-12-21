@@ -209,14 +209,12 @@ export const app = createSoftwareApplicationSchema({
   offers: createOfferSchema({ seller: createPersonSchema({ name: "x" }) }),
   review: createReviewSchema({ author: organization }),
 });
-const priceRange = createAggregateOfferSchema({
-  offers: createOfferSchema({ price: 1 }),
-  seller: createPersonSchema({ name: "x" }),
-});
+const offer = createOfferSchema({ price: 1 });
+const priceRange = createAggregateOfferSchema({ offers: offer, seller: person });
 export const appWithPriceRange = createSoftwareApplicationSchema({ name: "x", offers: priceRange });
 export const appWithMixedOffers = createSoftwareApplicationSchema({
   name: "x",
-  offers: [createOfferSchema({ price: 1 }), priceRange],
+  offers: [offer, priceRange],
 });
 export const product = createProductSchema({
   name: "x",
@@ -234,7 +232,7 @@ export const coBrandedProduct = createProductSchema({
   image: "https://example.com/a.jpg",
   brand: [createBrandSchema({ name: "x", logo: "https://example.com/logo.png" }), organization],
   material: product,
-  offers: createOfferSchema({ price: 1 }),
+  offers: offer,
 });
 export const standaloneRating = createAggregateRatingSchema({
   ratingValue: "4.5",

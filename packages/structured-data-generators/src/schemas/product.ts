@@ -29,8 +29,8 @@ export interface ProductSchema {
    */
   image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
   /**
-   * The product's [brand](https://schema.org/brand), as one or more {@link BrandSchema} or
-   * {@link OrganizationSchema} nodes.
+   * The product's [brand](https://schema.org/brand), as one or more {@link BrandSchema} nodes, or an
+   * {@link OrganizationSchema} when the brand is the company itself.
    */
   brand?: BrandSchema | OrganizationSchema | Array<BrandSchema | OrganizationSchema>;
   /** Who [makes](https://schema.org/manufacturer) the product. */
