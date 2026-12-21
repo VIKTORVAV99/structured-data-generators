@@ -102,7 +102,9 @@ export const createArticleSchema = (
     /** The article type. Defaults to `"BlogPosting"`. */
     "@type"?: "Article" | "BlogPosting" | "NewsArticle";
   },
-): ArticleSchema => ({
-  "@type": options["@type"] || blogPostingType,
-  ...options,
-});
+): ArticleSchema => {
+  // Destructure instead of spreading `options` over the default: an explicit
+  // `"@type": undefined` would otherwise overwrite it and drop `@type` from the output.
+  const { "@type": type, ...rest } = options;
+  return { "@type": type || blogPostingType, ...rest };
+};

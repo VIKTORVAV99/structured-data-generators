@@ -47,7 +47,7 @@ const article = createArticleSchema({
 });
 ```
 
-Consumers that understand JSON-LD resolve the reference to the full node, even one declared on a different page of your site. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
+A reference resolves to the node declared in the same JSON-LD graph, so declare the node on the page that uses it. Consumers such as Google evaluate each page on its own and don't follow a reference to a node declared on another page, so where the full node lives elsewhere, give the reference the fields a consumer needs, such as `name` and `url`. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
 
 ## Why the serializer escapes
 

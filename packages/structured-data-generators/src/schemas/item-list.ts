@@ -12,7 +12,7 @@ export interface ItemListSchema {
   /** How many items the list has. */
   numberOfItems?: number;
   /** The list's items, in order. */
-  itemListElement: Pick<ListItemSchema, "@type" | "position" | "item">[];
+  itemListElement: Pick<ListItemSchema, "@type" | "position" | "item" | "url">[];
 }
 
 /**
@@ -20,12 +20,23 @@ export interface ItemListSchema {
  * `numberOfItems` filled in.
  *
  * Each URL becomes a [`ListItem`](https://schema.org/ListItem)'s `item`, in the order given.
- * Positions count from 1.
+ * Positions count from 1. Pass `{ itemKey: "url" }` to emit `url` instead of `item`.
  *
  * @param urls - The URLs of the items, in the order the page lists them.
+ * @param options - Optional settings. `itemKey` picks which key carries each URL: `"item"`
+ * (the default) or `"url"`.
  *
  * @remarks
  * Pass the URLs the page actually lists. On a paginated listing, that is the current page's items.
+ *
+ * Google's [carousel](https://developers.google.com/search/docs/appearance/structured-data/carousel)
+ * summary pages want each `ListItem` to carry only `@type`, `position` and `url`, so use
+ * `{ itemKey: "url" }` for those. The default `"item"` is unchanged and keeps existing output
+ * byte-for-byte.
+ *
+ * ```ts
+ * createItemListSchema(["https://example.com/blog/a"], { itemKey: "url" });
+ * ```
  *
  * @example
  * ```ts
@@ -40,12 +51,21 @@ export interface ItemListSchema {
  *
  * @category Site & navigation
  */
-export const createItemListSchema = (urls: string[]): ItemListSchema => ({
-  "@type": itemListType,
-  numberOfItems: urls.length,
-  itemListElement: urls.map((url, i) => ({
-    "@type": listItemType,
-    position: i + 1,
-    item: url,
-  })),
-});
+export const createItemListSchema = (
+  urls: string[],
+  options?: {
+    /** The key that carries each URL: `"item"` (the default) or `"url"`. */
+    itemKey?: "item" | "url";
+  },
+): ItemListSchema => {
+  const itemKey = options?.itemKey ?? "item";
+  return {
+    "@type": itemListType,
+    numberOfItems: urls.length,
+    itemListElement: urls.map((url, i) => ({
+      "@type": listItemType,
+      position: i + 1,
+      [itemKey]: url,
+    })),
+  };
+};

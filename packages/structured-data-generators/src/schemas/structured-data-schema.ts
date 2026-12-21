@@ -1,6 +1,7 @@
 import type { ArticleSchema } from "./article.js";
 import type { BreadcrumbListSchema } from "./breadcrumb-list.js";
-import type { CollectionPageSchema } from "./collection-page.js";
+import type { CollectionPageSchema, CollectionPageRefSchema } from "./collection-page.js";
+import type { CountrySchema } from "./country.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
 import type {
@@ -9,8 +10,13 @@ import type {
   HighSchoolSchema,
 } from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
+import type { ItemListSchema } from "./item-list.js";
+import type { ListItemSchema } from "./list-item.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
+import type { PlaceSchema } from "./place.js";
+import type { PostalAddressSchema } from "./postal-address.js";
 import type { ProfilePageSchema } from "./profile-page.js";
 import type { SoftwareSourceCodeSchema } from "./software-source-code.js";
 import type { WebPageSchema } from "./web-page.js";
@@ -32,4 +38,11 @@ export type StructuredDataSchema =
   | WebSiteSchema
   | CollectionPageSchema
   | BreadcrumbListSchema
-  | DefinedTermSchema;
+  | ItemListSchema
+  | ListItemSchema
+  | DefinedTermSchema
+  | CollectionPageRefSchema
+  | NodeRefSchema
+  | PlaceSchema
+  | CountrySchema
+  | PostalAddressSchema;

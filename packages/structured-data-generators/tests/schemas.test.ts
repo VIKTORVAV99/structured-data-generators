@@ -112,7 +112,52 @@ describe("createItemListSchema", () => {
   });
 });
 
+describe("createItemListSchema itemKey", () => {
+  const urls = ["https://a.test", "https://b.test"];
+
+  it("defaults to item, byte-for-byte", () => {
+    assert.equal(
+      JSON.stringify(createItemListSchema(urls)),
+      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"},{"@type":"ListItem","position":2,"item":"https://b.test"}]}',
+    );
+    assert.deepEqual(createItemListSchema(urls, {}), createItemListSchema(urls));
+    assert.equal(
+      JSON.stringify(createItemListSchema(urls, { itemKey: "item" })),
+      JSON.stringify(createItemListSchema(urls)),
+    );
+  });
+
+  it('itemKey: "url" emits url instead of item', () => {
+    const list = createItemListSchema(urls, { itemKey: "url" });
+    assert.equal(
+      JSON.stringify(list),
+      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://a.test"},{"@type":"ListItem","position":2,"url":"https://b.test"}]}',
+    );
+    assert.ok(list.itemListElement.every((entry) => !("item" in entry)));
+  });
+
+  it("handles an empty list in both modes", () => {
+    assert.equal(
+      JSON.stringify(createItemListSchema([], { itemKey: "url" })),
+      '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}',
+    );
+  });
+});
+
 describe("createArticleSchema @type default", () => {
+  it("an explicit undefined @type falls back to BlogPosting and stays first", () => {
+    const article = createArticleSchema({
+      "@type": undefined,
+      headline: "h",
+      datePublished: "d",
+    });
+    assert.equal(article["@type"], "BlogPosting");
+    assert.equal(
+      JSON.stringify(article),
+      '{"@type":"BlogPosting","headline":"h","datePublished":"d"}',
+    );
+  });
+
   it("defaults to BlogPosting", () => {
     assert.equal(
       createArticleSchema({ headline: "h", datePublished: "d" })["@type"],
