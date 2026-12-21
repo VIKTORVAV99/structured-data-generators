@@ -22,6 +22,7 @@ import {
   createUrlItemListSchema,
   createWebPageSchema,
   createWebSiteSchema,
+  toJsonLd,
 } from "structured-data-generators";
 
 describe("options-bag factories stamp their literal @type", () => {
@@ -208,6 +209,293 @@ describe("factories inject nothing and preserve key order", () => {
     assert.equal(
       JSON.stringify(createArticleSchema({ inLanguage: "en", headline: "h", datePublished: "d" })),
       '{"@type":"BlogPosting","inLanguage":"en","headline":"h","datePublished":"d"}',
+    );
+  });
+});
+
+// Inputs that only use fields from before the core-entity additions. The expected strings were
+// captured from the package as it was before those additions, so they prove that every existing
+// input still emits the same bytes. createItemListSchema is pinned in its own describe block above.
+describe("existing inputs emit unchanged bytes", () => {
+  const cases: [string, () => unknown, string][] = [
+    [
+      "createPlaceSchema",
+      () => createPlaceSchema("London", "GB"),
+      '{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}',
+    ],
+    [
+      "createCountrySchema",
+      () => createCountrySchema("United Kingdom"),
+      '{"@type":"Country","name":"United Kingdom"}',
+    ],
+    [
+      "createOrganizationSchema",
+      () =>
+        createOrganizationSchema({
+          name: "Example Corp",
+          url: "https://example.com",
+          description: "Makes examples",
+          location: createPlaceSchema("London", "GB"),
+          sameAs: ["https://www.wikidata.org/wiki/Q1"],
+        }),
+      '{"@type":"Organization","name":"Example Corp","url":"https://example.com","description":"Makes examples","location":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}},"sameAs":["https://www.wikidata.org/wiki/Q1"]}',
+    ],
+    [
+      "createOrganizationSchema with a text location",
+      () => createOrganizationSchema({ location: "Remote", name: "Example Corp" }),
+      '{"@type":"Organization","location":"Remote","name":"Example Corp"}',
+    ],
+    [
+      "createEmployeeRoleSchema",
+      () =>
+        createEmployeeRoleSchema({
+          roleName: "Engineer",
+          startDate: "2024-03",
+          endDate: "2025-01",
+          worksFor: createOrganizationSchema({ name: "Example Corp" }),
+        }),
+      '{"@type":"EmployeeRole","roleName":"Engineer","startDate":"2024-03","endDate":"2025-01","worksFor":{"@type":"Organization","name":"Example Corp"}}',
+    ],
+    [
+      "createEducationalOrganizationSchema",
+      () =>
+        createEducationalOrganizationSchema({
+          name: "Academy",
+          url: "https://academy.example.com",
+          sameAs: ["https://www.wikidata.org/wiki/Q2"],
+          location: "Online",
+        }),
+      '{"@type":"EducationalOrganization","name":"Academy","url":"https://academy.example.com","sameAs":["https://www.wikidata.org/wiki/Q2"],"location":"Online"}',
+    ],
+    [
+      "createCollegeOrUniversitySchema",
+      () =>
+        createCollegeOrUniversitySchema({
+          name: "University",
+          url: "https://uni.example.com",
+          location: createPlaceSchema("Cambridge", "GB"),
+          sameAs: ["https://www.wikidata.org/wiki/Q3"],
+        }),
+      '{"@type":"CollegeOrUniversity","name":"University","url":"https://uni.example.com","location":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Cambridge","addressCountry":"GB"}},"sameAs":["https://www.wikidata.org/wiki/Q3"]}',
+    ],
+    [
+      "createHighSchoolSchema",
+      () =>
+        createHighSchoolSchema({ name: "School", location: createPlaceSchema("Cambridge", "GB") }),
+      '{"@type":"HighSchool","name":"School","location":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Cambridge","addressCountry":"GB"}}}',
+    ],
+    [
+      "createEducationalCredentialSchema",
+      () =>
+        createEducationalCredentialSchema({
+          name: "BA Mathematics",
+          credentialCategory: createDefinedTermSchema({ name: "Degree", termCode: "BA" }),
+          educationalLevel: "Bachelor",
+          datePublished: "2024-06",
+          recognizedBy: createCollegeOrUniversitySchema({ name: "University" }),
+        }),
+      '{"@type":"EducationalOccupationalCredential","name":"BA Mathematics","credentialCategory":{"@type":"DefinedTerm","name":"Degree","termCode":"BA"},"educationalLevel":"Bachelor","datePublished":"2024-06","recognizedBy":{"@type":"CollegeOrUniversity","name":"University"}}',
+    ],
+    [
+      "createNodeRef",
+      () => createNodeRef("https://example.com/#website"),
+      '{"@id":"https://example.com/#website"}',
+    ],
+    [
+      "createWebPageSchema",
+      () =>
+        createWebPageSchema({
+          "@id": "https://example.com/contact",
+          url: "https://example.com/contact",
+          isPartOf: createNodeRef("https://example.com/#website"),
+        }),
+      '{"@type":"WebPage","@id":"https://example.com/contact","url":"https://example.com/contact","isPartOf":{"@id":"https://example.com/#website"}}',
+    ],
+    [
+      "createSoftwareSourceCodeSchema",
+      () =>
+        createSoftwareSourceCodeSchema({
+          "@id": "https://example.com/#software",
+          name: "lib",
+          url: "https://example.com",
+          description: "A library",
+          codeRepository: "https://github.com/o/r",
+          programmingLanguage: ["TypeScript", "Svelte"],
+          author: createPersonSchema({ name: "Ada" }),
+          license: "https://github.com/o/r/blob/main/LICENSE",
+          dateCreated: "2024-01-01",
+          dateModified: "2025-01-01",
+          sameAs: ["https://www.npmjs.com/package/lib"],
+        }),
+      '{"@type":"SoftwareSourceCode","@id":"https://example.com/#software","name":"lib","url":"https://example.com","description":"A library","codeRepository":"https://github.com/o/r","programmingLanguage":["TypeScript","Svelte"],"author":{"@type":"Person","name":"Ada"},"license":"https://github.com/o/r/blob/main/LICENSE","dateCreated":"2024-01-01","dateModified":"2025-01-01","sameAs":["https://www.npmjs.com/package/lib"]}',
+    ],
+    [
+      "createPersonSchema",
+      () =>
+        createPersonSchema({
+          "@id": "https://example.com/#person",
+          mainEntityOfPage: createNodeRef("https://example.com/about"),
+          name: "Ada Lovelace",
+          givenName: "Ada",
+          familyName: "Lovelace",
+          url: "https://example.com",
+          image: ["https://example.com/a.jpg", "https://example.com/b.jpg"],
+          homeLocation: createPlaceSchema("London", "GB"),
+          birthPlace: createCountrySchema("England"),
+          jobTitle: "Mathematician",
+          description: "Wrote the first algorithm.",
+          knowsLanguage: ["en", "fr"],
+          knowsAbout: "Mathematics",
+          worksFor: [
+            createOrganizationSchema({ name: "Example Corp" }),
+            createEmployeeRoleSchema({
+              roleName: "Analyst",
+              worksFor: createOrganizationSchema({ name: "Engine Co" }),
+            }),
+          ],
+          alumniOf: createCollegeOrUniversitySchema({ name: "University" }),
+          hasCredential: [createEducationalCredentialSchema({ name: "BA" })],
+          sameAs: ["https://en.wikipedia.org/wiki/Ada_Lovelace"],
+        }),
+      '{"@type":"Person","@id":"https://example.com/#person","mainEntityOfPage":{"@id":"https://example.com/about"},"name":"Ada Lovelace","givenName":"Ada","familyName":"Lovelace","url":"https://example.com","image":["https://example.com/a.jpg","https://example.com/b.jpg"],"homeLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}},"birthPlace":{"@type":"Country","name":"England"},"jobTitle":"Mathematician","description":"Wrote the first algorithm.","knowsLanguage":["en","fr"],"knowsAbout":"Mathematics","worksFor":[{"@type":"Organization","name":"Example Corp"},{"@type":"EmployeeRole","roleName":"Analyst","worksFor":{"@type":"Organization","name":"Engine Co"}}],"alumniOf":{"@type":"CollegeOrUniversity","name":"University"},"hasCredential":[{"@type":"EducationalOccupationalCredential","name":"BA"}],"sameAs":["https://en.wikipedia.org/wiki/Ada_Lovelace"]}',
+    ],
+    [
+      "createPersonSchema with a single image URL",
+      () => createPersonSchema({ name: "Ada", image: "https://example.com/a.jpg" }),
+      '{"@type":"Person","name":"Ada","image":"https://example.com/a.jpg"}',
+    ],
+    [
+      "createArticleSchema",
+      () =>
+        createArticleSchema({
+          inLanguage: "en",
+          headline: "Title",
+          description: "Summary",
+          image: ["https://example.com/1x1.jpg", "https://example.com/16x9.jpg"],
+          datePublished: "2026-07-20T00:00:00.000Z",
+          dateModified: "2026-07-22T00:00:00.000Z",
+          author: [
+            createPersonSchema({ name: "Ada" }),
+            createOrganizationSchema({ name: "Example Corp" }),
+          ],
+          publisher: createOrganizationSchema({ name: "Example Corp" }),
+          mainEntityOfPage: createWebPageSchema({ "@id": "https://example.com/blog/title" }),
+          isPartOf: createNodeRef("https://example.com/#website"),
+          wordCount: 1713,
+          timeRequired: "PT9M",
+          keywords: ["typescript", "seo"],
+          articleBody: "Body",
+          url: "https://example.com/blog/title",
+        }),
+      '{"@type":"BlogPosting","inLanguage":"en","headline":"Title","description":"Summary","image":["https://example.com/1x1.jpg","https://example.com/16x9.jpg"],"datePublished":"2026-07-20T00:00:00.000Z","dateModified":"2026-07-22T00:00:00.000Z","author":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Example Corp"}],"publisher":{"@type":"Organization","name":"Example Corp"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://example.com/blog/title"},"isPartOf":{"@id":"https://example.com/#website"},"wordCount":1713,"timeRequired":"PT9M","keywords":["typescript","seo"],"articleBody":"Body","url":"https://example.com/blog/title"}',
+    ],
+    [
+      "createArticleSchema as a NewsArticle",
+      () =>
+        createArticleSchema({
+          "@type": "NewsArticle",
+          headline: "Title",
+          image: "https://example.com/a.jpg",
+          datePublished: "d",
+          mainEntityOfPage: "https://example.com/news/title",
+        }),
+      '{"@type":"NewsArticle","headline":"Title","image":"https://example.com/a.jpg","datePublished":"d","mainEntityOfPage":"https://example.com/news/title"}',
+    ],
+    [
+      "createProfilePageSchema",
+      () =>
+        createProfilePageSchema({
+          "@id": "https://example.com/about",
+          url: "https://example.com/about",
+          isPartOf: createNodeRef("https://example.com/#website"),
+          dateCreated: "2026-03-20T00:00:00.000Z",
+          dateModified: "2026-07-29T00:00:00.000Z",
+          mainEntity: createPersonSchema({ "@id": "https://example.com/#person", name: "Ada" }),
+        }),
+      '{"@type":"ProfilePage","@id":"https://example.com/about","url":"https://example.com/about","isPartOf":{"@id":"https://example.com/#website"},"dateCreated":"2026-03-20T00:00:00.000Z","dateModified":"2026-07-29T00:00:00.000Z","mainEntity":{"@type":"Person","@id":"https://example.com/#person","name":"Ada"}}',
+    ],
+    [
+      "createBreadcrumbListSchema",
+      () =>
+        createBreadcrumbListSchema([
+          { name: "Home", url: "https://example.com" },
+          { name: "Blog", url: "https://example.com/blog" },
+          { name: "Post" },
+        ]),
+      '{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://example.com/blog"},{"@type":"ListItem","position":3,"name":"Post"}]}',
+    ],
+    [
+      "createDefinedTermSchema",
+      () => createDefinedTermSchema({ name: "TypeScript", termCode: "ts" }),
+      '{"@type":"DefinedTerm","name":"TypeScript","termCode":"ts"}',
+    ],
+    [
+      "createCollectionPageRefSchema",
+      () => createCollectionPageRefSchema("https://example.com/blog"),
+      '{"@type":"CollectionPage","url":"https://example.com/blog"}',
+    ],
+    [
+      "createCollectionPageSchema",
+      () =>
+        createCollectionPageSchema({
+          inLanguage: "en",
+          name: "#typescript",
+          description: "Posts tagged typescript",
+          url: "https://example.com/blog/tag/typescript",
+          mainEntity: createItemListSchema(["https://example.com/blog/a"]),
+          isPartOf: [
+            createCollectionPageRefSchema("https://example.com/blog"),
+            createNodeRef("https://example.com/#website"),
+          ],
+          about: createDefinedTermSchema({ name: "TypeScript" }),
+        }),
+      '{"@type":"CollectionPage","inLanguage":"en","name":"#typescript","description":"Posts tagged typescript","url":"https://example.com/blog/tag/typescript","mainEntity":{"@type":"ItemList","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://example.com/blog/a"}]},"isPartOf":[{"@type":"CollectionPage","url":"https://example.com/blog"},{"@id":"https://example.com/#website"}],"about":{"@type":"DefinedTerm","name":"TypeScript"}}',
+    ],
+    [
+      "createWebSiteSchema",
+      () =>
+        createWebSiteSchema({
+          "@id": "https://example.com/#website",
+          name: "Example",
+          url: "https://example.com",
+          description: "About",
+          inLanguage: "en-GB",
+          author: createPersonSchema({ "@id": "https://example.com/#person", name: "Ada" }),
+          publisher: createOrganizationSchema({ name: "Example Corp" }),
+        }),
+      '{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com","description":"About","inLanguage":"en-GB","author":{"@type":"Person","@id":"https://example.com/#person","name":"Ada"},"publisher":{"@type":"Organization","name":"Example Corp"}}',
+    ],
+  ];
+  for (const [name, build, expected] of cases) {
+    it(name, () => {
+      assert.equal(JSON.stringify(build()), expected);
+    });
+  }
+
+  it("toJsonLd of a graph", () => {
+    const person = createPersonSchema({
+      "@id": "https://example.com/#person",
+      name: "Ada <Lovelace> & co",
+    });
+    assert.equal(
+      toJsonLd([
+        createWebSiteSchema({
+          "@id": "https://example.com/#website",
+          name: "Example",
+          url: "https://example.com",
+          author: person,
+        }),
+        createProfilePageSchema({
+          "@id": "https://example.com/about",
+          isPartOf: createNodeRef("https://example.com/#website"),
+          mainEntity: person,
+        }),
+        createBreadcrumbListSchema([
+          { name: "Home", url: "https://example.com" },
+          { name: "About" },
+        ]),
+      ]),
+      '{"@context":"https://schema.org/","@graph":[{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com","author":{"@type":"Person","@id":"https://example.com/#person","name":"Ada \\u003cLovelace\\u003e \\u0026 co"}},{"@type":"ProfilePage","@id":"https://example.com/about","isPartOf":{"@id":"https://example.com/#website"},"mainEntity":{"@type":"Person","@id":"https://example.com/#person","name":"Ada \\u003cLovelace\\u003e \\u0026 co"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"About"}]}]}',
     );
   });
 });
