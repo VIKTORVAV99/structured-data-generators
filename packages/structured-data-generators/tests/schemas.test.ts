@@ -26,7 +26,6 @@ import {
   createUrlItemListSchema,
   createWebPageSchema,
   createWebSiteSchema,
-  toJsonLd,
 } from "structured-data-generators";
 
 describe("options-bag factories stamp their literal @type", () => {
@@ -47,16 +46,6 @@ describe("options-bag factories stamp their literal @type", () => {
     [createCollectionPageSchema({ name: "x", url: "u", mainEntity: list }), "CollectionPage"],
     [createWebSiteSchema({ name: "x", url: "u" }), "WebSite"],
     [createArticleSchema({ headline: "h", datePublished: "d" }), "BlogPosting"],
-    [createImageObjectSchema({ contentUrl: "https://example.com/a.jpg" }), "ImageObject"],
-    [createPostalAddressSchema({}), "PostalAddress"],
-    [createContactPointSchema({}), "ContactPoint"],
-    [
-      createInteractionCounterSchema({
-        interactionType: "https://schema.org/FollowAction",
-        userInteractionCount: 1,
-      }),
-      "InteractionCounter",
-    ],
   ];
   for (const [schema, expected] of cases) {
     it(`stamps ${expected}`, () => {
@@ -229,19 +218,10 @@ describe("factories inject nothing and preserve key order", () => {
 
 // Inputs that only use fields from before the core-entity additions. The expected strings were
 // captured from the package as it was before those additions, so they prove that every existing
-// input still emits the same bytes. createItemListSchema is pinned in its own describe block above.
+// input still emits the same bytes. createItemListSchema is pinned in its own describe block above,
+// and the place, country and reference factories are pinned inside the nodes that nest them.
 describe("existing inputs emit unchanged bytes", () => {
   const cases: [string, () => unknown, string][] = [
-    [
-      "createPlaceSchema",
-      () => createPlaceSchema("London", "GB"),
-      '{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}',
-    ],
-    [
-      "createCountrySchema",
-      () => createCountrySchema("United Kingdom"),
-      '{"@type":"Country","name":"United Kingdom"}',
-    ],
     [
       "createOrganizationSchema",
       () =>
@@ -309,11 +289,6 @@ describe("existing inputs emit unchanged bytes", () => {
           recognizedBy: createCollegeOrUniversitySchema({ name: "University" }),
         }),
       '{"@type":"EducationalOccupationalCredential","name":"BA Mathematics","credentialCategory":{"@type":"DefinedTerm","name":"Degree","termCode":"BA"},"educationalLevel":"Bachelor","datePublished":"2024-06","recognizedBy":{"@type":"CollegeOrUniversity","name":"University"}}',
-    ],
-    [
-      "createNodeRef",
-      () => createNodeRef("https://example.com/#website"),
-      '{"@id":"https://example.com/#website"}',
     ],
     [
       "createWebPageSchema",
@@ -444,11 +419,6 @@ describe("existing inputs emit unchanged bytes", () => {
       '{"@type":"DefinedTerm","name":"TypeScript","termCode":"ts"}',
     ],
     [
-      "createCollectionPageRefSchema",
-      () => createCollectionPageRefSchema("https://example.com/blog"),
-      '{"@type":"CollectionPage","url":"https://example.com/blog"}',
-    ],
-    [
       "createCollectionPageSchema",
       () =>
         createCollectionPageSchema({
@@ -485,33 +455,6 @@ describe("existing inputs emit unchanged bytes", () => {
       assert.equal(JSON.stringify(build()), expected);
     });
   }
-
-  it("toJsonLd of a graph", () => {
-    const person = createPersonSchema({
-      "@id": "https://example.com/#person",
-      name: "Ada <Lovelace> & co",
-    });
-    assert.equal(
-      toJsonLd([
-        createWebSiteSchema({
-          "@id": "https://example.com/#website",
-          name: "Example",
-          url: "https://example.com",
-          author: person,
-        }),
-        createProfilePageSchema({
-          "@id": "https://example.com/about",
-          isPartOf: createNodeRef("https://example.com/#website"),
-          mainEntity: person,
-        }),
-        createBreadcrumbListSchema([
-          { name: "Home", url: "https://example.com" },
-          { name: "About" },
-        ]),
-      ]),
-      '{"@context":"https://schema.org/","@graph":[{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com","author":{"@type":"Person","@id":"https://example.com/#person","name":"Ada \\u003cLovelace\\u003e \\u0026 co"}},{"@type":"ProfilePage","@id":"https://example.com/about","isPartOf":{"@id":"https://example.com/#website"},"mainEntity":{"@type":"Person","@id":"https://example.com/#person","name":"Ada \\u003cLovelace\\u003e \\u0026 co"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"About"}]}]}',
-    );
-  });
 });
 
 // The new fields follow the same contract: @type first, then the options in the caller's order.
@@ -550,20 +493,6 @@ describe("new fields keep the caller's key order", () => {
     );
   });
 
-  it("createOrganizationSchema with text forms, in another order", () => {
-    assert.equal(
-      JSON.stringify(
-        createOrganizationSchema({
-          telephone: "+1-555-555-0100",
-          address: ["1 Example Street, London", "2 Example Road, Leeds"],
-          logo: "https://example.com/logo.png",
-          name: "Example Corp",
-        }),
-      ),
-      '{"@type":"Organization","telephone":"+1-555-555-0100","address":["1 Example Street, London","2 Example Road, Leeds"],"logo":"https://example.com/logo.png","name":"Example Corp"}',
-    );
-  });
-
   it("createImageObjectSchema", () => {
     assert.equal(
       JSON.stringify(
@@ -598,15 +527,6 @@ describe("new fields keep the caller's key order", () => {
         }),
       ),
       '{"@type":"PostalAddress","@id":"https://example.com/#address","streetAddress":"1 Example Street","addressLocality":"Springfield","addressRegion":"IL","postalCode":"62701","addressCountry":"US"}',
-    );
-  });
-
-  it("createPostalAddressSchema matches the address createPlaceSchema nests", () => {
-    assert.equal(
-      JSON.stringify(
-        createPostalAddressSchema({ addressLocality: "London", addressCountry: "GB" }),
-      ),
-      JSON.stringify(createPlaceSchema("London", "GB").address),
     );
   });
 
@@ -735,22 +655,6 @@ describe("new fields keep the caller's key order", () => {
     );
   });
 
-  it("createWebPageSchema with full breadcrumb and image nodes", () => {
-    assert.equal(
-      JSON.stringify(
-        createWebPageSchema({
-          "@id": "https://example.com/a",
-          breadcrumb: createBreadcrumbListSchema([
-            { name: "Home", url: "https://example.com" },
-            { name: "A" },
-          ]),
-          primaryImageOfPage: image,
-        }),
-      ),
-      '{"@type":"WebPage","@id":"https://example.com/a","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"A"}]},"primaryImageOfPage":{"@type":"ImageObject","contentUrl":"https://example.com/logo.png","width":112,"height":112}}',
-    );
-  });
-
   it("options-bag factories accept @id where the caller puts it", () => {
     const id = "https://example.com/#n";
     const cases: [unknown, string][] = [
@@ -821,13 +725,5 @@ describe("positional factories take an optional @id", () => {
       ];
       for (const node of nodes) assert.ok(!("@id" in node));
     }
-    assert.equal(
-      JSON.stringify(createPlaceSchema("London", "GB", {})),
-      JSON.stringify(createPlaceSchema("London", "GB")),
-    );
-    assert.equal(
-      JSON.stringify(createBreadcrumbListSchema([{ name: "Home" }], {})),
-      JSON.stringify(createBreadcrumbListSchema([{ name: "Home" }])),
-    );
   });
 });

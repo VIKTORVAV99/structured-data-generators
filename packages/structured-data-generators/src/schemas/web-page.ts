@@ -46,12 +46,13 @@ export interface WebPageSchema {
   dateModified?: string;
   /**
    * The [main entity](https://schema.org/mainEntity) the page is about, such as an article or a
-   * person: any node {@link toJsonLd} serializes, or a reference to one.
+   * person. schema.org's range is any [`Thing`](https://schema.org/Thing), so it takes any node
+   * {@link toJsonLd} serializes, or a reference to one.
    */
   mainEntity?: StructuredDataSchema | NodeRefSchema;
   /**
-   * What the page is [about](https://schema.org/about): one or more nodes {@link toJsonLd}
-   * serializes, or references to them.
+   * What the page is [about](https://schema.org/about). Like `mainEntity`, it takes any node or a
+   * reference to one, or an array of them.
    */
   about?: StructuredDataSchema | NodeRefSchema | Array<StructuredDataSchema | NodeRefSchema>;
 }
@@ -65,11 +66,7 @@ export interface WebPageSchema {
  *
  * @remarks
  * Point `isPartOf` at the site node's `@id` with {@link createNodeRef} instead of repeating the
- * site. `breadcrumb` and `primaryImageOfPage` take a full node or a reference to one declared
- * elsewhere in the graph.
- *
- * `mainEntity` and `about` take any node, or a reference to one, because schema.org's range for
- * both is any [`Thing`](https://schema.org/Thing).
+ * site.
  *
  * @example
  * ```ts

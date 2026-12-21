@@ -60,21 +60,6 @@ export interface OrganizationSchema {
  * @remarks
  * `sameAs` with a Wikidata entry is the strongest disambiguation signal you can send.
  *
- * `logo` takes an image URL or an {@link ImageObjectSchema}, `address` takes a
- * {@link PostalAddressSchema}, and `contactPoint` takes {@link ContactPointSchema} nodes:
- *
- * ```ts
- * createOrganizationSchema({
- *   "@id": "https://example.com/#organization",
- *   name: "Example Corp",
- *   logo: createImageObjectSchema({ contentUrl: "https://example.com/logo.png" }),
- *   address: createPostalAddressSchema({ addressLocality: "London", addressCountry: "GB" }),
- *   contactPoint: createContactPointSchema({ contactType: "sales", email: "sales@example.com" }),
- * });
- * ```
- *
- * Give the node an `@id` so other nodes can reference it instead of repeating it.
- *
  * @example
  * ```ts
  * const org = createOrganizationSchema({

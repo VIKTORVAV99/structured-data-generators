@@ -1,5 +1,4 @@
 export const listItemType = "ListItem" as const;
-export const postalAddressType = "PostalAddress" as const;
 
 /**
  * Numbers `entries` from 1 as `ListItem`s. Each one carries `@type` and `position`, then the fields

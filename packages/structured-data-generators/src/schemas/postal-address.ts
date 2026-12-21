@@ -1,4 +1,4 @@
-import { postalAddressType } from "../internal.js";
+const postalAddressType = "PostalAddress" as const;
 
 /**
  * A schema.org [`PostalAddress`](https://schema.org/PostalAddress), as built by
@@ -26,12 +26,6 @@ export interface PostalAddressSchema {
 /**
  * Builds a schema.org [`PostalAddress`](https://schema.org/PostalAddress), a mailing address with a
  * street, a locality, a region, a postal code and a country.
- *
- * @remarks
- * Every field is optional, so pass the parts the address has. Use it as an organization's
- * `address`.
- *
- * {@link createPlaceSchema} builds a place whose address has only a locality and a country.
  *
  * @example
  * ```ts

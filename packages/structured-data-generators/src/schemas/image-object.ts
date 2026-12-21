@@ -52,20 +52,11 @@ export interface ImageObjectSchema {
  * Builds a schema.org [`ImageObject`](https://schema.org/ImageObject) for an image file, with its
  * dimensions, caption, creator and license.
  *
- * Use it wherever a node takes an image: a person's or an article's `image`, an organization's
- * `logo`, or a page's `primaryImageOfPage`.
- *
  * @remarks
- * `contentUrl` is the image file itself and is the one required field. `url` usually repeats it.
- *
- * `creator`, `creditText`, `copyrightNotice`, `license` and `acquireLicensePage` say who made the
- * image and how it may be reused. As an optional note, Google's
+ * Google's
  * [image license metadata](https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata)
- * reads these fields and needs at least one of `creator`, `creditText`, `copyrightNotice` or
- * `license` next to `contentUrl`.
- *
- * Give the image an `@id` to reference it from other nodes, such as a page's
- * `primaryImageOfPage`.
+ * reads the creator and license fields, and needs at least one of `creator`, `creditText`,
+ * `copyrightNotice` or `license` next to `contentUrl`.
  *
  * @example
  * ```ts

@@ -42,8 +42,7 @@ export interface ContactPointSchema {
  * organization, such as a support line or a sales inbox.
  *
  * @remarks
- * Every field is optional. A contact point usually has a `contactType` and a `telephone` or an
- * `email`. Put one or more in an organization's `contactPoint`.
+ * A contact point usually has a `contactType` and a `telephone` or an `email`.
  *
  * @example
  * ```ts

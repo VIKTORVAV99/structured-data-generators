@@ -42,9 +42,8 @@ export interface WebSiteSchema {
  * `author` and `publisher` take a full node, or a slim one with just `@id`, `name` and `url` when
  * the full node lives on another page.
  *
- * `alternateName` takes other names for the site, such as an acronym. As an optional note, Google's
- * [site names](https://developers.google.com/search/docs/appearance/site-names) read `name` and
- * `alternateName` from the home page's `WebSite` node.
+ * Google's [site names](https://developers.google.com/search/docs/appearance/site-names) read
+ * `name` and `alternateName` from the home page's `WebSite` node.
  *
  * @example
  * ```ts

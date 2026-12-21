@@ -1,6 +1,7 @@
 import type { PostalAddressSchema } from "./postal-address.js";
 
-import { idOf, postalAddressType } from "../internal.js";
+import { idOf } from "../internal.js";
+import { createPostalAddressSchema } from "./postal-address.js";
 
 const placeType = "Place" as const;
 
@@ -53,5 +54,5 @@ export const createPlaceSchema = (
 ): PlaceSchema => ({
   "@type": placeType,
   ...idOf(options),
-  address: { "@type": postalAddressType, addressLocality, addressCountry },
+  address: createPostalAddressSchema({ addressLocality, addressCountry }),
 });

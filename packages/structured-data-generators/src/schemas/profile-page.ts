@@ -21,8 +21,9 @@ export interface ProfilePageSchema {
   dateModified?: string;
   /**
    * The [main entity](https://schema.org/mainEntity) the page presents, usually a
-   * {@link PersonSchema} or an {@link OrganizationSchema}. It takes any node {@link toJsonLd}
-   * serializes, or a reference to one.
+   * {@link PersonSchema} or an {@link OrganizationSchema}. schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, or a
+   * reference to one.
    */
   mainEntity: StructuredDataSchema | NodeRefSchema;
 }
@@ -33,10 +34,6 @@ export interface ProfilePageSchema {
  *
  * @remarks
  * Put the full person or organization here and reference it by `@id` from every other page.
- *
- * `mainEntity` takes any node, or a reference to one, because schema.org's range for it is any
- * [`Thing`](https://schema.org/Thing). A profile page usually presents a {@link PersonSchema} or an
- * {@link OrganizationSchema}.
  *
  * @example
  * ```ts
