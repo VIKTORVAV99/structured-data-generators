@@ -1,6 +1,6 @@
 import type { ListItemSchema } from "./list-item.js";
 
-import { listItemType } from "../internal.js";
+import { toListItems } from "../internal.js";
 
 const breadcrumbListType = "BreadcrumbList" as const;
 
@@ -47,9 +47,7 @@ export const createBreadcrumbListSchema = (
   items: { name: string; url?: string }[],
 ): BreadcrumbListSchema => ({
   "@type": breadcrumbListType,
-  itemListElement: items.map((entry, i) => ({
-    "@type": listItemType,
-    position: i + 1,
+  itemListElement: toListItems(items, (entry) => ({
     name: entry.name,
     ...(entry.url && { item: entry.url }),
   })),

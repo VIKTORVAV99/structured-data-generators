@@ -19,6 +19,7 @@ import {
   createPlaceSchema,
   createProfilePageSchema,
   createSoftwareSourceCodeSchema,
+  createUrlItemListSchema,
   createWebPageSchema,
   createWebSiteSchema,
 } from "structured-data-generators";
@@ -99,33 +100,27 @@ describe("createBreadcrumbListSchema", () => {
   });
 });
 
-describe("createItemListSchema", () => {
+describe("createItemListSchema and createUrlItemListSchema", () => {
   const urls = ["https://a.test", "https://b.test"];
 
-  it("counts items, numbers positions from 1 and defaults to item", () => {
-    const expected =
-      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"},{"@type":"ListItem","position":2,"item":"https://b.test"}]}';
-    assert.equal(JSON.stringify(createItemListSchema(urls)), expected);
-    assert.equal(JSON.stringify(createItemListSchema(urls, {})), expected);
-    assert.equal(JSON.stringify(createItemListSchema(urls, { itemKey: "item" })), expected);
+  it("createItemListSchema counts items, numbers positions from 1 and emits item", () => {
+    assert.equal(
+      JSON.stringify(createItemListSchema(urls)),
+      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"},{"@type":"ListItem","position":2,"item":"https://b.test"}]}',
+    );
   });
 
-  it('itemKey: "url" emits url instead of item', () => {
+  it("createUrlItemListSchema emits url instead of item", () => {
     assert.equal(
-      JSON.stringify(createItemListSchema(urls, { itemKey: "url" })),
+      JSON.stringify(createUrlItemListSchema(urls)),
       '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://a.test"},{"@type":"ListItem","position":2,"url":"https://b.test"}]}',
     );
   });
 
-  it("handles an empty list in both modes", () => {
-    assert.equal(
-      JSON.stringify(createItemListSchema([])),
-      '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}',
-    );
-    assert.equal(
-      JSON.stringify(createItemListSchema([], { itemKey: "url" })),
-      '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}',
-    );
+  it("both handle an empty list", () => {
+    const expected = '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}';
+    assert.equal(JSON.stringify(createItemListSchema([])), expected);
+    assert.equal(JSON.stringify(createUrlItemListSchema([])), expected);
   });
 });
 
