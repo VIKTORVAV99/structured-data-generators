@@ -138,6 +138,10 @@ describe("createItemListSchema itemKey", () => {
 
   it("handles an empty list in both modes", () => {
     assert.equal(
+      JSON.stringify(createItemListSchema([])),
+      '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}',
+    );
+    assert.equal(
       JSON.stringify(createItemListSchema([], { itemKey: "url" })),
       '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}',
     );
