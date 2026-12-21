@@ -1,0 +1,108 @@
+import type { NodeRefSchema } from "./node-ref.js";
+import type { OrganizationSchema } from "./organization.js";
+import type { PersonSchema } from "./person.js";
+import type { WebPageSchema } from "./web-page.js";
+
+const blogPostingType = "BlogPosting" as const;
+
+/**
+ * A schema.org [`Article`](https://schema.org/Article),
+ * [`BlogPosting`](https://schema.org/BlogPosting) or
+ * [`NewsArticle`](https://schema.org/NewsArticle), as built by {@link createArticleSchema}.
+ */
+export interface ArticleSchema {
+  /** The article type. */
+  "@type": "Article" | "BlogPosting" | "NewsArticle";
+  /** The article's title. */
+  headline: string;
+  /** A one-sentence summary. */
+  description?: string;
+  /** The article's language as an IETF BCP 47 tag, such as `"en"`. */
+  inLanguage?: string;
+  /** One or more image URLs for the article. */
+  image?: string | string[];
+  /**
+   * When the article was first published, as an ISO 8601 date-time such as
+   * `"2026-03-15T21:07:31+01:00"`.
+   */
+  datePublished: string;
+  /** When the article last changed, as an ISO 8601 date-time. */
+  dateModified?: string;
+  /** Who wrote the article. */
+  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  /** Who publishes the article. */
+  publisher?: OrganizationSchema | PersonSchema;
+  /** The page the article is the main content of, as a {@link WebPageSchema} or its URL. */
+  mainEntityOfPage?: WebPageSchema | string;
+  /** A reference to the site or blog the article belongs to. */
+  isPartOf?: NodeRefSchema;
+  /** The number of words in the article body. */
+  wordCount?: number;
+  /** The estimated reading time as an ISO 8601 duration, such as `"PT7M"`. */
+  timeRequired?: string;
+  /** Tags or keywords for the article. */
+  keywords?: string | string[];
+  /** The article's full text. */
+  articleBody?: string;
+  /** The article's canonical URL. */
+  url?: string;
+}
+
+/**
+ * Builds a schema.org [`BlogPosting`](https://schema.org/BlogPosting),
+ * [`Article`](https://schema.org/Article) or [`NewsArticle`](https://schema.org/NewsArticle) node
+ * for a post or an article.
+ *
+ * `@type` defaults to `BlogPosting`. Pass it to pick another article type.
+ *
+ * @remarks
+ * Pick the type with `@type`:
+ *
+ * ```ts
+ * createArticleSchema({ "@type": "NewsArticle", headline: "...", datePublished: "..." });
+ * ```
+ *
+ * Dates are ISO 8601 strings, and the factory does no date math. `timeRequired` is an ISO 8601
+ * duration, such as `PT9M`.
+ *
+ * For `author` and `publisher` you can pass a full node, or a slim person with just `@id`, `name`
+ * and `url` when the full node lives on another page.
+ *
+ * @example
+ * ```ts
+ * const post = createArticleSchema({
+ *   inLanguage: "en",
+ *   headline: "Post title",
+ *   description: "One-sentence summary",
+ *   datePublished: "2026-07-20T00:00:00.000Z",
+ *   dateModified: "2026-07-22T00:00:00.000Z",
+ *   author: createPersonSchema({
+ *     "@id": "https://example.com/#person",
+ *     name: "Ada Lovelace",
+ *     url: "https://example.com",
+ *   }),
+ *   url: "https://example.com/blog/post-title",
+ *   mainEntityOfPage: createWebPageSchema({ "@id": "https://example.com/blog/post-title" }),
+ *   isPartOf: createNodeRef("https://example.com/#website"),
+ *   keywords: ["typescript", "seo"],
+ *   wordCount: 1713,
+ *   timeRequired: "PT9M", // ISO 8601 duration
+ * });
+ * ```
+ *
+ * @see {@link createPersonSchema} for the author
+ * @see {@link createWebPageSchema} for the page the article is the main entity of
+ * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
+ * referencing one author node from every post
+ *
+ * @category Creative work
+ */
+export const createArticleSchema = (
+  options: Omit<ArticleSchema, "@type"> & {
+    /** The article type. Defaults to `"BlogPosting"`. */
+    "@type"?: "Article" | "BlogPosting" | "NewsArticle";
+  },
+): ArticleSchema => ({
+  "@type": options["@type"] || blogPostingType,
+  ...options,
+});
