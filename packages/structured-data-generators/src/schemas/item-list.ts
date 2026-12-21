@@ -29,10 +29,8 @@ export interface ItemListSchema {
  * @remarks
  * Pass the URLs the page actually lists. On a paginated listing, that is the current page's items.
  *
- * Google's [carousel](https://developers.google.com/search/docs/appearance/structured-data/carousel)
- * summary pages want each `ListItem` to carry only `@type`, `position` and `url`, so use
- * `{ itemKey: "url" }` for those. The default `"item"` is unchanged and keeps existing output
- * byte-for-byte.
+ * Use `{ itemKey: "url" }` on a summary page whose items are marked up in full on their own
+ * detail pages. Each `ListItem` then carries only `@type`, `position` and `url`:
  *
  * ```ts
  * createItemListSchema(["https://example.com/blog/a"], { itemKey: "url" });
@@ -48,6 +46,8 @@ export interface ItemListSchema {
  *
  * @see {@link createCollectionPageSchema} for a listing page whose `mainEntity` is the list
  * @see {@link createBreadcrumbListSchema}, the other list-shaped factory
+ * @see [Carousel structured data](https://developers.google.com/search/docs/appearance/structured-data/carousel)
+ * for the summary-page list that `{ itemKey: "url" }` builds
  *
  * @category Site & navigation
  */
