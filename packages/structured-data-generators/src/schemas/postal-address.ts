@@ -1,10 +1,12 @@
+import type { ContactPointSchema } from "./contact-point.js";
+
 const postalAddressType = "PostalAddress" as const;
 
 /**
  * A schema.org [`PostalAddress`](https://schema.org/PostalAddress), as built by
  * {@link createPostalAddressSchema}, and the address of a {@link PlaceSchema}.
  */
-export interface PostalAddressSchema {
+export interface PostalAddressSchema extends Omit<ContactPointSchema, "@type"> {
   "@type": typeof postalAddressType;
   /** The address's node identifier, such as `"https://example.com/#address"`. */
   "@id"?: string;
@@ -27,6 +29,10 @@ export interface PostalAddressSchema {
  * Builds a schema.org [`PostalAddress`](https://schema.org/PostalAddress), a mailing address with a
  * street, a locality, a region, a postal code and a country.
  *
+ * @remarks
+ * A postal address is a kind of [`ContactPoint`](https://schema.org/ContactPoint) in schema.org, so
+ * it takes every field {@link createContactPointSchema} does, such as the `telephone` of an office.
+ *
  * @example
  * ```ts
  * const address = createPostalAddressSchema({
@@ -40,6 +46,7 @@ export interface PostalAddressSchema {
  * @see {@link createOrganizationSchema}, which takes an address as `address`
  * @see {@link createPlaceSchema}, which takes an address as `address`
  * @see {@link createEventSchema}, which takes an address as `location`
+ * @see {@link createContactPointSchema} for contact details without an address
  *
  * @category Organization
  */

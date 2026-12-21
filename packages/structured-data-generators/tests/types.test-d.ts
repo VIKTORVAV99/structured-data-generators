@@ -6,11 +6,13 @@ import {
   createArticleSchema,
   createBrandSchema,
   createBreadcrumbListSchema,
+  createCollectionPageSchema,
   createContactPointSchema,
   createDefinedTermSchema,
   createEventSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
+  createItemListSchema,
   createNodeRef,
   createOfferSchema,
   createOrganizationSchema,
@@ -75,6 +77,12 @@ export const narrowed = (schema: StructuredDataSchema): string => {
       return schema.name;
     case "CollectionPage":
       return schema.name;
+    case "ProfilePage":
+      return String(schema.inLanguage);
+    case "HighSchool":
+      return String(schema.legalName);
+    case "PostalAddress":
+      return String(schema.contactType);
     case "ImageObject":
       return schema.contentUrl;
     case "InteractionCounter":
@@ -202,6 +210,18 @@ export const attendanceModes: Record<EventAttendanceModeEnumeration, true> = {
 
 // @ts-expect-error: a place built from a locality needs its country too
 export const placeWithoutCountry = createPlaceSchema("London");
+
+// WebPage's mainEntity and url are optional, but its subtypes still require them
+// @ts-expect-error: a ProfilePage needs its mainEntity
+export const profileWithoutEntity = createProfilePageSchema({ url: "https://example.com/about" });
+// @ts-expect-error: a CollectionPage needs its url
+export const listingWithoutUrl = createCollectionPageSchema({
+  name: "x",
+  mainEntity: createItemListSchema([]),
+});
+
+// @ts-expect-error: an AggregateOffer takes every Offer field but price, which lowPrice replaces
+export const aggregateOfferWithPrice = createAggregateOfferSchema({ price: 1 });
 
 export const pageImageUrl = createWebPageSchema({
   "@id": "u",
