@@ -13,30 +13,32 @@
   <h2>Signature</h2>
   {@html api.signatureHtml}
 
-  <h2>{api.takesOptions ? "Fields" : "Parameters"}</h2>
-  <table class="fields">
-    <thead>
-      <tr>
-        <th>{api.takesOptions ? "Field" : "Parameter"}</th>
-        <th>Type</th>
-        <th>Required</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each api.fields as field (field.name)}
+  {#each api.inputs as input}
+    <h2>{input.takesOptions ? "Fields" : "Parameters"}</h2>
+    <table class="fields">
+      <thead>
         <tr>
-          <td>
-            {#if field.href}<a href={field.href}><code>{field.name}</code></a>
-            {:else}<code>{field.name}</code>{/if}
-          </td>
-          <td>{@html field.typeHtml}</td>
-          <td>{field.required ? "Required" : "Optional"}</td>
-          <td>{@html field.descriptionHtml}</td>
+          <th>{input.takesOptions ? "Field" : "Parameter"}</th>
+          <th>Type</th>
+          <th>Required</th>
+          <th>Description</th>
         </tr>
-      {/each}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {#each input.fields as field (field.name)}
+          <tr>
+            <td>
+              {#if field.href}<a href={field.href}><code>{field.name}</code></a>
+              {:else}<code>{field.name}</code>{/if}
+            </td>
+            <td>{@html field.typeHtml}</td>
+            <td>{field.required ? "Required" : "Optional"}</td>
+            <td>{@html field.descriptionHtml}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {/each}
 
   <h2>Example</h2>
   {@html api.exampleHtml}

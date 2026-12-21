@@ -52,8 +52,8 @@ export interface ReviewSchema {
  * ```
  *
  * @see {@link createRatingSchema} for the review's rating
- * @see {@link createProductSchema} and {@link createSoftwareApplicationSchema}, which take reviews as
- * `review`
+ * @see {@link createProductSchema}, {@link createSoftwareApplicationSchema} and
+ * {@link createEventSchema}, which take reviews as `review`
  * @see {@link createAggregateRatingSchema} for the average of many ratings
  *
  * @category Offers & reviews

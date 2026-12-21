@@ -8,21 +8,26 @@ import {
   createBreadcrumbListSchema,
   createContactPointSchema,
   createDefinedTermSchema,
+  createEventSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
   createNodeRef,
   createOfferSchema,
   createOrganizationSchema,
   createPersonSchema,
+  createPlaceSchema,
   createPostalAddressSchema,
   createProductSchema,
   createProfilePageSchema,
   createRatingSchema,
   createReviewSchema,
   createSoftwareApplicationSchema,
+  createVirtualLocationSchema,
   createWebPageSchema,
   createWebSiteSchema,
   toJsonLd,
+  type EventAttendanceModeEnumeration,
+  type EventStatusType,
   type ItemAvailability,
   type OfferItemCondition,
   type StructuredDataSchema,
@@ -84,6 +89,10 @@ export const narrowed = (schema: StructuredDataSchema): string => {
       return String(schema.slogan);
     case "AggregateOffer":
       return String(schema.lowPrice);
+    case "MusicEvent":
+      return String(schema.startDate);
+    case "VirtualLocation":
+      return String(schema.url);
     default:
       return schema["@type"];
   }
@@ -159,6 +168,40 @@ export const brandWithoutName = createBrandSchema({ url: "https://example.com" }
 
 // @ts-expect-error: schema.org's brand takes a Brand or an Organization, not text
 export const productWithTextBrand = createProductSchema({ name: "x", brand: "Example Tools" });
+
+// @ts-expect-error: an Event needs its name
+export const eventWithoutName = createEventSchema({ startDate: "2026-09-18" });
+
+// @ts-expect-error: "Concert" is not one of the event types
+export const eventOfUnknownType = createEventSchema({ "@type": "Concert", name: "x" });
+
+// @ts-expect-error: eventStatus takes the member's full URL, not its bare name
+export const bareStatus = createEventSchema({ name: "x", eventStatus: "EventCancelled" });
+
+// Every member of schema.org's EventStatusType, checked the same way
+export const statuses: Record<EventStatusType, true> = {
+  "https://schema.org/EventCancelled": true,
+  "https://schema.org/EventMovedOnline": true,
+  "https://schema.org/EventPostponed": true,
+  "https://schema.org/EventRescheduled": true,
+  "https://schema.org/EventScheduled": true,
+};
+
+export const bareAttendanceMode = createEventSchema({
+  name: "x",
+  // @ts-expect-error: eventAttendanceMode takes the member's full URL, not its bare name
+  eventAttendanceMode: "OnlineEventAttendanceMode",
+});
+
+// Every member of schema.org's EventAttendanceModeEnumeration, checked the same way
+export const attendanceModes: Record<EventAttendanceModeEnumeration, true> = {
+  "https://schema.org/MixedEventAttendanceMode": true,
+  "https://schema.org/OfflineEventAttendanceMode": true,
+  "https://schema.org/OnlineEventAttendanceMode": true,
+};
+
+// @ts-expect-error: a place built from a locality needs its country too
+export const placeWithoutCountry = createPlaceSchema("London");
 
 export const pageImageUrl = createWebPageSchema({
   "@id": "u",
@@ -240,3 +283,27 @@ export const standaloneRating = createAggregateRatingSchema({
 });
 export const standaloneReview = createReviewSchema({ itemReviewed: app });
 export const pageTextBreadcrumb = createWebPageSchema({ "@id": "u", breadcrumb: "Home > A" });
+export const onlineEvent = createEventSchema({
+  name: "x",
+  image,
+  previousStartDate: "2026-06-18",
+  eventStatus: "https://schema.org/EventRescheduled",
+  location: createVirtualLocationSchema({ url: "https://example.com/live" }),
+  organizer: [person, organization],
+  performer: person,
+  sponsor: [person, organization],
+  offers: offer,
+  inLanguage: "en",
+  subEvent: createEventSchema({ name: "x", location: "Room 1", offers: priceRange }),
+  review: createReviewSchema({}),
+});
+export const eventAtPlace = createEventSchema({
+  name: "x",
+  image: "https://example.com/a.jpg",
+  location: createPlaceSchema({ name: "x" }),
+  performer: organization,
+});
+export const eventAtAddress = createEventSchema({
+  name: "x",
+  location: createPostalAddressSchema({ streetAddress: "1 Example St" }),
+});

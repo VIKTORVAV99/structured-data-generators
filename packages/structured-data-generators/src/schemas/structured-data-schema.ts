@@ -14,6 +14,7 @@ import type {
   HighSchoolSchema,
 } from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
+import type { EventSchema } from "./event.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { ItemListSchema } from "./item-list.js";
@@ -29,6 +30,7 @@ import type { RatingSchema } from "./rating.js";
 import type { ReviewSchema } from "./review.js";
 import type { SoftwareApplicationSchema } from "./software-application.js";
 import type { SoftwareSourceCodeSchema } from "./software-source-code.js";
+import type { VirtualLocationSchema } from "./virtual-location.js";
 import type { WebPageSchema } from "./web-page.js";
 import type { WebSiteSchema } from "./web-site.js";
 
@@ -70,4 +72,6 @@ export type StructuredDataSchema =
   | ReviewSchema
   | ProductSchema
   | BrandSchema
-  | AggregateOfferSchema;
+  | AggregateOfferSchema
+  | EventSchema
+  | VirtualLocationSchema;

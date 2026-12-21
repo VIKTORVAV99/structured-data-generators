@@ -14,11 +14,12 @@ import {
   type ParameterReflection,
   Reflection,
   ReflectionKind,
+  type SignatureReflection,
   type SomeType,
 } from "typedoc";
 import ts from "typescript";
 
-import type { ApiCategory, ApiEntry, ApiField, ApiPage } from "../src/lib/api.ts";
+import type { ApiCategory, ApiEntry, ApiInput, ApiPage } from "../src/lib/api.ts";
 
 import { SITE_URL } from "../src/lib/config.ts";
 import { highlight } from "../src/lib/highlight.ts";
@@ -49,6 +50,7 @@ const CATEGORIES = [
   { title: "Site & navigation", slug: "site" },
   { title: "Creative work", slug: "creative-work" },
   { title: "Products", slug: "products" },
+  { title: "Events", slug: "events" },
   { title: "Offers & reviews", slug: "offers-reviews" },
   { title: "Person", slug: "person" },
   { title: "Organization", slug: "organization" },
@@ -284,6 +286,40 @@ const optionsRows = (type: SomeType): Row[] | undefined => {
 const byKeywordFirst = (a: Row, b: Row): number =>
   Number(!a.name.startsWith("@")) - Number(!b.name.startsWith("@"));
 
+/** The fields or parameters table of one signature. */
+const inputOf = (name: string, { parameters = [] }: SignatureReflection): ApiInput => {
+  const [only] = parameters;
+  const options = parameters.length === 1 && only?.type ? optionsRows(only.type) : undefined;
+  const rows = options ?? parameters.map(row);
+  return {
+    takesOptions: options !== undefined,
+    fields: rows.sort(byKeywordFirst).map((row) => {
+      const description = toMarkdown(name, row.doc ?? []);
+      if (!description)
+        fail(name, `${options ? "field" : "@param"} ${row.name} needs a doc comment`);
+      return {
+        name: row.name,
+        href: options ? (KEYWORD_SPECS[row.name] ?? `https://schema.org/${row.name}`) : undefined,
+        typeHtml: toInlineHtml(row.type ? typeMarkdown(row.type) : "`unknown`"),
+        required: !row.optional,
+        descriptionHtml: toInlineHtml(description),
+      };
+    }),
+  };
+};
+
+/** A signature as TypeScript source, broken over lines when it is long. */
+const signatureSource = (name: string, signature: SignatureReflection): string => {
+  const parameters = (signature.parameters ?? []).map((parameter) =>
+    memberSource(parameter.name, parameter.flags.isOptional, parameter.type),
+  );
+  const returns = signature.type ? typeSource(signature.type) : "void";
+  const oneLine = `${name}(${parameters.join(", ")}): ${returns}`;
+  return oneLine.length <= 80
+    ? oneLine
+    : `${name}(\n${parameters.map((parameter) => `  ${parameter},\n`).join("")}): ${returns}`;
+};
+
 // ─── Examples ────────────────────────────────────────────────────────────────────────────────────
 
 const EXPORT_NAMES = Object.keys(sdg);
@@ -340,7 +376,8 @@ const pages: ApiPage[] = [];
 const entries: { category: string; entry: ApiEntry }[] = [];
 
 for (const fn of functions) {
-  const signature = fn.signatures?.[0];
+  // The page's text comes from the first signature. An overload adds its own signature and table.
+  const [signature, ...overloads] = fn.signatures ?? [];
   const comment = signature?.comment ?? fn.comment;
   const path = pagePath.get(fn.name);
   if (!signature || !comment || !path) {
@@ -375,45 +412,26 @@ for (const fn of functions) {
     continue;
   }
 
-  const [only] = signature.parameters ?? [];
-  const options =
-    signature.parameters?.length === 1 && only?.type ? optionsRows(only.type) : undefined;
-  const rows = options ?? (signature.parameters ?? []).map(row);
-  const fields: ApiField[] = rows.sort(byKeywordFirst).map((row) => {
-    const description = toMarkdown(fn.name, row.doc ?? []);
-    if (!description)
-      fail(fn.name, `${options ? "field" : "@param"} ${row.name} needs a doc comment`);
-    return {
-      name: row.name,
-      href: options ? (KEYWORD_SPECS[row.name] ?? `https://schema.org/${row.name}`) : undefined,
-      typeHtml: toInlineHtml(row.type ? typeMarkdown(row.type) : "`unknown`"),
-      required: !row.optional,
-      descriptionHtml: toInlineHtml(description),
-    };
-  });
-
-  const parameters = (signature.parameters ?? []).map((parameter) =>
-    memberSource(parameter.name, parameter.flags.isOptional, parameter.type),
-  );
-  const returns = signature.type ? typeSource(signature.type) : "void";
-  const oneLine = `${fn.name}(${parameters.join(", ")}): ${returns}`;
-  const signatureSource =
-    oneLine.length <= 80
-      ? oneLine
-      : `${fn.name}(\n${parameters.map((parameter) => `  ${parameter},\n`).join("")}): ${returns}`;
+  for (const tag of ["@example", "@remarks", "@see"] as const) {
+    if (overloads.some((overload) => overload.comment?.getTag(tag)))
+      fail(fn.name, `needs its ${tag} on the first signature, the only one the page shows it from`);
+  }
 
   const remarks = toMarkdown(fn.name, comment.getTag("@remarks")?.content ?? []);
   // TypeDoc merges consecutive @see tags into one Markdown list.
   const see = toMarkdown(fn.name, comment.getTag("@see")?.content ?? []);
 
+  const signatures = [signature, ...overloads];
   pages.push({
     ...route,
     name: fn.name,
     description: toPlainText(lead),
     introHtml: toHtml(rest.join("\n\n")),
-    signatureHtml: highlight(signatureSource, "typescript"),
-    takesOptions: options !== undefined,
-    fields,
+    signatureHtml: highlight(
+      signatures.map((each) => signatureSource(fn.name, each)).join("\n\n"),
+      "typescript",
+    ),
+    inputs: signatures.map((each) => inputOf(fn.name, each)),
     exampleHtml: highlight(exampleCode, "typescript"),
     outputHtml: highlight(JSON.stringify(output, null, 2), "json"),
     remarksHtml: remarks ? toHtml(remarks) : "",
