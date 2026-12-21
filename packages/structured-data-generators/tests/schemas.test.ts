@@ -100,40 +100,21 @@ describe("createBreadcrumbListSchema", () => {
 });
 
 describe("createItemListSchema", () => {
-  it("counts items and numbers positions from 1", () => {
-    assert.deepEqual(createItemListSchema(["https://a.test", "https://b.test"]), {
-      "@type": "ItemList",
-      numberOfItems: 2,
-      itemListElement: [
-        { "@type": "ListItem", position: 1, item: "https://a.test" },
-        { "@type": "ListItem", position: 2, item: "https://b.test" },
-      ],
-    });
-  });
-});
-
-describe("createItemListSchema itemKey", () => {
   const urls = ["https://a.test", "https://b.test"];
 
-  it("defaults to item, byte-for-byte", () => {
-    assert.equal(
-      JSON.stringify(createItemListSchema(urls)),
-      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"},{"@type":"ListItem","position":2,"item":"https://b.test"}]}',
-    );
-    assert.deepEqual(createItemListSchema(urls, {}), createItemListSchema(urls));
-    assert.equal(
-      JSON.stringify(createItemListSchema(urls, { itemKey: "item" })),
-      JSON.stringify(createItemListSchema(urls)),
-    );
+  it("counts items, numbers positions from 1 and defaults to item", () => {
+    const expected =
+      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"},{"@type":"ListItem","position":2,"item":"https://b.test"}]}';
+    assert.equal(JSON.stringify(createItemListSchema(urls)), expected);
+    assert.equal(JSON.stringify(createItemListSchema(urls, {})), expected);
+    assert.equal(JSON.stringify(createItemListSchema(urls, { itemKey: "item" })), expected);
   });
 
   it('itemKey: "url" emits url instead of item', () => {
-    const list = createItemListSchema(urls, { itemKey: "url" });
     assert.equal(
-      JSON.stringify(list),
+      JSON.stringify(createItemListSchema(urls, { itemKey: "url" })),
       '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://a.test"},{"@type":"ListItem","position":2,"url":"https://b.test"}]}',
     );
-    assert.ok(list.itemListElement.every((entry) => !("item" in entry)));
   });
 
   it("handles an empty list in both modes", () => {
@@ -155,7 +136,6 @@ describe("createArticleSchema @type default", () => {
       headline: "h",
       datePublished: "d",
     });
-    assert.equal(article["@type"], "BlogPosting");
     assert.equal(
       JSON.stringify(article),
       '{"@type":"BlogPosting","headline":"h","datePublished":"d"}',

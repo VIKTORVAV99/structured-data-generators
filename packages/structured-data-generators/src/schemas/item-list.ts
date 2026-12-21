@@ -65,7 +65,7 @@ export const createItemListSchema = (
     itemListElement: urls.map((url, i) => ({
       "@type": listItemType,
       position: i + 1,
-      [itemKey]: url,
+      ...(itemKey === "url" ? { url } : { item: url }),
     })),
   };
 };
