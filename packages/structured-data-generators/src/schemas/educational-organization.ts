@@ -1,0 +1,141 @@
+import type { PlaceSchema } from "./place.js";
+
+const educationalOrganizationType = "EducationalOrganization" as const;
+const collegeOrUniversityType = "CollegeOrUniversity" as const;
+const highSchoolType = "HighSchool" as const;
+
+/**
+ * A schema.org [`EducationalOrganization`](https://schema.org/EducationalOrganization), as built
+ * by {@link createEducationalOrganizationSchema}.
+ */
+export interface EducationalOrganizationSchema {
+  "@type": typeof educationalOrganizationType;
+  /** The organization's name. */
+  name: string;
+  /** The organization's website. */
+  url?: string;
+  /** Pages that unambiguously identify the organization, such as its Wikidata entry. */
+  sameAs?: string[];
+  /** Where the organization is, as free text or a {@link PlaceSchema}. */
+  location?: string | PlaceSchema;
+}
+
+/**
+ * Builds a generic schema.org
+ * [`EducationalOrganization`](https://schema.org/EducationalOrganization) for an academy, a
+ * bootcamp or a training provider.
+ *
+ * Use it for anything that is neither a college or university nor a high school.
+ *
+ * @remarks
+ * It has the same fields as {@link createCollegeOrUniversitySchema} and
+ * {@link createHighSchoolSchema}; only `@type` differs. Pick the most specific one.
+ *
+ * Use it as a person's `alumniOf` or a credential's `recognizedBy`.
+ *
+ * @example
+ * ```ts
+ * const academy = createEducationalOrganizationSchema({
+ *   name: "Example Coding Academy",
+ *   url: "https://academy.example.com",
+ * });
+ * ```
+ *
+ * @see {@link createCollegeOrUniversitySchema} for higher education
+ * @see {@link createHighSchoolSchema} for secondary schools
+ * @see {@link createEducationalCredentialSchema} for a credential it awards
+ *
+ * @category Education
+ */
+export const createEducationalOrganizationSchema = (
+  options: Omit<EducationalOrganizationSchema, "@type">,
+): EducationalOrganizationSchema => ({ "@type": educationalOrganizationType, ...options });
+
+/**
+ * A schema.org [`CollegeOrUniversity`](https://schema.org/CollegeOrUniversity), as built by
+ * {@link createCollegeOrUniversitySchema}.
+ */
+export interface CollegeOrUniversitySchema {
+  "@type": typeof collegeOrUniversityType;
+  /** The institution's name. */
+  name: string;
+  /** The institution's website. */
+  url?: string;
+  /** Pages that unambiguously identify the institution, such as its Wikidata entry. */
+  sameAs?: string[];
+  /** Where the institution is, as free text or a {@link PlaceSchema}. */
+  location?: string | PlaceSchema;
+}
+
+/**
+ * Builds a schema.org [`CollegeOrUniversity`](https://schema.org/CollegeOrUniversity) node, the
+ * most specific type for a higher-education institution.
+ *
+ * @remarks
+ * It has the same fields as {@link createEducationalOrganizationSchema} and
+ * {@link createHighSchoolSchema}; only `@type` differs.
+ *
+ * Use it as a person's `alumniOf` or a credential's `recognizedBy`.
+ *
+ * @example
+ * ```ts
+ * const university = createCollegeOrUniversitySchema({
+ *   name: "University of Cambridge",
+ *   url: "https://www.cam.ac.uk",
+ *   location: createPlaceSchema("Cambridge", "GB"),
+ *   sameAs: ["https://www.wikidata.org/wiki/Q35794"],
+ * });
+ * ```
+ *
+ * @see {@link createEducationalCredentialSchema} for a degree it awards
+ * @see {@link createPersonSchema}, which takes it as `alumniOf`
+ * @see {@link createEducationalOrganizationSchema} for other kinds of school
+ *
+ * @category Education
+ */
+export const createCollegeOrUniversitySchema = (
+  options: Omit<CollegeOrUniversitySchema, "@type">,
+): CollegeOrUniversitySchema => ({ "@type": collegeOrUniversityType, ...options });
+
+/**
+ * A schema.org [`HighSchool`](https://schema.org/HighSchool), as built by
+ * {@link createHighSchoolSchema}.
+ */
+export interface HighSchoolSchema {
+  "@type": typeof highSchoolType;
+  /** The school's name. */
+  name: string;
+  /** The school's website. */
+  url?: string;
+  /** Pages that unambiguously identify the school, such as its Wikidata entry. */
+  sameAs?: string[];
+  /** Where the school is, as free text or a {@link PlaceSchema}. */
+  location?: string | PlaceSchema;
+}
+
+/**
+ * Builds a schema.org [`HighSchool`](https://schema.org/HighSchool) node for a secondary school.
+ *
+ * @remarks
+ * It has the same fields as {@link createEducationalOrganizationSchema} and
+ * {@link createCollegeOrUniversitySchema}; only `@type` differs.
+ *
+ * Use it as a person's `alumniOf` or a diploma's `recognizedBy`.
+ *
+ * @example
+ * ```ts
+ * const school = createHighSchoolSchema({
+ *   name: "Example High School",
+ *   location: createPlaceSchema("Cambridge", "GB"),
+ * });
+ * ```
+ *
+ * @see {@link createEducationalCredentialSchema} for a diploma it awards
+ * @see {@link createPersonSchema}, which takes it as `alumniOf`
+ * @see {@link createEducationalOrganizationSchema} for other kinds of school
+ *
+ * @category Education
+ */
+export const createHighSchoolSchema = (
+  options: Omit<HighSchoolSchema, "@type">,
+): HighSchoolSchema => ({ "@type": highSchoolType, ...options });

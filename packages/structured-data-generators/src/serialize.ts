@@ -1,4 +1,4 @@
-import type { StructuredDataSchema } from "./schemas.js";
+import type { StructuredDataSchema } from "./schemas/structured-data-schema.js";
 
 const schemaURL = "https://schema.org/";
 
