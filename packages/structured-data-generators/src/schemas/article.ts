@@ -77,9 +77,6 @@ export interface ArticleSchema {
  * For `author` and `publisher` you can pass a full node, or a slim person with just `@id`, `name`
  * and `url` when the full node lives on another page.
  *
- * `image` takes URLs or {@link ImageObjectSchema} nodes, which can carry dimensions, a caption
- * and license details.
- *
  * @example
  * ```ts
  * const post = createArticleSchema({
@@ -104,7 +101,7 @@ export interface ArticleSchema {
  *
  * @see {@link createPersonSchema} for the author
  * @see {@link createWebPageSchema} for the page the article is the main entity of
- * @see {@link createImageObjectSchema} for an image with dimensions and license details
+ * @see {@link createImageObjectSchema} for an image with dimensions, a caption and license details
  * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
  * referencing one author node from every post
  *

@@ -97,9 +97,6 @@ export interface PersonSchema {
  * {@link EmployeeRoleSchema} roles, `alumniOf` takes educational organizations, and
  * `hasCredential` takes {@link EducationalCredentialSchema} nodes.
  *
- * `image` takes URLs or {@link ImageObjectSchema} nodes, and `interactionStatistic` takes
- * {@link InteractionCounterSchema} nodes, such as a follower count on a profile page.
- *
  * Give the node an `@id` so other nodes can reference it instead of repeating it.
  *
  * @example

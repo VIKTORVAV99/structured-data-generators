@@ -30,7 +30,8 @@ export interface PlaceSchema {
  * `@type`. Without it, no `@id` key is emitted.
  *
  * @remarks
- * For an address with a street, a region or a postal code, use {@link createPostalAddressSchema}.
+ * The place's address has only a locality and a country. An organization's `address` takes a fuller
+ * one, built with {@link createPostalAddressSchema}.
  *
  * @example
  * ```ts

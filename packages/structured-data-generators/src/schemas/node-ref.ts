@@ -17,11 +17,9 @@ export interface NodeRefSchema {
  * [`@id`](https://www.w3.org/TR/json-ld11/#node-identifiers).
  *
  * @remarks
- * Fields that take a reference: `isPartOf` on {@link WebPageSchema}, {@link ProfilePageSchema},
- * {@link ArticleSchema} and {@link CollectionPageSchema}, a {@link PersonSchema}'s
- * `mainEntityOfPage`, and a {@link WebPageSchema}'s `breadcrumb` and `primaryImageOfPage`. Fields
- * that take any node, such as `mainEntity` on a {@link WebPageSchema} or a
- * {@link ProfilePageSchema}, take a reference too.
+ * A field takes a reference when its type includes `NodeRefSchema`, such as a
+ * {@link WebPageSchema}'s `isPartOf` and `mainEntity`, or a {@link PersonSchema}'s
+ * `mainEntityOfPage`.
  *
  * @example
  * ```ts

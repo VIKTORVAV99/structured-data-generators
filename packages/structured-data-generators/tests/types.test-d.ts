@@ -48,6 +48,8 @@ type NodeFactory = Exclude<Extract<keyof Package, `create${string}`>, ReferenceF
 declare const anyNode: ReturnType<Package[NodeFactory]>;
 export const anyNodeJson: string = toJsonLd(anyNode);
 export const anyNodeGraph: string = toJsonLd([anyNode]);
+// Every node type has an "@id" field, so any node can be referenced
+export const anyNodeId: string | undefined = anyNode["@id"];
 
 // Every member of the union carries "@type", and each "@type" belongs to one member, so the union
 // narrows on it without an `in` check first

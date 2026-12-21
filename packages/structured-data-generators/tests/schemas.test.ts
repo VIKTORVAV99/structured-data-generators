@@ -219,7 +219,7 @@ describe("factories inject nothing and preserve key order", () => {
 // Inputs that only use fields from before the core-entity additions. The expected strings were
 // captured from the package as it was before those additions, so they prove that every existing
 // input still emits the same bytes. createItemListSchema is pinned in its own describe block above,
-// and the place, country and reference factories are pinned inside the nodes that nest them.
+// and the place, country, defined term and reference factories inside the nodes that nest them.
 describe("existing inputs emit unchanged bytes", () => {
   const cases: [string, () => unknown, string][] = [
     [
@@ -412,11 +412,6 @@ describe("existing inputs emit unchanged bytes", () => {
           { name: "Post" },
         ]),
       '{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://example.com/blog"},{"@type":"ListItem","position":3,"name":"Post"}]}',
-    ],
-    [
-      "createDefinedTermSchema",
-      () => createDefinedTermSchema({ name: "TypeScript", termCode: "ts" }),
-      '{"@type":"DefinedTerm","name":"TypeScript","termCode":"ts"}',
     ],
     [
       "createCollectionPageSchema",
