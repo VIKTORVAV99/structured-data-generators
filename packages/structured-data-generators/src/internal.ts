@@ -14,3 +14,10 @@ export const toListItems = <Entry, Fields extends object>(
     position: i + 1,
     ...fieldsOf(entry),
   }));
+
+/**
+ * `{ "@id": id }` when the options carry an `@id`, and `{}` otherwise. Positional factories spread
+ * it right after `@type`, so a call without an `@id` emits exactly the bytes it did before.
+ */
+export const idOf = (options: { "@id"?: string } | undefined): { "@id"?: string } =>
+  options?.["@id"] === undefined ? {} : { "@id": options["@id"] };

@@ -18,8 +18,10 @@ export interface NodeRefSchema {
  *
  * @remarks
  * Fields that take a reference: `isPartOf` on {@link WebPageSchema}, {@link ProfilePageSchema},
- * {@link ArticleSchema} and {@link CollectionPageSchema}, and a {@link PersonSchema}'s
- * `mainEntityOfPage`.
+ * {@link ArticleSchema} and {@link CollectionPageSchema}, a {@link PersonSchema}'s
+ * `mainEntityOfPage`, and a {@link WebPageSchema}'s `breadcrumb` and `primaryImageOfPage`. Fields
+ * that take any node, such as `mainEntity` on a {@link WebPageSchema} or a
+ * {@link ProfilePageSchema}, take a reference too.
  *
  * @example
  * ```ts

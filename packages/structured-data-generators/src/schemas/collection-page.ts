@@ -55,6 +55,8 @@ export const createCollectionPageRefSchema = (url: string): CollectionPageRefSch
  */
 export interface CollectionPageSchema {
   "@type": typeof collectionPageType;
+  /** The listing's node identifier, usually its canonical URL. */
+  "@id"?: string;
   /** The listing's title. */
   name: string;
   /** What the listing shows. */

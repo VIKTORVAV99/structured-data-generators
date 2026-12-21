@@ -1,6 +1,7 @@
 import type { ArticleSchema } from "./article.js";
 import type { BreadcrumbListSchema } from "./breadcrumb-list.js";
 import type { CollectionPageSchema } from "./collection-page.js";
+import type { ContactPointSchema } from "./contact-point.js";
 import type { CountrySchema } from "./country.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
@@ -10,6 +11,8 @@ import type {
   HighSchoolSchema,
 } from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
+import type { ImageObjectSchema } from "./image-object.js";
+import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { ItemListSchema } from "./item-list.js";
 import type { ListItemSchema } from "./list-item.js";
 import type { OrganizationSchema } from "./organization.js";
@@ -48,4 +51,7 @@ export type StructuredDataSchema =
   | DefinedTermSchema
   | PlaceSchema
   | CountrySchema
-  | PostalAddressSchema;
+  | PostalAddressSchema
+  | ImageObjectSchema
+  | ContactPointSchema
+  | InteractionCounterSchema;

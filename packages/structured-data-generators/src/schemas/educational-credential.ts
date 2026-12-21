@@ -14,6 +14,8 @@ const educationalCredentialType = "EducationalOccupationalCredential" as const;
  */
 export interface EducationalCredentialSchema {
   "@type": typeof educationalCredentialType;
+  /** The credential's node identifier, such as `"https://example.com/#degree"`. */
+  "@id"?: string;
   /** The credential's name, such as `"Bachelor of Science in Computer Science"`. */
   name: string;
   /** The kind of credential, such as a degree or a certificate. */

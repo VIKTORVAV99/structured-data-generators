@@ -6,17 +6,21 @@ import {
   createCollectionPageRefSchema,
   createCollectionPageSchema,
   createCollegeOrUniversitySchema,
+  createContactPointSchema,
   createCountrySchema,
   createDefinedTermSchema,
   createEducationalCredentialSchema,
   createEducationalOrganizationSchema,
   createEmployeeRoleSchema,
   createHighSchoolSchema,
+  createImageObjectSchema,
+  createInteractionCounterSchema,
   createItemListSchema,
   createNodeRef,
   createOrganizationSchema,
   createPersonSchema,
   createPlaceSchema,
+  createPostalAddressSchema,
   createProfilePageSchema,
   createSoftwareSourceCodeSchema,
   createUrlItemListSchema,
@@ -43,6 +47,16 @@ describe("options-bag factories stamp their literal @type", () => {
     [createCollectionPageSchema({ name: "x", url: "u", mainEntity: list }), "CollectionPage"],
     [createWebSiteSchema({ name: "x", url: "u" }), "WebSite"],
     [createArticleSchema({ headline: "h", datePublished: "d" }), "BlogPosting"],
+    [createImageObjectSchema({ contentUrl: "https://example.com/a.jpg" }), "ImageObject"],
+    [createPostalAddressSchema({}), "PostalAddress"],
+    [createContactPointSchema({}), "ContactPoint"],
+    [
+      createInteractionCounterSchema({
+        interactionType: "https://schema.org/FollowAction",
+        userInteractionCount: 1,
+      }),
+      "InteractionCounter",
+    ],
   ];
   for (const [schema, expected] of cases) {
     it(`stamps ${expected}`, () => {
@@ -496,6 +510,324 @@ describe("existing inputs emit unchanged bytes", () => {
         ]),
       ]),
       '{"@context":"https://schema.org/","@graph":[{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com","author":{"@type":"Person","@id":"https://example.com/#person","name":"Ada \\u003cLovelace\\u003e \\u0026 co"}},{"@type":"ProfilePage","@id":"https://example.com/about","isPartOf":{"@id":"https://example.com/#website"},"mainEntity":{"@type":"Person","@id":"https://example.com/#person","name":"Ada \\u003cLovelace\\u003e \\u0026 co"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"About"}]}]}',
+    );
+  });
+});
+
+// The new fields follow the same contract: @type first, then the options in the caller's order.
+// Each exact string pins both the output and its key order.
+describe("new fields keep the caller's key order", () => {
+  const image = createImageObjectSchema({
+    contentUrl: "https://example.com/logo.png",
+    width: 112,
+    height: 112,
+  });
+
+  it("createOrganizationSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createOrganizationSchema({
+          "@id": "https://example.com/#organization",
+          name: "Example Corp",
+          alternateName: ["EC", "Example"],
+          legalName: "Example Corporation Ltd",
+          url: "https://example.com",
+          logo: image,
+          address: createPostalAddressSchema({
+            streetAddress: "1 Example Street",
+            addressLocality: "London",
+            postalCode: "EC1A 1AA",
+            addressCountry: "GB",
+          }),
+          contactPoint: [
+            createContactPointSchema({ contactType: "sales", email: "s@example.com" }),
+          ],
+          email: "hello@example.com",
+          telephone: "+44-20-7946-0000",
+        }),
+      ),
+      '{"@type":"Organization","@id":"https://example.com/#organization","name":"Example Corp","alternateName":["EC","Example"],"legalName":"Example Corporation Ltd","url":"https://example.com","logo":{"@type":"ImageObject","contentUrl":"https://example.com/logo.png","width":112,"height":112},"address":{"@type":"PostalAddress","streetAddress":"1 Example Street","addressLocality":"London","postalCode":"EC1A 1AA","addressCountry":"GB"},"contactPoint":[{"@type":"ContactPoint","contactType":"sales","email":"s@example.com"}],"email":"hello@example.com","telephone":"+44-20-7946-0000"}',
+    );
+  });
+
+  it("createOrganizationSchema with text forms, in another order", () => {
+    assert.equal(
+      JSON.stringify(
+        createOrganizationSchema({
+          telephone: "+1-555-555-0100",
+          address: ["1 Example Street, London", "2 Example Road, Leeds"],
+          logo: "https://example.com/logo.png",
+          name: "Example Corp",
+        }),
+      ),
+      '{"@type":"Organization","telephone":"+1-555-555-0100","address":["1 Example Street, London","2 Example Road, Leeds"],"logo":"https://example.com/logo.png","name":"Example Corp"}',
+    );
+  });
+
+  it("createImageObjectSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createImageObjectSchema({
+          "@id": "https://example.com/post#primaryimage",
+          url: "https://example.com/a.jpg",
+          contentUrl: "https://example.com/a.jpg",
+          width: "1200 px",
+          height: 675,
+          caption: "Caption",
+          creator: [createPersonSchema({ name: "Ada" }), createOrganizationSchema({ name: "Org" })],
+          creditText: "Photo: Ada",
+          copyrightNotice: "Copyright 2026 Ada",
+          license: "https://creativecommons.org/licenses/by/4.0/",
+          acquireLicensePage: "https://example.com/licensing",
+        }),
+      ),
+      '{"@type":"ImageObject","@id":"https://example.com/post#primaryimage","url":"https://example.com/a.jpg","contentUrl":"https://example.com/a.jpg","width":"1200 px","height":675,"caption":"Caption","creator":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Org"}],"creditText":"Photo: Ada","copyrightNotice":"Copyright 2026 Ada","license":"https://creativecommons.org/licenses/by/4.0/","acquireLicensePage":"https://example.com/licensing"}',
+    );
+  });
+
+  it("createPostalAddressSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createPostalAddressSchema({
+          "@id": "https://example.com/#address",
+          streetAddress: "1 Example Street",
+          addressLocality: "Springfield",
+          addressRegion: "IL",
+          postalCode: "62701",
+          addressCountry: "US",
+        }),
+      ),
+      '{"@type":"PostalAddress","@id":"https://example.com/#address","streetAddress":"1 Example Street","addressLocality":"Springfield","addressRegion":"IL","postalCode":"62701","addressCountry":"US"}',
+    );
+  });
+
+  it("createPostalAddressSchema matches the address createPlaceSchema nests", () => {
+    assert.equal(
+      JSON.stringify(
+        createPostalAddressSchema({ addressLocality: "London", addressCountry: "GB" }),
+      ),
+      JSON.stringify(createPlaceSchema("London", "GB").address),
+    );
+  });
+
+  it("createContactPointSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createContactPointSchema({
+          "@id": "https://example.com/#support",
+          contactType: "customer support",
+          telephone: "+1-555-555-0100",
+          email: "support@example.com",
+          url: "https://example.com/contact",
+          areaServed: ["US", createCountrySchema("Canada")],
+          availableLanguage: ["en", "fr"],
+        }),
+      ),
+      '{"@type":"ContactPoint","@id":"https://example.com/#support","contactType":"customer support","telephone":"+1-555-555-0100","email":"support@example.com","url":"https://example.com/contact","areaServed":["US",{"@type":"Country","name":"Canada"}],"availableLanguage":["en","fr"]}',
+    );
+  });
+
+  it("createInteractionCounterSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createInteractionCounterSchema({
+          userInteractionCount: 1200,
+          interactionType: "https://schema.org/FollowAction",
+        }),
+      ),
+      '{"@type":"InteractionCounter","userInteractionCount":1200,"interactionType":"https://schema.org/FollowAction"}',
+    );
+  });
+
+  it("createWebSiteSchema with alternateName", () => {
+    assert.equal(
+      JSON.stringify(
+        createWebSiteSchema({
+          "@id": "https://example.com/#website",
+          name: "Example",
+          alternateName: ["EX", "Example.com"],
+          url: "https://example.com",
+        }),
+      ),
+      '{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","alternateName":["EX","Example.com"],"url":"https://example.com"}',
+    );
+  });
+
+  it("createPersonSchema with alternateName, ImageObject images, identifier and counters", () => {
+    assert.equal(
+      JSON.stringify(
+        createPersonSchema({
+          name: "Ada Lovelace",
+          alternateName: "ada",
+          image: [
+            "https://example.com/a.jpg",
+            createImageObjectSchema({ contentUrl: "https://example.com/b.jpg" }),
+          ],
+          identifier: "https://orcid.org/0000-0002-1825-0097",
+          interactionStatistic: [
+            createInteractionCounterSchema({
+              interactionType: "https://schema.org/FollowAction",
+              userInteractionCount: 12,
+            }),
+            createInteractionCounterSchema({
+              interactionType: "https://schema.org/LikeAction",
+              userInteractionCount: 3,
+            }),
+          ],
+        }),
+      ),
+      '{"@type":"Person","name":"Ada Lovelace","alternateName":"ada","image":["https://example.com/a.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/b.jpg"}],"identifier":"https://orcid.org/0000-0002-1825-0097","interactionStatistic":[{"@type":"InteractionCounter","interactionType":"https://schema.org/FollowAction","userInteractionCount":12},{"@type":"InteractionCounter","interactionType":"https://schema.org/LikeAction","userInteractionCount":3}]}',
+    );
+  });
+
+  it("createArticleSchema with @id and an ImageObject image keeps @type first", () => {
+    assert.equal(
+      JSON.stringify(
+        createArticleSchema({
+          "@id": "https://example.com/news/a#article",
+          "@type": "NewsArticle",
+          headline: "h",
+          image: image,
+          datePublished: "d",
+        }),
+      ),
+      '{"@type":"NewsArticle","@id":"https://example.com/news/a#article","headline":"h","image":{"@type":"ImageObject","contentUrl":"https://example.com/logo.png","width":112,"height":112},"datePublished":"d"}',
+    );
+  });
+
+  it("createProfilePageSchema with an Organization mainEntity", () => {
+    assert.equal(
+      JSON.stringify(
+        createProfilePageSchema({
+          "@id": "https://example.com/about",
+          mainEntity: createOrganizationSchema({
+            "@id": "https://example.com/#organization",
+            name: "Org",
+          }),
+        }),
+      ),
+      '{"@type":"ProfilePage","@id":"https://example.com/about","mainEntity":{"@type":"Organization","@id":"https://example.com/#organization","name":"Org"}}',
+    );
+  });
+
+  it("createWebPageSchema with every new field", () => {
+    assert.equal(
+      JSON.stringify(
+        createWebPageSchema({
+          "@id": "https://example.com/blog/a",
+          url: "https://example.com/blog/a",
+          name: "A",
+          description: "About A",
+          inLanguage: "en",
+          isPartOf: createNodeRef("https://example.com/#website"),
+          breadcrumb: createNodeRef("https://example.com/blog/a#breadcrumb"),
+          primaryImageOfPage: createNodeRef("https://example.com/blog/a#primaryimage"),
+          datePublished: "2026-01-01",
+          dateModified: "2026-01-02",
+          mainEntity: createNodeRef("https://example.com/blog/a#article"),
+          about: [
+            createDefinedTermSchema({ name: "TypeScript" }),
+            createNodeRef("https://example.com/#person"),
+          ],
+        }),
+      ),
+      '{"@type":"WebPage","@id":"https://example.com/blog/a","url":"https://example.com/blog/a","name":"A","description":"About A","inLanguage":"en","isPartOf":{"@id":"https://example.com/#website"},"breadcrumb":{"@id":"https://example.com/blog/a#breadcrumb"},"primaryImageOfPage":{"@id":"https://example.com/blog/a#primaryimage"},"datePublished":"2026-01-01","dateModified":"2026-01-02","mainEntity":{"@id":"https://example.com/blog/a#article"},"about":[{"@type":"DefinedTerm","name":"TypeScript"},{"@id":"https://example.com/#person"}]}',
+    );
+  });
+
+  it("createWebPageSchema with full breadcrumb and image nodes", () => {
+    assert.equal(
+      JSON.stringify(
+        createWebPageSchema({
+          "@id": "https://example.com/a",
+          breadcrumb: createBreadcrumbListSchema([
+            { name: "Home", url: "https://example.com" },
+            { name: "A" },
+          ]),
+          primaryImageOfPage: image,
+        }),
+      ),
+      '{"@type":"WebPage","@id":"https://example.com/a","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://example.com"},{"@type":"ListItem","position":2,"name":"A"}]},"primaryImageOfPage":{"@type":"ImageObject","contentUrl":"https://example.com/logo.png","width":112,"height":112}}',
+    );
+  });
+
+  it("options-bag factories accept @id where the caller puts it", () => {
+    const id = "https://example.com/#n";
+    const cases: [unknown, string][] = [
+      [createEducationalOrganizationSchema({ "@id": id, name: "n" }), "EducationalOrganization"],
+      [createCollegeOrUniversitySchema({ "@id": id, name: "n" }), "CollegeOrUniversity"],
+      [createHighSchoolSchema({ "@id": id, name: "n" }), "HighSchool"],
+      [
+        createEducationalCredentialSchema({ "@id": id, name: "n" }),
+        "EducationalOccupationalCredential",
+      ],
+      [createDefinedTermSchema({ "@id": id, name: "n" }), "DefinedTerm"],
+    ];
+    for (const [schema, type] of cases) {
+      assert.equal(JSON.stringify(schema), `{"@type":"${type}","@id":"${id}","name":"n"}`);
+    }
+    assert.equal(
+      JSON.stringify(createEmployeeRoleSchema({ "@id": id, roleName: "n" })),
+      `{"@type":"EmployeeRole","@id":"${id}","roleName":"n"}`,
+    );
+    assert.equal(
+      JSON.stringify(
+        createCollectionPageSchema({
+          name: "n",
+          "@id": "https://example.com/blog",
+          url: "https://example.com/blog",
+          mainEntity: createItemListSchema([]),
+        }),
+      ),
+      '{"@type":"CollectionPage","name":"n","@id":"https://example.com/blog","url":"https://example.com/blog","mainEntity":{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}}',
+    );
+  });
+});
+
+describe("positional factories take an optional @id", () => {
+  const id = "https://example.com/#node";
+
+  it("emits @id right after @type", () => {
+    assert.equal(
+      JSON.stringify(createPlaceSchema("London", "GB", { "@id": id })),
+      `{"@type":"Place","@id":"${id}","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}`,
+    );
+    assert.equal(
+      JSON.stringify(createCountrySchema("United Kingdom", { "@id": id })),
+      `{"@type":"Country","@id":"${id}","name":"United Kingdom"}`,
+    );
+    assert.equal(
+      JSON.stringify(createBreadcrumbListSchema([{ name: "Home" }], { "@id": id })),
+      `{"@type":"BreadcrumbList","@id":"${id}","itemListElement":[{"@type":"ListItem","position":1,"name":"Home"}]}`,
+    );
+    assert.equal(
+      JSON.stringify(createItemListSchema(["https://a.test"], { "@id": id })),
+      `{"@type":"ItemList","@id":"${id}","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"}]}`,
+    );
+    assert.equal(
+      JSON.stringify(createUrlItemListSchema(["https://a.test"], { "@id": id })),
+      `{"@type":"ItemList","@id":"${id}","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://a.test"}]}`,
+    );
+  });
+
+  it("adds no @id key without one, even for an explicit undefined", () => {
+    for (const options of [undefined, {}, { "@id": undefined }]) {
+      const nodes = [
+        createPlaceSchema("London", "GB", options),
+        createCountrySchema("United Kingdom", options),
+        createBreadcrumbListSchema([{ name: "Home" }], options),
+        createItemListSchema(["https://a.test"], options),
+        createUrlItemListSchema(["https://a.test"], options),
+      ];
+      for (const node of nodes) assert.ok(!("@id" in node));
+    }
+    assert.equal(
+      JSON.stringify(createPlaceSchema("London", "GB", {})),
+      JSON.stringify(createPlaceSchema("London", "GB")),
+    );
+    assert.equal(
+      JSON.stringify(createBreadcrumbListSchema([{ name: "Home" }], {})),
+      JSON.stringify(createBreadcrumbListSchema([{ name: "Home" }])),
     );
   });
 });

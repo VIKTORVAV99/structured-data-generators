@@ -12,6 +12,11 @@ export interface WebSiteSchema {
   "@id"?: string;
   /** The site's name. */
   name: string;
+  /**
+   * [Other names](https://schema.org/alternateName) the site goes by, such as an acronym or a
+   * shorter form of `name`.
+   */
+  alternateName?: string | string[];
   /** The site's home page URL. */
   url: string;
   /** What the site is about. */
@@ -37,11 +42,16 @@ export interface WebSiteSchema {
  * `author` and `publisher` take a full node, or a slim one with just `@id`, `name` and `url` when
  * the full node lives on another page.
  *
+ * `alternateName` takes other names for the site, such as an acronym. As an optional note, Google's
+ * [site names](https://developers.google.com/search/docs/appearance/site-names) read `name` and
+ * `alternateName` from the home page's `WebSite` node.
+ *
  * @example
  * ```ts
  * const website = createWebSiteSchema({
  *   "@id": "https://example.com/#website",
  *   name: "Example",
+ *   alternateName: "EX",
  *   url: "https://example.com",
  *   inLanguage: "en",
  *   description: "What the site is about",

@@ -10,6 +10,11 @@ const highSchoolType = "HighSchool" as const;
  */
 export interface EducationalOrganizationSchema {
   "@type": typeof educationalOrganizationType;
+  /**
+   * Canonical identifier for the organization node, such as `"https://example.com/#academy"`. Other
+   * nodes can reference the same organization by this `@id`.
+   */
+  "@id"?: string;
   /** The organization's name. */
   name: string;
   /** The organization's website. */
@@ -57,6 +62,11 @@ export const createEducationalOrganizationSchema = (
  */
 export interface CollegeOrUniversitySchema {
   "@type": typeof collegeOrUniversityType;
+  /**
+   * Canonical identifier for the institution node, such as `"https://example.com/#university"`. Other
+   * nodes can reference the same institution by this `@id`.
+   */
+  "@id"?: string;
   /** The institution's name. */
   name: string;
   /** The institution's website. */
@@ -103,6 +113,11 @@ export const createCollegeOrUniversitySchema = (
  */
 export interface HighSchoolSchema {
   "@type": typeof highSchoolType;
+  /**
+   * Canonical identifier for the school node, such as `"https://example.com/#school"`. Other
+   * nodes can reference the same school by this `@id`.
+   */
+  "@id"?: string;
   /** The school's name. */
   name: string;
   /** The school's website. */
