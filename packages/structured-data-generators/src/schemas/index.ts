@@ -3,8 +3,10 @@
 export * from "./place.js";
 export * from "./image-object.js";
 
+export * from "./aggregate-offer.js";
 export * from "./aggregate-rating.js";
 export * from "./article.js";
+export * from "./brand.js";
 export * from "./breadcrumb-list.js";
 export * from "./collection-page.js";
 export * from "./contact-point.js";
@@ -21,6 +23,7 @@ export * from "./offer.js";
 export * from "./organization.js";
 export * from "./person.js";
 export * from "./postal-address.js";
+export * from "./product.js";
 export * from "./profile-page.js";
 export * from "./rating.js";
 export * from "./review.js";

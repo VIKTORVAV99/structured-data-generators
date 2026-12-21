@@ -1,5 +1,7 @@
+import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
+import type { BrandSchema } from "./brand.js";
 import type { BreadcrumbListSchema } from "./breadcrumb-list.js";
 import type { CollectionPageSchema } from "./collection-page.js";
 import type { ContactPointSchema } from "./contact-point.js";
@@ -21,6 +23,7 @@ import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
 import type { PlaceSchema } from "./place.js";
 import type { PostalAddressSchema } from "./postal-address.js";
+import type { ProductSchema } from "./product.js";
 import type { ProfilePageSchema } from "./profile-page.js";
 import type { RatingSchema } from "./rating.js";
 import type { ReviewSchema } from "./review.js";
@@ -64,4 +67,7 @@ export type StructuredDataSchema =
   | OfferSchema
   | RatingSchema
   | AggregateRatingSchema
-  | ReviewSchema;
+  | ReviewSchema
+  | ProductSchema
+  | BrandSchema
+  | AggregateOfferSchema;
