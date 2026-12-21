@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  createAggregateRatingSchema,
   createArticleSchema,
   createBreadcrumbListSchema,
   createCollectionPageRefSchema,
@@ -17,11 +18,15 @@ import {
   createInteractionCounterSchema,
   createItemListSchema,
   createNodeRef,
+  createOfferSchema,
   createOrganizationSchema,
   createPersonSchema,
   createPlaceSchema,
   createPostalAddressSchema,
   createProfilePageSchema,
+  createRatingSchema,
+  createReviewSchema,
+  createSoftwareApplicationSchema,
   createSoftwareSourceCodeSchema,
   createUrlItemListSchema,
   createWebPageSchema,
@@ -154,6 +159,26 @@ describe("createArticleSchema @type default", () => {
       "Article",
     );
   });
+});
+
+describe("createSoftwareApplicationSchema @type default", () => {
+  it("defaults to SoftwareApplication, also for an explicit undefined, and stays first", () => {
+    const expected = '{"@type":"SoftwareApplication","name":"n"}';
+    assert.equal(JSON.stringify(createSoftwareApplicationSchema({ name: "n" })), expected);
+    assert.equal(
+      JSON.stringify(createSoftwareApplicationSchema({ name: "n", "@type": undefined })),
+      expected,
+    );
+  });
+
+  for (const type of ["WebApplication", "MobileApplication", "VideoGame"] as const) {
+    it(`an explicit ${type} wins and lands first, even when passed last`, () => {
+      assert.equal(
+        JSON.stringify(createSoftwareApplicationSchema({ url: "u", name: "n", "@type": type })),
+        `{"@type":"${type}","url":"u","name":"n"}`,
+      );
+    });
+  }
 });
 
 // The factories' whole contract: stamp @type first, then the options verbatim.
@@ -679,6 +704,118 @@ describe("new fields keep the caller's key order", () => {
         }),
       ),
       '{"@type":"CollectionPage","name":"n","@id":"https://example.com/blog","url":"https://example.com/blog","mainEntity":{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}}',
+    );
+  });
+});
+
+describe("SoftwareApplication and its building blocks keep the caller's key order", () => {
+  it("createOfferSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createOfferSchema({
+          "@id": "https://example.com/app#offer",
+          price: 0,
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: "https://example.com/pricing",
+          validFrom: "2026-01-01",
+          seller: createOrganizationSchema({ name: "Org" }),
+          category: "Subscription",
+        }),
+      ),
+      '{"@type":"Offer","@id":"https://example.com/app#offer","price":0,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://example.com/pricing","validFrom":"2026-01-01","seller":{"@type":"Organization","name":"Org"},"category":"Subscription"}',
+    );
+  });
+
+  it("createRatingSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createRatingSchema({
+          "@id": "https://example.com/reviews/1#rating",
+          worstRating: 1,
+          bestRating: "5",
+          ratingValue: "4.5",
+        }),
+      ),
+      '{"@type":"Rating","@id":"https://example.com/reviews/1#rating","worstRating":1,"bestRating":"5","ratingValue":"4.5"}',
+    );
+  });
+
+  it("createAggregateRatingSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createAggregateRatingSchema({
+          "@id": "https://example.com/app#rating",
+          ratingValue: 4.6,
+          bestRating: 5,
+          worstRating: 1,
+          ratingCount: 8864,
+          reviewCount: 120,
+          itemReviewed: createNodeRef("https://example.com/#app"),
+        }),
+      ),
+      '{"@type":"AggregateRating","@id":"https://example.com/app#rating","ratingValue":4.6,"bestRating":5,"worstRating":1,"ratingCount":8864,"reviewCount":120,"itemReviewed":{"@id":"https://example.com/#app"}}',
+    );
+  });
+
+  it("createReviewSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createReviewSchema({
+          "@id": "https://example.com/reviews/1#review",
+          name: "Great",
+          author: [createPersonSchema({ name: "Ada" }), createOrganizationSchema({ name: "Org" })],
+          datePublished: "2026-03-15",
+          reviewBody: "Works well",
+          reviewRating: createRatingSchema({ ratingValue: 5 }),
+          itemReviewed: createNodeRef("https://example.com/#app"),
+        }),
+      ),
+      '{"@type":"Review","@id":"https://example.com/reviews/1#review","name":"Great","author":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Org"}],"datePublished":"2026-03-15","reviewBody":"Works well","reviewRating":{"@type":"Rating","ratingValue":5},"itemReviewed":{"@id":"https://example.com/#app"}}',
+    );
+  });
+
+  it("createSoftwareApplicationSchema with every field", () => {
+    assert.equal(
+      JSON.stringify(
+        createSoftwareApplicationSchema({
+          "@id": "https://example.com/#app",
+          name: "Example Notes",
+          description: "Notes that sync",
+          url: "https://example.com",
+          image: "https://example.com/icon.png",
+          screenshot: [
+            "https://example.com/1.png",
+            createImageObjectSchema({ contentUrl: "https://example.com/2.png" }),
+          ],
+          applicationCategory: "UtilitiesApplication",
+          applicationSubCategory: "Notes",
+          operatingSystem: ["Android", "iOS"],
+          softwareRequirements: [
+            "A camera",
+            createSoftwareApplicationSchema({ name: "Example Runtime" }),
+          ],
+          featureList: ["Sync", "Search"],
+          inLanguage: ["en", "sv"],
+          softwareVersion: "2.1.0",
+          releaseNotes: "https://example.com/changelog",
+          downloadUrl: "https://example.com/app.apk",
+          installUrl: "https://example.com/install",
+          datePublished: "2026-01-01",
+          dateModified: "2026-01-02",
+          license: "https://example.com/license",
+          author: createPersonSchema({ name: "Ada" }),
+          publisher: createOrganizationSchema({ name: "Org" }),
+          offers: [
+            createOfferSchema({ price: 0 }),
+            createOfferSchema({ priceCurrency: "USD", price: "4.99" }),
+          ],
+          aggregateRating: createAggregateRatingSchema({ ratingValue: 4.6, ratingCount: 8864 }),
+          review: [createReviewSchema({ reviewBody: "Works well" })],
+          sameAs: ["https://www.wikidata.org/wiki/Q1"],
+        }),
+      ),
+      '{"@type":"SoftwareApplication","@id":"https://example.com/#app","name":"Example Notes","description":"Notes that sync","url":"https://example.com","image":"https://example.com/icon.png","screenshot":["https://example.com/1.png",{"@type":"ImageObject","contentUrl":"https://example.com/2.png"}],"applicationCategory":"UtilitiesApplication","applicationSubCategory":"Notes","operatingSystem":["Android","iOS"],"softwareRequirements":["A camera",{"@type":"SoftwareApplication","name":"Example Runtime"}],"featureList":["Sync","Search"],"inLanguage":["en","sv"],"softwareVersion":"2.1.0","releaseNotes":"https://example.com/changelog","downloadUrl":"https://example.com/app.apk","installUrl":"https://example.com/install","datePublished":"2026-01-01","dateModified":"2026-01-02","license":"https://example.com/license","author":{"@type":"Person","name":"Ada"},"publisher":{"@type":"Organization","name":"Org"},"offers":[{"@type":"Offer","price":0},{"@type":"Offer","priceCurrency":"USD","price":"4.99"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.6,"ratingCount":8864},"review":[{"@type":"Review","reviewBody":"Works well"}],"sameAs":["https://www.wikidata.org/wiki/Q1"]}',
     );
   });
 });

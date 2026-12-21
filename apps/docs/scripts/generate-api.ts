@@ -48,6 +48,7 @@ const API_PATH = "/docs/api";
 const CATEGORIES = [
   { title: "Site & navigation", slug: "site" },
   { title: "Creative work", slug: "creative-work" },
+  { title: "Offers & reviews", slug: "offers-reviews" },
   { title: "Person", slug: "person" },
   { title: "Organization", slug: "organization" },
   { title: "Education", slug: "education" },

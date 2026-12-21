@@ -51,7 +51,7 @@ const ref = createNodeRef("https://example.com/#website");
 
 ## What's included
 
-Factories for `Person`, `Organization`, `WebSite`, `WebPage`, `Article`/`BlogPosting`/`NewsArticle`, `ProfilePage`, `CollectionPage`, `ItemList`, `BreadcrumbList`, `SoftwareSourceCode`, `ImageObject`, `Place`, `PostalAddress`, `Country`, `ContactPoint`, `InteractionCounter`, `DefinedTerm`, `EmployeeRole`, and educational organization/credential types. It also exports the `StructuredDataSchema` union and the `toJsonLd` serializer.
+Factories for `Person`, `Organization`, `WebSite`, `WebPage`, `Article`/`BlogPosting`/`NewsArticle`, `ProfilePage`, `CollectionPage`, `ItemList`, `BreadcrumbList`, `SoftwareApplication`/`WebApplication`/`MobileApplication`/`VideoGame`, `SoftwareSourceCode`, `Offer`, `Rating`, `AggregateRating`, `Review`, `ImageObject`, `Place`, `PostalAddress`, `Country`, `ContactPoint`, `InteractionCounter`, `DefinedTerm`, `EmployeeRole`, and educational organization/credential types. It also exports the `StructuredDataSchema` union, the `ItemAvailability` type for an offer's `availability`, and the `toJsonLd` serializer.
 
 Factories stamp `@type` and pass your options through verbatim: no hidden defaults, and JSON key order follows your option order (useful when snapshot-testing emitted markup).
 
