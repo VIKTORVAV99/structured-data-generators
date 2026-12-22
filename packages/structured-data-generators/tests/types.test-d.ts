@@ -12,7 +12,6 @@ import {
   createDefinedTermSchema,
   createEventSchema,
   createGeoCoordinatesSchema,
-  createHighSchoolSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
   createItemListSchema,
@@ -407,10 +406,8 @@ const bar = createLocalBusinessSchema({
   name: "x",
   address: "1 Example Street, London",
   openingHours: "Mo-Su 18:00-02:00",
-  openingHoursSpecification: createOpeningHoursSpecificationSchema({}),
   currenciesAccepted: "GBP",
   paymentAccepted: "Cash",
-  review: [createReviewSchema({})],
 });
 export const eventAtBusiness = createEventSchema({ name: "x", location: bar });
 export const eventAtBusinessAndOnline = createEventSchema({
@@ -423,12 +420,6 @@ export const geoAsText = createGeoCoordinatesSchema({
   elevation: 18,
   address: "1 Example Street, London",
   addressCountry: "GB",
-});
-// The schools take an Organization's rating and reviews
-export const ratedSchool = createHighSchoolSchema({
-  name: "x",
-  aggregateRating: createAggregateRatingSchema({ ratingValue: 4 }),
-  review: createReviewSchema({}),
 });
 const site = createWebSiteSchema({ name: "x", url: "https://example.com" });
 const blog = createBlogSchema({

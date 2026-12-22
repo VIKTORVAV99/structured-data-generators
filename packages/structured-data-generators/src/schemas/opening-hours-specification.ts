@@ -52,13 +52,11 @@ export interface OpeningHoursSpecificationSchema {
  * for a day with a break in the middle.
  *
  * @remarks
- * For a day or a period when the place is closed, leave out both `opens` and `closes`. In schema.org,
- * a specification without `opens` means closed. Google's
+ * For a day or a period when the place is closed, leave out both `opens` and `closes`. Google's
  * [local business](https://developers.google.com/search/docs/appearance/structured-data/local-business)
  * docs ask for `"00:00"` in both instead.
  *
- * Hours past midnight need only one specification, for the day they start on. When `closes` is
- * earlier than `opens`, it is on the next day.
+ * Hours past midnight need only one specification, for the day they start on.
  *
  * @example
  * ```ts
