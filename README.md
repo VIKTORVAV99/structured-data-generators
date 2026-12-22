@@ -25,13 +25,12 @@ npm run build        # build package, then docs (docs build doubles as an integr
 npm run lint         # oxlint across the repo
 npm run format       # oxfmt across the repo
 npm run dev          # build package, start the docs dev server
-npm run deploy:docs  # wrangler deploy the docs site
+npm run deploy:docs  # manual wrangler deploy; Cloudflare already deploys every push to main
 ```
 
 ## Releasing
 
-1. Bump `version` in `packages/structured-data-generators/package.json`, commit as `release: vX.Y.Z`.
-2. `git tag vX.Y.Z && git push origin main --follow-tags`
+Follow the steps in [CLAUDE.md](CLAUDE.md#releasing).
 
 The `release.yaml` workflow verifies the tag matches the manifest, runs the test and packaging
 gates, publishes to npm via OIDC trusted publishing (with provenance), and creates a GitHub
