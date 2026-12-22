@@ -11,7 +11,7 @@ const highSchoolType = "HighSchool" as const;
  */
 // schema.org makes it both an Organization and a Place, like a LocalBusiness, so it extends both.
 export interface EducationalOrganizationSchema
-  extends Omit<OrganizationSchema, "@type">, Omit<PlaceSchema, "@type" | "address"> {
+  extends Omit<OrganizationSchema, "@type">, Omit<PlaceSchema, "@type"> {
   "@type": typeof educationalOrganizationType;
   /**
    * Canonical identifier for the organization node, such as `"https://example.com/#academy"`. Other

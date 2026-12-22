@@ -1,10 +1,10 @@
 import type { ArticleSchema } from "./article.js";
+import type { EventSchema } from "./event.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ProductSchema } from "./product.js";
-import type { AnyContactPointSchema, AnyPlaceSchema } from "./structured-data-schema.js";
-import type { VirtualLocationSchema } from "./virtual-location.js";
+import type { AnyContactPointSchema } from "./structured-data-schema.js";
 
 const organizationType = "Organization" as const;
 
@@ -40,9 +40,10 @@ export interface OrganizationSchema {
   description?: string;
   /**
    * Where the organization [is](https://schema.org/location), as free text, a {@link PlaceSchema}, a
-   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}.
+   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}, or an array of them for an
+   * organization with several locations.
    */
-  location?: string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema | NodeRefSchema;
+  location?: EventSchema["location"];
   /**
    * The organization's physical or mailing [address](https://schema.org/address), as text or a
    * {@link PostalAddressSchema}, or an array of them for an organization with several addresses.

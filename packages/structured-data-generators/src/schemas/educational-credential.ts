@@ -28,8 +28,14 @@ export interface EducationalCredentialSchema {
   educationalLevel?: string | DefinedTermSchema | NodeRefSchema;
   /** When the credential was issued, as an ISO 8601 date. */
   datePublished?: string;
-  /** The organization that awards or [recognizes](https://schema.org/recognizedBy) the credential. */
-  recognizedBy?: AnyOrganizationSchema | NodeRefSchema;
+  /**
+   * One or more organizations that award or [recognize](https://schema.org/recognizedBy) the
+   * credential.
+   */
+  recognizedBy?:
+    | AnyOrganizationSchema
+    | NodeRefSchema
+    | Array<AnyOrganizationSchema | NodeRefSchema>;
   /**
    * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it counts towards. It takes any
    * creative work, a reference to one, a URL, or an array of them.

@@ -1,4 +1,4 @@
-import type { NodeRefSchema } from "./node-ref.js";
+import type { OrganizationSchema } from "./organization.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 
 const geoCoordinatesType = "GeoCoordinates" as const;
@@ -28,9 +28,9 @@ export interface GeoCoordinatesSchema {
   elevation?: number | string;
   /**
    * The [address](https://schema.org/address) at the coordinates, as text or a
-   * {@link PostalAddressSchema}.
+   * {@link PostalAddressSchema}, or an array of them.
    */
-  address?: string | PostalAddressSchema | NodeRefSchema;
+  address?: OrganizationSchema["address"];
   /**
    * The [country](https://schema.org/addressCountry) the coordinates are in, preferably as a
    * two-letter ISO 3166-1 alpha-2 code such as `"GB"`, or a {@link CountrySchema}.

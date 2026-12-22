@@ -711,3 +711,43 @@ export const authorOfWrongType = createArticleSchema({
   // @ts-expect-error: a node of the wrong type is still rejected, although it has an "@id" field
   author: eventAtPlace,
 });
+
+// These fields take several values where schema.org's property makes sense more than once
+const both = [person, organization];
+export const jointArticle = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  inLanguage: ["en", "fr"],
+  publisher: both,
+});
+export const jointBlog = createBlogSchema({ name: "x", publisher: both });
+export const jointSite = createWebSiteSchema({
+  name: "x",
+  url: "https://example.com",
+  inLanguage: ["en", "fr"],
+  author: both,
+  publisher: both,
+});
+export const jointCode = createSoftwareSourceCodeSchema({ name: "x", author: both });
+export const jointApp = createSoftwareApplicationSchema({ name: "x", publisher: both });
+export const bilingualPage = createWebPageSchema({ "@id": "u", inLanguage: ["en", "fr"] });
+export const jointOffer = createOfferSchema({ seller: both, category: ["Subscription", term] });
+export const jointProduct = createProductSchema({ name: "x", manufacturer: [organization, bar] });
+export const jointCredential = createEducationalCredentialSchema({
+  name: "x",
+  recognizedBy: [university, organization],
+});
+export const personWithTwoHomes = createPersonSchema({
+  name: "x",
+  homeLocation: ["London", country],
+});
+export const organizationWithOffices = createOrganizationSchema({
+  name: "x",
+  location: [address, bar, "Remote"],
+});
+export const placeWithTwoAddresses = createPlaceSchema({ address: [address, "1 Example Street"] });
+export const geoWithTwoAddresses = createGeoCoordinatesSchema({
+  latitude: 51.52,
+  longitude: -0.097,
+  address: [address, "1 Example Street"],
+});

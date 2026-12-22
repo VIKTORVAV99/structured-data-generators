@@ -2,7 +2,7 @@ import type { ArticleSchema } from "./article.js";
 import type { GeoCoordinatesSchema } from "./geo-coordinates.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { OpeningHoursSpecificationSchema } from "./opening-hours-specification.js";
-import type { PostalAddressSchema } from "./postal-address.js";
+import type { OrganizationSchema } from "./organization.js";
 import type { ProductSchema } from "./product.js";
 
 import { idOf } from "../internal.js";
@@ -18,9 +18,10 @@ export interface PlaceSchema {
   /** The place's [name](https://schema.org/name), such as `"Example Hall"`. */
   name?: string;
   /**
-   * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}.
+   * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}, or an
+   * array of them.
    */
-  address?: string | PostalAddressSchema | NodeRefSchema;
+  address?: OrganizationSchema["address"];
   /**
    * One or more [images](https://schema.org/image) of the place, as URLs or {@link ImageObjectSchema}
    * nodes.

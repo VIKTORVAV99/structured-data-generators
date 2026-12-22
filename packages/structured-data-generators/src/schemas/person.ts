@@ -48,9 +48,14 @@ export interface PersonSchema {
   image?: ArticleSchema["image"];
   /**
    * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema} or
-   * a {@link PostalAddressSchema}.
+   * a {@link PostalAddressSchema}, or an array of them.
    */
-  homeLocation?: string | AnyPlaceSchema | AnyContactPointSchema | NodeRefSchema;
+  homeLocation?:
+    | string
+    | AnyPlaceSchema
+    | AnyContactPointSchema
+    | NodeRefSchema
+    | Array<string | AnyPlaceSchema | AnyContactPointSchema | NodeRefSchema>;
   /** Where the person was born. */
   birthPlace?: AnyPlaceSchema | NodeRefSchema;
   /** The person's [job title](https://schema.org/jobTitle), as text or a {@link DefinedTermSchema}. */

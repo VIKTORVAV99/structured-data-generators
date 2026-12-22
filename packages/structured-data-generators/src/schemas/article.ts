@@ -24,8 +24,8 @@ export interface ArticleSchema {
   headline: string;
   /** A one-sentence summary. */
   description?: string;
-  /** The article's language as an IETF BCP 47 tag, such as `"en"`. */
-  inLanguage?: string;
+  /** The article's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`. */
+  inLanguage?: string | string[];
   /**
    * One or more [images](https://schema.org/image) for the article, as URLs or
    * {@link ImageObjectSchema} nodes.
@@ -42,14 +42,14 @@ export interface ArticleSchema {
   datePublished: string;
   /** When the article last changed, as an ISO 8601 date-time. */
   dateModified?: string;
-  /** Who wrote the article. */
+  /** Who [wrote](https://schema.org/author) the article: one or more people or organizations. */
   author?:
     | PersonSchema
     | AnyOrganizationSchema
     | NodeRefSchema
     | Array<PersonSchema | AnyOrganizationSchema | NodeRefSchema>;
-  /** Who publishes the article. */
-  publisher?: PersonSchema | AnyOrganizationSchema | NodeRefSchema;
+  /** Who [publishes](https://schema.org/publisher) the article: one or more people or organizations. */
+  publisher?: ArticleSchema["author"];
   /**
    * The page the article is the [main entity of](https://schema.org/mainEntityOfPage), usually as its
    * URL or a {@link WebPageSchema}. Like `isPartOf`, it takes any creative work, a reference to one, a

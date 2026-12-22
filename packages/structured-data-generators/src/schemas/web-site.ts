@@ -1,7 +1,4 @@
 import type { ArticleSchema } from "./article.js";
-import type { NodeRefSchema } from "./node-ref.js";
-import type { PersonSchema } from "./person.js";
-import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const webSiteType = "WebSite" as const;
@@ -24,11 +21,14 @@ export interface WebSiteSchema {
   url: string;
   /** What the site is about. */
   description?: string;
-  /** The site's language as an IETF BCP 47 tag, such as `"en"` or `"en-GB"`. */
-  inLanguage?: string;
-  /** Who made the site. */
-  author?: PersonSchema | AnyOrganizationSchema | NodeRefSchema;
-  /** Who publishes the site. */
+  /**
+   * The site's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"` or
+   * `"en-GB"`.
+   */
+  inLanguage?: string | string[];
+  /** Who [made](https://schema.org/author) the site: one or more people or organizations. */
+  author?: ArticleSchema["author"];
+  /** Who [publishes](https://schema.org/publisher) the site: one or more people or organizations. */
   publisher?: ArticleSchema["publisher"];
   /**
    * What the site is [part of](https://schema.org/isPartOf), such as the larger {@link WebSiteSchema} it is a section of. It takes any

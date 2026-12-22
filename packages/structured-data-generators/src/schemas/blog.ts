@@ -25,7 +25,7 @@ export interface BlogSchema {
   image?: ArticleSchema["image"];
   /** Who [writes](https://schema.org/author) the blog: one or more people or organizations. */
   author?: ArticleSchema["author"];
-  /** Who [publishes](https://schema.org/publisher) the blog. */
+  /** Who [publishes](https://schema.org/publisher) the blog: one or more people or organizations. */
   publisher?: ArticleSchema["publisher"];
   /**
    * One or more [posts](https://schema.org/blogPost) in the blog, as {@link ArticleSchema} nodes or

@@ -3,12 +3,9 @@ import type { ArticleSchema } from "./article.js";
 import type { BrandSchema } from "./brand.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { NodeRefSchema } from "./node-ref.js";
+import type { OfferSchema } from "./offer.js";
 import type { ReviewSchema } from "./review.js";
-import type {
-  AnyOfferSchema,
-  AnyOrganizationSchema,
-  StructuredDataSchema,
-} from "./structured-data-schema.js";
+import type { AnyOfferSchema, AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const productType = "Product" as const;
 
@@ -40,8 +37,11 @@ export interface ProductSchema {
     | AnyOrganizationSchema
     | NodeRefSchema
     | Array<BrandSchema | AnyOrganizationSchema | NodeRefSchema>;
-  /** Who [makes](https://schema.org/manufacturer) the product. */
-  manufacturer?: AnyOrganizationSchema | NodeRefSchema;
+  /** One or more organizations that [make](https://schema.org/manufacturer) the product. */
+  manufacturer?:
+    | AnyOrganizationSchema
+    | NodeRefSchema
+    | Array<AnyOrganizationSchema | NodeRefSchema>;
   /**
    * The product's [stock keeping unit](https://schema.org/sku), the merchant's own identifier for
    * it, such as `"ANV-100"`.
@@ -70,11 +70,7 @@ export interface ProductSchema {
    * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as a
    * {@link DefinedTermSchema}.
    */
-  category?:
-    | string
-    | StructuredDataSchema
-    | NodeRefSchema
-    | Array<string | StructuredDataSchema | NodeRefSchema>;
+  category?: OfferSchema["category"];
   /** The product's [color](https://schema.org/color) or colors, such as `"Black"`. */
   color?: string | string[];
   /**

@@ -90,7 +90,7 @@ export interface SoftwareApplicationSchema {
   license?: WebPageSchema["isPartOf"];
   /** Who [made](https://schema.org/author) the app: one or more people or organizations. */
   author?: ArticleSchema["author"];
-  /** Who [publishes](https://schema.org/publisher) the app. */
+  /** Who [publishes](https://schema.org/publisher) the app: one or more people or organizations. */
   publisher?: ArticleSchema["publisher"];
   /**
    * What the app [costs](https://schema.org/offers), as one or more {@link OfferSchema} nodes, such
