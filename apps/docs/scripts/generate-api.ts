@@ -128,14 +128,19 @@ for (const fn of functions) {
   pagePath.set(fn.name, `${API_PATH}/${route.category}/${route.slug}`);
 }
 
-/** An interface links to the page of the factory that returns it. */
+/**
+ * An interface links to the page of the factory that returns it. When several do, the one named after
+ * the interface wins, such as `createItemListSchema` for `ItemListSchema`, or else the last one.
+ */
 const typePath = new Map<string, string>();
 for (const fn of functions) {
   const returned = fn.signatures?.[0]?.type;
   const path = pagePath.get(fn.name);
-  if (returned?.type === "reference" && returned.reflection && path) {
-    typePath.set(returned.reflection.name, path);
-  }
+  if (returned?.type !== "reference" || !returned.reflection || !path) continue;
+  const { name } = returned.reflection;
+  const namesake = pagePath.get(`create${name}`);
+  if (namesake && typePath.get(name) === namesake) continue;
+  typePath.set(name, path);
 }
 
 const hrefOf = (target: Reflection): string | undefined =>
