@@ -63,7 +63,7 @@ export interface ArticleSchema {
    * What the article [mentions](https://schema.org/mentions) but isn't necessarily about. Like
    * `about`, it takes any node, a reference to one, or an array of them.
    */
-  mentions?: WebPageSchema["about"];
+  mentions?: WebPageSchema["mentions"];
   /** The number of words in the article body. */
   wordCount?: number;
   /** The estimated reading time as an ISO 8601 duration, such as `"PT7M"`. */

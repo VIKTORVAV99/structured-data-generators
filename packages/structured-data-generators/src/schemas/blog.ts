@@ -1,5 +1,4 @@
 import type { ArticleSchema } from "./article.js";
-import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { WebPageSchema } from "./web-page.js";
 
@@ -23,7 +22,7 @@ export interface BlogSchema {
    * One or more [images](https://schema.org/image) of the blog, such as its cover, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /** Who [writes](https://schema.org/author) the blog: one or more people or organizations. */
   author?: ArticleSchema["author"];
   /** Who [publishes](https://schema.org/publisher) the blog. */
@@ -51,6 +50,11 @@ export interface BlogSchema {
    * reference to one, or an array of them.
    */
   about?: WebPageSchema["about"];
+  /**
+   * What the blog [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`, it
+   * takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
   /**
    * One or more [keywords](https://schema.org/keywords) for the blog, as text, URLs or
    * {@link DefinedTermSchema} nodes.

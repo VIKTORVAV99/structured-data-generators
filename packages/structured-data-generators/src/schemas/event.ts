@@ -1,11 +1,11 @@
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
-import type { ImageObjectSchema } from "./image-object.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ProductSchema } from "./product.js";
 import type { ReviewSchema } from "./review.js";
 import type { AnyPlaceSchema } from "./structured-data-schema.js";
 import type { VirtualLocationSchema } from "./virtual-location.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const eventType = "Event" as const;
 
@@ -71,7 +71,7 @@ export interface EventSchema {
    * One or more [images](https://schema.org/image) of the event, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /**
    * When the event [starts](https://schema.org/startDate), as an ISO 8601 date or date-time, such as
    * `"2026-09-18T19:00:00+01:00"`.
@@ -142,6 +142,12 @@ export interface EventSchema {
    * a conference.
    */
   subEvent?: EventSchema | EventSchema[];
+  /**
+   * What the event is [about](https://schema.org/about), such as the subject of a talk. schema.org's
+   * range is any [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes,
+   * a reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
   /** The event's [average rating](https://schema.org/aggregateRating). */
   aggregateRating?: AggregateRatingSchema;
   /** One or more [reviews](https://schema.org/review) of the event. */

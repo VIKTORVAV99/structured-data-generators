@@ -1,4 +1,5 @@
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { GeoCoordinatesSchema } from "./geo-coordinates.js";
 import type { OpeningHoursSpecificationSchema } from "./opening-hours-specification.js";
 import type { PostalAddressSchema } from "./postal-address.js";
@@ -20,6 +21,11 @@ export interface PlaceSchema {
    * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}.
    */
   address?: string | PostalAddressSchema;
+  /**
+   * One or more [images](https://schema.org/image) of the place, as URLs or {@link ImageObjectSchema}
+   * nodes.
+   */
+  image?: ArticleSchema["image"];
   /** The place's website, as its [URL](https://schema.org/url). */
   url?: string;
   /**

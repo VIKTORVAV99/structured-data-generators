@@ -1,7 +1,7 @@
+import type { ArticleSchema } from "./article.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
-import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type {
   AnyContactPointSchema,
@@ -44,7 +44,7 @@ export interface PersonSchema {
    * One or more [images](https://schema.org/image) of the person, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /**
    * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema} or
    * a {@link PostalAddressSchema}.

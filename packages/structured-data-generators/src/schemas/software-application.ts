@@ -31,7 +31,7 @@ export interface SoftwareApplicationSchema {
    * One or more [images](https://schema.org/image) of the app, such as its icon, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /**
    * One or more [screenshots](https://schema.org/screenshot) of the app, as URLs or
    * {@link ImageObjectSchema} nodes.
@@ -107,6 +107,22 @@ export interface SoftwareApplicationSchema {
    * or Wikidata entries.
    */
   sameAs?: string[];
+  /**
+   * What the app is [part of](https://schema.org/isPartOf), such as the suite it belongs to. It takes any
+   * creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the app is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the app [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
+   * it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

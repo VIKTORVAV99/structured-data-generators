@@ -1,5 +1,6 @@
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const educationalCredentialType = "EducationalOccupationalCredential" as const;
 
@@ -28,6 +29,22 @@ export interface EducationalCredentialSchema {
   datePublished?: string;
   /** The organization that awards or [recognizes](https://schema.org/recognizedBy) the credential. */
   recognizedBy?: AnyOrganizationSchema;
+  /**
+   * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it counts towards. It takes any
+   * creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the credential is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the credential [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
+   * it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

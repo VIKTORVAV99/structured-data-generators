@@ -66,6 +66,11 @@ export interface WebPageSchema {
    * reference to one, or an array of them.
    */
   about?: StructuredDataSchema | NodeRefSchema | Array<StructuredDataSchema | NodeRefSchema>;
+  /**
+   * What the page [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`, it
+   * takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["about"];
 }
 
 /**

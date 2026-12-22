@@ -1,6 +1,7 @@
 import type { ArticleSchema } from "./article.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { AnyRatingSchema, StructuredDataSchema } from "./structured-data-schema.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const reviewType = "Review" as const;
 
@@ -28,6 +29,22 @@ export interface ReviewSchema {
    * review is nested in the item.
    */
   itemReviewed?: StructuredDataSchema | NodeRefSchema;
+  /**
+   * What the review is [part of](https://schema.org/isPartOf), such as the {@link WebPageSchema} it is published on. It takes any
+   * creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the review is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the review [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
+   * it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { BrandSchema } from "./brand.js";
 import type { DefinedTermSchema } from "./defined-term.js";
-import type { ImageObjectSchema } from "./image-object.js";
 import type { ReviewSchema } from "./review.js";
 import type {
   AnyOfferSchema,
@@ -29,7 +29,7 @@ export interface ProductSchema {
    * One or more [images](https://schema.org/image) of the product, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /**
    * The product's [brand](https://schema.org/brand), as one or more {@link BrandSchema} nodes, or an
    * {@link OrganizationSchema} when the brand is the company itself.

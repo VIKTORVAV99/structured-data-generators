@@ -666,3 +666,7 @@ export const pageOfBlog = createCollectionPageSchema({
   url: "https://example.com/blog",
   mainEntity: blog,
 });
+
+// Every creative work has these three fields. Reading one off the union fails if a member lacks it.
+declare const work: AnyCreativeWorkSchema;
+export const workFields = [work.isPartOf, work.about, work.mentions];

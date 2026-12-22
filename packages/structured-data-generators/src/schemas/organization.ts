@@ -1,4 +1,5 @@
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ReviewSchema } from "./review.js";
@@ -30,6 +31,11 @@ export interface OrganizationSchema {
   url?: string;
   /** The organization's [logo](https://schema.org/logo), as an image URL or an {@link ImageObjectSchema}. */
   logo?: string | ImageObjectSchema;
+  /**
+   * One or more [images](https://schema.org/image) of the organization, such as its building or its
+   * team, as URLs or {@link ImageObjectSchema} nodes.
+   */
+  image?: ArticleSchema["image"];
   /** What the organization does. */
   description?: string;
   /**

@@ -54,6 +54,22 @@ export interface ImageObjectSchema {
    * its URL. Like `license`, it also takes any creative work, a reference to one, or an array of them.
    */
   acquireLicensePage?: WebPageSchema["isPartOf"];
+  /**
+   * What the image is [part of](https://schema.org/isPartOf), such as the {@link ArticleSchema} or the {@link WebPageSchema} it illustrates. It takes any
+   * creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the image is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the image [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
+   * it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

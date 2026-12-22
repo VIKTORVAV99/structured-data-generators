@@ -1,6 +1,7 @@
 import type { ArticleSchema } from "./article.js";
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const webSiteType = "WebSite" as const;
 
@@ -28,6 +29,22 @@ export interface WebSiteSchema {
   author?: PersonSchema | AnyOrganizationSchema;
   /** Who publishes the site. */
   publisher?: ArticleSchema["publisher"];
+  /**
+   * What the site is [part of](https://schema.org/isPartOf), such as the larger {@link WebSiteSchema} it is a section of. It takes any
+   * creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the site is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the site [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
+   * it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**
