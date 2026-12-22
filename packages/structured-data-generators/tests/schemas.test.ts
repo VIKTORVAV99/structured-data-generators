@@ -1356,6 +1356,26 @@ describe("subtypes take their parent's fields in the caller's key order", () => 
     }
   });
 
+  it("the school factories with Place's fields", () => {
+    const options = {
+      openingHoursSpecification: createOpeningHoursSpecificationSchema({ opens: "08:00" }),
+      name: "Example School",
+      hasMap: "https://example.com/map",
+      geo: createGeoCoordinatesSchema({ latitude: 51.52, longitude: -0.097 }),
+    };
+    const cases: [unknown, string][] = [
+      [createEducationalOrganizationSchema(options), "EducationalOrganization"],
+      [createCollegeOrUniversitySchema(options), "CollegeOrUniversity"],
+      [createHighSchoolSchema(options), "HighSchool"],
+    ];
+    for (const [schema, type] of cases) {
+      assert.equal(
+        JSON.stringify(schema),
+        `{"@type":"${type}","openingHoursSpecification":{"@type":"OpeningHoursSpecification","opens":"08:00"},"name":"Example School","hasMap":"https://example.com/map","geo":{"@type":"GeoCoordinates","latitude":51.52,"longitude":-0.097}}`,
+      );
+    }
+  });
+
   it("createPostalAddressSchema with ContactPoint's fields", () => {
     assert.equal(
       JSON.stringify(

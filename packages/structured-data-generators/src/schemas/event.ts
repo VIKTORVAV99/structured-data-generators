@@ -1,13 +1,10 @@
-import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { ImageObjectSchema } from "./image-object.js";
-import type { LocalBusinessSchema } from "./local-business.js";
-import type { OfferSchema } from "./offer.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
-import type { PlaceSchema } from "./place.js";
 import type { PostalAddressSchema } from "./postal-address.js";
+import type { ProductSchema } from "./product.js";
 import type { ReviewSchema } from "./review.js";
+import type { AnyPlaceSchema } from "./structured-data-schema.js";
 import type { VirtualLocationSchema } from "./virtual-location.js";
 
 const eventType = "Event" as const;
@@ -111,27 +108,24 @@ export interface EventSchema {
    */
   location?:
     | string
-    | PlaceSchema
-    | LocalBusinessSchema
+    | AnyPlaceSchema
     | PostalAddressSchema
     | VirtualLocationSchema
-    | Array<
-        string | PlaceSchema | LocalBusinessSchema | PostalAddressSchema | VirtualLocationSchema
-      >;
+    | Array<string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema>;
   /** Who [organizes](https://schema.org/organizer) the event: one or more people or organizations. */
-  organizer?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  organizer?: ArticleSchema["author"];
   /**
    * Who [performs](https://schema.org/performer) at the event, such as a speaker or a band: one or
    * more people or organizations.
    */
-  performer?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  performer?: ArticleSchema["author"];
   /** Who [sponsors](https://schema.org/sponsor) the event: one or more people or organizations. */
-  sponsor?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  sponsor?: ArticleSchema["author"];
   /**
    * What it [costs](https://schema.org/offers) to attend, as one or more {@link OfferSchema} nodes,
    * such as one per ticket type, or an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: OfferSchema | AggregateOfferSchema | Array<OfferSchema | AggregateOfferSchema>;
+  offers?: ProductSchema["offers"];
   /** The event's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`. */
   inLanguage?: string | string[];
   /** Whether the event is [free to attend](https://schema.org/isAccessibleForFree). */

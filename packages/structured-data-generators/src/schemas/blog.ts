@@ -3,8 +3,6 @@ import type { CollectionPageSchema } from "./collection-page.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const blogType = "Blog" as const;
@@ -29,9 +27,9 @@ export interface BlogSchema {
    */
   image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
   /** Who [writes](https://schema.org/author) the blog: one or more people or organizations. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  author?: ArticleSchema["author"];
   /** Who [publishes](https://schema.org/publisher) the blog. */
-  publisher?: OrganizationSchema | PersonSchema;
+  publisher?: ArticleSchema["publisher"];
   /**
    * One or more [posts](https://schema.org/blogPost) in the blog, as {@link ArticleSchema} nodes or
    * references to them. schema.org expects each one to be a

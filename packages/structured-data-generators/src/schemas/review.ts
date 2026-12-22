@@ -1,8 +1,6 @@
+import type { ArticleSchema } from "./article.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
-import type { RatingSchema } from "./rating.js";
-import type { StructuredDataSchema } from "./structured-data-schema.js";
+import type { AnyRatingSchema, StructuredDataSchema } from "./structured-data-schema.js";
 
 const reviewType = "Review" as const;
 
@@ -14,7 +12,7 @@ export interface ReviewSchema {
   /** The review's [title](https://schema.org/name). */
   name?: string;
   /** Who [wrote](https://schema.org/author) the review. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  author?: ArticleSchema["author"];
   /**
    * When the review was [published](https://schema.org/datePublished), as an ISO 8601 date or
    * date-time.
@@ -23,7 +21,7 @@ export interface ReviewSchema {
   /** The review's [text](https://schema.org/reviewBody). */
   reviewBody?: string;
   /** The [rating](https://schema.org/reviewRating) the review gives, as a {@link RatingSchema}. */
-  reviewRating?: RatingSchema;
+  reviewRating?: AnyRatingSchema;
   /**
    * The [item](https://schema.org/itemReviewed) the review is about. Like an
    * {@link AggregateRatingSchema}'s, it takes any node or a reference to one. Leave it out when the

@@ -42,6 +42,15 @@ export interface ApiValueType {
   values: string[];
 }
 
+/** A named union of nodes, such as `AnyOrganizationSchema`. */
+export interface ApiNodeUnion {
+  /** Also the `id` of its list, which the fields table links to. */
+  name: string;
+  descriptionHtml: string;
+  /** The interfaces in the union, each with the page of the factory that builds it. */
+  members: { name: string; path: string }[];
+}
+
 /** A factory's page. */
 export interface ApiPage {
   /** The route's `[category]` param. */
@@ -57,6 +66,8 @@ export interface ApiPage {
   inputs: ApiInput[];
   /** The named types in `inputs` whose values the page lists below the tables. */
   valueTypes: ApiValueType[];
+  /** The unions of nodes in `inputs` whose members the page lists below the tables. */
+  nodeUnions: ApiNodeUnion[];
   exampleHtml: string;
   outputHtml: string;
   remarksHtml: string;

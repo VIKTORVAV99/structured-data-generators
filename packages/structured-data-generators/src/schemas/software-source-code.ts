@@ -1,4 +1,5 @@
 import type { PersonSchema } from "./person.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const softwareSourceCodeType = "SoftwareSourceCode" as const;
 
@@ -24,7 +25,7 @@ export interface SoftwareSourceCodeSchema {
   /** The language or languages the project is written in, such as `["TypeScript", "Svelte"]`. */
   programmingLanguage?: string | string[];
   /** Who wrote the project. */
-  author?: PersonSchema;
+  author?: PersonSchema | AnyOrganizationSchema;
   /** The URL of the license, such as the repository's LICENSE file. */
   license?: string;
   /** When the project was created, as an ISO 8601 date. */

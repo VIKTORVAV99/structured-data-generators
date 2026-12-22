@@ -1,9 +1,5 @@
 import type { DefinedTermSchema } from "./defined-term.js";
-import type {
-  EducationalOrganizationSchema,
-  CollegeOrUniversitySchema,
-  HighSchoolSchema,
-} from "./educational-organization.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const educationalCredentialType = "EducationalOccupationalCredential" as const;
 
@@ -24,8 +20,8 @@ export interface EducationalCredentialSchema {
   educationalLevel?: string;
   /** When the credential was issued, as an ISO 8601 date. */
   datePublished?: string;
-  /** The institution that awards or recognizes the credential. */
-  recognizedBy?: EducationalOrganizationSchema | CollegeOrUniversitySchema | HighSchoolSchema;
+  /** The organization that awards or [recognizes](https://schema.org/recognizedBy) the credential. */
+  recognizedBy?: AnyOrganizationSchema;
 }
 
 /**

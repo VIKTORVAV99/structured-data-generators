@@ -54,6 +54,19 @@
     {/each}
   {/if}
 
+  {#if api.nodeUnions.length > 0}
+    <h2>Node types</h2>
+    {#each api.nodeUnions as union (union.name)}
+      <h3 id={union.name}><Identifier name={union.name} /></h3>
+      {@html union.descriptionHtml}
+      <ul class="values">
+        {#each union.members as member (member.name)}
+          <li><a href={member.path}><code><Identifier name={member.name} /></code></a></li>
+        {/each}
+      </ul>
+    {/each}
+  {/if}
+
   <h2>Example</h2>
   {@html api.exampleHtml}
 

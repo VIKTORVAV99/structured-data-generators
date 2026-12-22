@@ -1,4 +1,4 @@
-import type { OrganizationSchema } from "./organization.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const employeeRoleType = "EmployeeRole" as const;
 
@@ -17,7 +17,7 @@ export interface EmployeeRoleSchema {
   /** When the role ended, as an ISO 8601 date. Leave it out for a current role. */
   endDate?: string;
   /** The employer. */
-  worksFor?: OrganizationSchema;
+  worksFor?: AnyOrganizationSchema;
 }
 
 /**

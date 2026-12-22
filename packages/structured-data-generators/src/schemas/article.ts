@@ -1,6 +1,6 @@
 import type { ImageObjectSchema } from "./image-object.js";
-import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const blogPostingType = "BlogPosting" as const;
@@ -37,9 +37,9 @@ export interface ArticleSchema {
   /** When the article last changed, as an ISO 8601 date-time. */
   dateModified?: string;
   /** Who wrote the article. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  author?: PersonSchema | AnyOrganizationSchema | Array<PersonSchema | AnyOrganizationSchema>;
   /** Who publishes the article. */
-  publisher?: OrganizationSchema | PersonSchema;
+  publisher?: PersonSchema | AnyOrganizationSchema;
   /** The page the article is the main content of, as a {@link WebPageSchema} or its URL. */
   mainEntityOfPage?: WebPageSchema | string;
   /**

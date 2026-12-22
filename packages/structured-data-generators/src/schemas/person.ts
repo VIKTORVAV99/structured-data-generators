@@ -1,16 +1,9 @@
-import type { CountrySchema } from "./country.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
-import type {
-  EducationalOrganizationSchema,
-  CollegeOrUniversitySchema,
-  HighSchoolSchema,
-} from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PlaceSchema } from "./place.js";
+import type { AnyOrganizationSchema, AnyPlaceSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const personType = "Person" as const;
@@ -44,9 +37,9 @@ export interface PersonSchema {
    */
   image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
   /** Where the person lives, as free text or a {@link PlaceSchema}. */
-  homeLocation?: string | PlaceSchema;
+  homeLocation?: string | AnyPlaceSchema;
   /** Where the person was born. */
-  birthPlace?: PlaceSchema | CountrySchema;
+  birthPlace?: AnyPlaceSchema;
   /** The person's job title. */
   jobTitle?: string;
   /** A short bio. */
@@ -57,15 +50,11 @@ export interface PersonSchema {
   knowsAbout?: string | string[];
   /** Employers, as organizations or dated {@link EmployeeRoleSchema} roles. */
   worksFor?:
-    | OrganizationSchema
+    | AnyOrganizationSchema
     | EmployeeRoleSchema
-    | Array<OrganizationSchema | EmployeeRoleSchema>;
-  /** Schools the person attended. */
-  alumniOf?:
-    | EducationalOrganizationSchema
-    | CollegeOrUniversitySchema
-    | HighSchoolSchema
-    | Array<EducationalOrganizationSchema | CollegeOrUniversitySchema | HighSchoolSchema>;
+    | Array<AnyOrganizationSchema | EmployeeRoleSchema>;
+  /** Schools or other organizations the person [attended or was part of](https://schema.org/alumniOf). */
+  alumniOf?: AnyOrganizationSchema | AnyOrganizationSchema[];
   /** Degrees, diplomas or certificates the person holds. */
   hasCredential?: EducationalCredentialSchema | EducationalCredentialSchema[];
   /** Pages that unambiguously identify the person, such as social profiles or a Wikidata entry. */
@@ -94,7 +83,7 @@ export interface PersonSchema {
  * anywhere that is unambiguously the same person.
  *
  * Employment and education hang off the person. `worksFor` takes organizations or dated
- * {@link EmployeeRoleSchema} roles, `alumniOf` takes educational organizations, and
+ * {@link EmployeeRoleSchema} roles, `alumniOf` takes schools and other organizations, and
  * `hasCredential` takes {@link EducationalCredentialSchema} nodes.
  *
  * Give the node an `@id` so other nodes can reference it instead of repeating it.

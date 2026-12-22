@@ -1,5 +1,6 @@
-import type { OrganizationSchema } from "./organization.js";
+import type { ArticleSchema } from "./article.js";
 import type { PersonSchema } from "./person.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const webSiteType = "WebSite" as const;
 
@@ -24,9 +25,9 @@ export interface WebSiteSchema {
   /** The site's language as an IETF BCP 47 tag, such as `"en"` or `"en-GB"`. */
   inLanguage?: string;
   /** Who made the site. */
-  author?: PersonSchema | OrganizationSchema;
+  author?: PersonSchema | AnyOrganizationSchema;
   /** Who publishes the site. */
-  publisher?: PersonSchema | OrganizationSchema;
+  publisher?: ArticleSchema["publisher"];
 }
 
 /**

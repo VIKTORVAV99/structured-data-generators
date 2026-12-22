@@ -8,8 +8,12 @@ import {
   createBrandSchema,
   createBreadcrumbListSchema,
   createCollectionPageSchema,
+  createCollegeOrUniversitySchema,
   createContactPointSchema,
+  createCountrySchema,
   createDefinedTermSchema,
+  createEducationalCredentialSchema,
+  createEmployeeRoleSchema,
   createEventSchema,
   createGeoCoordinatesSchema,
   createImageObjectSchema,
@@ -28,16 +32,27 @@ import {
   createRatingSchema,
   createReviewSchema,
   createSoftwareApplicationSchema,
+  createSoftwareSourceCodeSchema,
   createVirtualLocationSchema,
   createWebPageSchema,
   createWebSiteSchema,
   toJsonLd,
+  type AnyContactPointSchema,
   type AnyCreativeWorkSchema,
+  type AnyOfferSchema,
+  type AnyOrganizationSchema,
+  type AnyPlaceSchema,
+  type AnyRatingSchema,
+  type ContactPointSchema,
   type DayOfWeek,
   type EventAttendanceModeEnumeration,
   type EventStatusType,
   type ItemAvailability,
   type OfferItemCondition,
+  type OfferSchema,
+  type OrganizationSchema,
+  type PlaceSchema,
+  type RatingSchema,
   type StructuredDataSchema,
 } from "structured-data-generators";
 
@@ -74,6 +89,52 @@ export const anyNodeJson: string = toJsonLd(anyNode);
 export const anyNodeGraph: string = toJsonLd([anyNode]);
 // Every node type has an "@id" field, so any node can be referenced
 export const anyNodeId: string | undefined = anyNode["@id"];
+
+// A node type with every field of a parent type extends it, so it belongs in the parent's union.
+// Each line fails when a new subtype is left out. An AggregateOffer has no `price`, so that field
+// doesn't count. A Country has none of Place's own fields, so this can't check for it.
+type AnyNode = typeof anyNode;
+type NodeWith<Fields extends PropertyKey, Node = AnyNode> = Node extends unknown
+  ? [Fields] extends [keyof Node]
+    ? Node
+    : never
+  : never;
+declare const organizations: NodeWith<keyof OrganizationSchema>;
+export const allOrganizations: AnyOrganizationSchema = organizations;
+declare const places: NodeWith<keyof PlaceSchema>;
+export const allPlaces: AnyPlaceSchema = places;
+declare const offers: NodeWith<Exclude<keyof OfferSchema, "price">>;
+export const allOffers: AnyOfferSchema = offers;
+declare const ratings: NodeWith<keyof RatingSchema>;
+export const allRatings: AnyRatingSchema = ratings;
+declare const contactPoints: NodeWith<keyof ContactPointSchema>;
+export const allContactPoints: AnyContactPointSchema = contactPoints;
+
+// A field that takes a parent type takes its whole union. Each line names the fields that don't, as
+// "Type.field", and there are none.
+type OneOf<Value> =
+  NonNullable<Value> extends infer Each
+    ? Each extends readonly (infer Element)[]
+      ? Element
+      : Each
+    : never;
+type FieldsWithout<Parent, Union, Node = AnyNode> = Node extends { "@type": string }
+  ? {
+      [Field in keyof Node & string]-?: [Parent] extends [OneOf<Node[Field]>]
+        ? [Union] extends [OneOf<Node[Field]>]
+          ? never
+          : `${Node["@type"]}.${Field}`
+        : never;
+    }[keyof Node & string]
+  : never;
+type None<Fields extends never> = Fields;
+export type NarrowFields = [
+  None<FieldsWithout<OrganizationSchema, AnyOrganizationSchema>>,
+  None<FieldsWithout<PlaceSchema, AnyPlaceSchema>>,
+  None<FieldsWithout<OfferSchema, AnyOfferSchema>>,
+  None<FieldsWithout<RatingSchema, AnyRatingSchema>>,
+  None<FieldsWithout<ContactPointSchema, AnyContactPointSchema>>,
+];
 
 // Every member of the union carries "@type", and each "@type" belongs to one member, so the union
 // narrows on it without an `in` check first
@@ -500,3 +561,59 @@ export const listOfPosts = createItemListSchema([
   { "@id": "https://example.com/blog/a#article" },
   postInBlog,
 ]);
+
+// A field that takes a type also takes its more specific types. schema.org makes a school and a local
+// business both an organization and a place.
+const university = createCollegeOrUniversitySchema({ name: "x" });
+const country = createCountrySchema("x");
+export const personAtSubtypes = createPersonSchema({
+  name: "x",
+  worksFor: [university, bar],
+  alumniOf: [organization, bar],
+  homeLocation: university,
+  birthPlace: bar,
+});
+export const roleAtSchool = createEmployeeRoleSchema({ worksFor: university });
+export const credentialFromCompany = createEducationalCredentialSchema({
+  name: "x",
+  recognizedBy: organization,
+});
+export const articleBySchool = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  author: [university, bar],
+  publisher: university,
+});
+export const codeByCompany = createSoftwareSourceCodeSchema({ name: "x", author: organization });
+export const siteOfBusiness = createWebSiteSchema({
+  name: "x",
+  url: "https://example.com",
+  author: bar,
+  publisher: university,
+});
+export const imageByBusiness = createImageObjectSchema({
+  contentUrl: "https://example.com/a.jpg",
+  creator: bar,
+});
+export const eventAtSchool = createEventSchema({
+  name: "x",
+  location: [university, country],
+  organizer: university,
+  performer: bar,
+  sponsor: [bar, university],
+});
+export const productOfBusiness = createProductSchema({
+  name: "x",
+  brand: bar,
+  manufacturer: bar,
+  offers: createAggregateOfferSchema({ offers: [priceRange], seller: bar }),
+});
+export const organizationAtSubtypes = createOrganizationSchema({
+  name: "x",
+  location: bar,
+  contactPoint: createPostalAddressSchema({ telephone: "+1-555-555-0100" }),
+});
+export const supportForSchool = createContactPointSchema({ areaServed: [university, country] });
+export const reviewWithAverage = createReviewSchema({
+  reviewRating: createAggregateRatingSchema({ ratingValue: 4 }),
+});

@@ -1,4 +1,5 @@
 import type { ItemAvailability, OfferItemCondition, OfferSchema } from "./offer.js";
+import type { ProductSchema } from "./product.js";
 
 const aggregateOfferType = "AggregateOffer" as const;
 
@@ -26,7 +27,7 @@ export interface AggregateOfferSchema extends Omit<OfferSchema, "@type" | "price
   /** The [number of offers](https://schema.org/offerCount), such as `5`. */
   offerCount?: number;
   /** The [offers](https://schema.org/offers) themselves, as one or more {@link OfferSchema} nodes. */
-  offers?: OfferSchema | OfferSchema[];
+  offers?: ProductSchema["offers"];
   /**
    * The [availability](https://schema.org/availability) the offers share, as the URL of a
    * schema.org [`ItemAvailability`](https://schema.org/ItemAvailability) member, such as

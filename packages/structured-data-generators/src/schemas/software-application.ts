@@ -1,9 +1,7 @@
-import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { ImageObjectSchema } from "./image-object.js";
-import type { OfferSchema } from "./offer.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
+import type { ProductSchema } from "./product.js";
 import type { ReviewSchema } from "./review.js";
 
 const softwareApplicationType = "SoftwareApplication" as const;
@@ -88,14 +86,14 @@ export interface SoftwareApplicationSchema {
   /** The URL of the app's [license](https://schema.org/license). */
   license?: string;
   /** Who [made](https://schema.org/author) the app: one or more people or organizations. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  author?: ArticleSchema["author"];
   /** Who [publishes](https://schema.org/publisher) the app. */
-  publisher?: OrganizationSchema | PersonSchema;
+  publisher?: ArticleSchema["publisher"];
   /**
    * What the app [costs](https://schema.org/offers), as one or more {@link OfferSchema} nodes, such
    * as one per plan, or an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: OfferSchema | AggregateOfferSchema | Array<OfferSchema | AggregateOfferSchema>;
+  offers?: ProductSchema["offers"];
   /** The app's [average rating](https://schema.org/aggregateRating). */
   aggregateRating?: AggregateRatingSchema;
   /** One or more [reviews](https://schema.org/review) of the app. */

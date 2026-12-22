@@ -1,9 +1,8 @@
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
-import type { ContactPointSchema } from "./contact-point.js";
 import type { ImageObjectSchema } from "./image-object.js";
-import type { PlaceSchema } from "./place.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ReviewSchema } from "./review.js";
+import type { AnyContactPointSchema, AnyPlaceSchema } from "./structured-data-schema.js";
 
 const organizationType = "Organization" as const;
 
@@ -33,7 +32,7 @@ export interface OrganizationSchema {
   /** What the organization does. */
   description?: string;
   /** Where the organization is based, as free text or a {@link PlaceSchema}. */
-  location?: string | PlaceSchema;
+  location?: string | AnyPlaceSchema;
   /**
    * The organization's physical or mailing [address](https://schema.org/address), as text or a
    * {@link PostalAddressSchema}, or an array of them for an organization with several addresses.
@@ -43,7 +42,7 @@ export interface OrganizationSchema {
    * The organization's [contact points](https://schema.org/contactPoint), such as a support line,
    * as one or more {@link ContactPointSchema} nodes.
    */
-  contactPoint?: ContactPointSchema | ContactPointSchema[];
+  contactPoint?: AnyContactPointSchema | AnyContactPointSchema[];
   /** The organization's [email address](https://schema.org/email). */
   email?: string;
   /**

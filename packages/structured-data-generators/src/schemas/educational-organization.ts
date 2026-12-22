@@ -1,4 +1,5 @@
 import type { OrganizationSchema } from "./organization.js";
+import type { PlaceSchema } from "./place.js";
 
 const educationalOrganizationType = "EducationalOrganization" as const;
 const collegeOrUniversityType = "CollegeOrUniversity" as const;
@@ -8,13 +9,17 @@ const highSchoolType = "HighSchool" as const;
  * A schema.org [`EducationalOrganization`](https://schema.org/EducationalOrganization), as built
  * by {@link createEducationalOrganizationSchema}.
  */
-export interface EducationalOrganizationSchema extends Omit<OrganizationSchema, "@type"> {
+// schema.org makes it both an Organization and a Place, like a LocalBusiness, so it extends both.
+export interface EducationalOrganizationSchema
+  extends Omit<OrganizationSchema, "@type">, Omit<PlaceSchema, "@type" | "address"> {
   "@type": typeof educationalOrganizationType;
   /**
    * Canonical identifier for the organization node, such as `"https://example.com/#academy"`. Other
    * nodes can reference the same organization by this `@id`.
    */
   "@id"?: string;
+  /** The organization's [name](https://schema.org/name). */
+  name: string;
 }
 
 /**
@@ -25,7 +30,8 @@ export interface EducationalOrganizationSchema extends Omit<OrganizationSchema, 
  * Use it for anything that is neither a college or university nor a high school.
  *
  * @remarks
- * It takes every field {@link createOrganizationSchema} does.
+ * A school is both an organization and a place in schema.org, so it takes every field
+ * {@link createOrganizationSchema} and {@link createPlaceSchema} do.
  * {@link createCollegeOrUniversitySchema} and {@link createHighSchoolSchema} take the same fields;
  * only `@type` differs. Pick the most specific one.
  *
@@ -73,7 +79,7 @@ export interface CollegeOrUniversitySchema extends Omit<EducationalOrganizationS
  * most specific type for a higher-education institution.
  *
  * @remarks
- * It takes every field {@link createOrganizationSchema} does.
+ * It takes every field {@link createOrganizationSchema} and {@link createPlaceSchema} do.
  * {@link createEducationalOrganizationSchema} and {@link createHighSchoolSchema} take the same
  * fields; only `@type` differs.
  *
@@ -121,7 +127,7 @@ export interface HighSchoolSchema extends Omit<EducationalOrganizationSchema, "@
  * Builds a schema.org [`HighSchool`](https://schema.org/HighSchool) node for a secondary school.
  *
  * @remarks
- * It takes every field {@link createOrganizationSchema} does.
+ * It takes every field {@link createOrganizationSchema} and {@link createPlaceSchema} do.
  * {@link createEducationalOrganizationSchema} and {@link createCollegeOrUniversitySchema} take the
  * same fields; only `@type` differs.
  *

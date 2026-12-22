@@ -1,5 +1,5 @@
-import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const offerType = "Offer" as const;
 
@@ -54,7 +54,7 @@ export interface OfferSchema {
    */
   priceValidUntil?: string;
   /** Who [sells](https://schema.org/seller) what is offered. */
-  seller?: OrganizationSchema | PersonSchema;
+  seller?: PersonSchema | AnyOrganizationSchema;
   /**
    * The [category](https://schema.org/category) of the offer, as text or a URL, such as
    * `"Subscription"`.

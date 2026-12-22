@@ -1,11 +1,9 @@
-import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { BrandSchema } from "./brand.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
-import type { OfferSchema } from "./offer.js";
-import type { OrganizationSchema } from "./organization.js";
 import type { ReviewSchema } from "./review.js";
+import type { AnyOfferSchema, AnyOrganizationSchema } from "./structured-data-schema.js";
 
 const productType = "Product" as const;
 
@@ -32,9 +30,9 @@ export interface ProductSchema {
    * The product's [brand](https://schema.org/brand), as one or more {@link BrandSchema} nodes, or an
    * {@link OrganizationSchema} when the brand is the company itself.
    */
-  brand?: BrandSchema | OrganizationSchema | Array<BrandSchema | OrganizationSchema>;
+  brand?: BrandSchema | AnyOrganizationSchema | Array<BrandSchema | AnyOrganizationSchema>;
   /** Who [makes](https://schema.org/manufacturer) the product. */
-  manufacturer?: OrganizationSchema;
+  manufacturer?: AnyOrganizationSchema;
   /**
    * The product's [stock keeping unit](https://schema.org/sku), the merchant's own identifier for
    * it, such as `"ANV-100"`.
@@ -80,7 +78,7 @@ export interface ProductSchema {
    * What the product [costs](https://schema.org/offers), as one or more {@link OfferSchema} nodes, or
    * an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: OfferSchema | AggregateOfferSchema | Array<OfferSchema | AggregateOfferSchema>;
+  offers?: AnyOfferSchema | AnyOfferSchema[];
   /** The product's [average rating](https://schema.org/aggregateRating). */
   aggregateRating?: AggregateRatingSchema;
   /** One or more [reviews](https://schema.org/review) of the product. */

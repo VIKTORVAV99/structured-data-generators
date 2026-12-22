@@ -1,5 +1,4 @@
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
+import type { ArticleSchema } from "./article.js";
 
 const imageObjectType = "ImageObject" as const;
 
@@ -35,7 +34,7 @@ export interface ImageObjectSchema {
    */
   description?: string;
   /** Who [created](https://schema.org/creator) the image: one or more people or organizations. */
-  creator?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  creator?: ArticleSchema["author"];
   /**
    * The [credit](https://schema.org/creditText) to show when the image is used, such as
    * `"Photo: Ada Lovelace"`.
