@@ -11,11 +11,15 @@ import {
   createContactPointSchema,
   createDefinedTermSchema,
   createEventSchema,
+  createGeoCoordinatesSchema,
+  createHighSchoolSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
   createItemListSchema,
+  createLocalBusinessSchema,
   createNodeRef,
   createOfferSchema,
+  createOpeningHoursSpecificationSchema,
   createOrganizationSchema,
   createPersonSchema,
   createPlaceSchema,
@@ -30,6 +34,7 @@ import {
   createWebSiteSchema,
   toJsonLd,
   type AnyCreativeWorkSchema,
+  type DayOfWeek,
   type EventAttendanceModeEnumeration,
   type EventStatusType,
   type ItemAvailability,
@@ -105,6 +110,12 @@ export const narrowed = (schema: StructuredDataSchema): string => {
       return String(schema.url);
     case "Blog":
       return schema.name;
+    case "CafeOrCoffeeShop":
+      return String(schema.priceRange);
+    case "GeoCoordinates":
+      return String(schema.latitude);
+    case "OpeningHoursSpecification":
+      return String(schema.opens);
     default:
       return schema["@type"];
   }
@@ -210,6 +221,33 @@ export const attendanceModes: Record<EventAttendanceModeEnumeration, true> = {
   "https://schema.org/MixedEventAttendanceMode": true,
   "https://schema.org/OfflineEventAttendanceMode": true,
   "https://schema.org/OnlineEventAttendanceMode": true,
+};
+
+// @ts-expect-error: a LocalBusiness needs its name, like an Organization, though a Place doesn't
+export const businessWithoutName = createLocalBusinessSchema({ priceRange: "$$" });
+
+export const businessOfUnknownType = createLocalBusinessSchema({
+  // @ts-expect-error: schema.org calls it "CafeOrCoffeeShop"
+  "@type": "CoffeeShop",
+  name: "x",
+});
+
+// @ts-expect-error: coordinates need both a latitude and a longitude
+export const geoWithoutLongitude = createGeoCoordinatesSchema({ latitude: 51.52 });
+
+// @ts-expect-error: dayOfWeek takes the member's full URL, not its bare name
+export const bareDay = createOpeningHoursSpecificationSchema({ dayOfWeek: "Monday" });
+
+// Every member of schema.org's DayOfWeek, checked the same way
+export const days: Record<DayOfWeek, true> = {
+  "https://schema.org/Monday": true,
+  "https://schema.org/Tuesday": true,
+  "https://schema.org/Wednesday": true,
+  "https://schema.org/Thursday": true,
+  "https://schema.org/Friday": true,
+  "https://schema.org/Saturday": true,
+  "https://schema.org/Sunday": true,
+  "https://schema.org/PublicHolidays": true,
 };
 
 // @ts-expect-error: a Blog needs its name
@@ -363,6 +401,34 @@ export const eventAtPlace = createEventSchema({
 export const eventAtAddress = createEventSchema({
   name: "x",
   location: createPostalAddressSchema({ streetAddress: "1 Example St" }),
+});
+const bar = createLocalBusinessSchema({
+  "@type": "BarOrPub",
+  name: "x",
+  address: "1 Example Street, London",
+  openingHours: "Mo-Su 18:00-02:00",
+  openingHoursSpecification: createOpeningHoursSpecificationSchema({}),
+  currenciesAccepted: "GBP",
+  paymentAccepted: "Cash",
+  review: [createReviewSchema({})],
+});
+export const eventAtBusiness = createEventSchema({ name: "x", location: bar });
+export const eventAtBusinessAndOnline = createEventSchema({
+  name: "x",
+  location: [bar, createVirtualLocationSchema({ url: "https://example.com/live" })],
+});
+export const geoAsText = createGeoCoordinatesSchema({
+  latitude: 51.52,
+  longitude: "-0.097",
+  elevation: 18,
+  address: "1 Example Street, London",
+  addressCountry: "GB",
+});
+// The schools take an Organization's rating and reviews
+export const ratedSchool = createHighSchoolSchema({
+  name: "x",
+  aggregateRating: createAggregateRatingSchema({ ratingValue: 4 }),
+  review: createReviewSchema({}),
 });
 const site = createWebSiteSchema({ name: "x", url: "https://example.com" });
 const blog = createBlogSchema({

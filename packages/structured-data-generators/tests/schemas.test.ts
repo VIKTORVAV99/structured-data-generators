@@ -17,12 +17,15 @@ import {
   createEducationalOrganizationSchema,
   createEmployeeRoleSchema,
   createEventSchema,
+  createGeoCoordinatesSchema,
   createHighSchoolSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
   createItemListSchema,
+  createLocalBusinessSchema,
   createNodeRef,
   createOfferSchema,
+  createOpeningHoursSpecificationSchema,
   createOrganizationSchema,
   createPersonSchema,
   createPlaceSchema,
@@ -215,6 +218,24 @@ describe("createEventSchema @type default", () => {
     assert.equal(
       JSON.stringify(createEventSchema({ url: "u", name: "n", "@type": "MusicEvent" })),
       '{"@type":"MusicEvent","url":"u","name":"n"}',
+    );
+  });
+});
+
+describe("createLocalBusinessSchema @type default", () => {
+  it("defaults to LocalBusiness, also for an explicit undefined, and stays first", () => {
+    const expected = '{"@type":"LocalBusiness","name":"n"}';
+    assert.equal(JSON.stringify(createLocalBusinessSchema({ name: "n" })), expected);
+    assert.equal(
+      JSON.stringify(createLocalBusinessSchema({ name: "n", "@type": undefined })),
+      expected,
+    );
+  });
+
+  it("an explicit @type wins and lands first, even when passed last", () => {
+    assert.equal(
+      JSON.stringify(createLocalBusinessSchema({ url: "u", name: "n", "@type": "Dentist" })),
+      '{"@type":"Dentist","url":"u","name":"n"}',
     );
   });
 });
@@ -1156,6 +1177,116 @@ describe("Blog keeps the caller's key order", () => {
         }),
       ),
       '{"@type":"Blog","url":"https://example.com/blog","@id":"https://example.com/#blog","name":"Example Blog","description":"Posts about examples","isPartOf":{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com"},"image":["https://example.com/1.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/2.jpg"}],"author":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Org"}],"publisher":{"@type":"Organization","name":"Org"},"blogPost":[{"@type":"BlogPosting","headline":"Title","datePublished":"2026-07-20","url":"https://example.com/blog/title"},{"@id":"https://example.com/blog/other#article"}],"inLanguage":["en","sv"],"dateModified":"2026-07-22","datePublished":"2026-01-01","about":[{"@type":"DefinedTerm","name":"TypeScript"},{"@id":"https://example.com/#person"}],"keywords":["seo",{"@type":"DefinedTerm","name":"JSON-LD"}],"mainEntityOfPage":{"@type":"WebPage","@id":"https://example.com/blog"},"sameAs":["https://www.wikidata.org/wiki/Q4"]}',
+    );
+  });
+});
+
+describe("LocalBusiness and its building blocks keep the caller's key order", () => {
+  it("createGeoCoordinatesSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createGeoCoordinatesSchema({
+          longitude: -0.097,
+          latitude: "51.52",
+          "@id": "https://example.com/#geo",
+          elevation: "59 ft",
+          postalCode: "EC1A 1AA",
+          addressCountry: createCountrySchema("United Kingdom"),
+          address: createPostalAddressSchema({ streetAddress: "1 Example Street" }),
+        }),
+      ),
+      '{"@type":"GeoCoordinates","longitude":-0.097,"latitude":"51.52","@id":"https://example.com/#geo","elevation":"59 ft","postalCode":"EC1A 1AA","addressCountry":{"@type":"Country","name":"United Kingdom"},"address":{"@type":"PostalAddress","streetAddress":"1 Example Street"}}',
+    );
+  });
+
+  it("createOpeningHoursSpecificationSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createOpeningHoursSpecificationSchema({
+          closes: "02:00",
+          opens: "18:00",
+          dayOfWeek: ["https://schema.org/Friday", "https://schema.org/PublicHolidays"],
+          "@id": "https://example.com/#late-hours",
+          validThrough: "2026-08-31",
+          validFrom: "2026-06-01",
+        }),
+      ),
+      '{"@type":"OpeningHoursSpecification","closes":"02:00","opens":"18:00","dayOfWeek":["https://schema.org/Friday","https://schema.org/PublicHolidays"],"@id":"https://example.com/#late-hours","validThrough":"2026-08-31","validFrom":"2026-06-01"}',
+    );
+  });
+
+  it("createPlaceSchema with coordinates, a map, opening hours, a rating and reviews", () => {
+    assert.equal(
+      JSON.stringify(
+        createPlaceSchema({
+          geo: createGeoCoordinatesSchema({ latitude: 51.52, longitude: -0.097 }),
+          name: "Example Park",
+          hasMap: "https://example.com/park/map",
+          review: [createReviewSchema({ reviewBody: "Quiet" })],
+          openingHoursSpecification: createOpeningHoursSpecificationSchema({
+            opens: "07:00",
+            closes: "20:00",
+          }),
+          aggregateRating: createAggregateRatingSchema({ ratingValue: 4.7, ratingCount: 212 }),
+        }),
+      ),
+      '{"@type":"Place","geo":{"@type":"GeoCoordinates","latitude":51.52,"longitude":-0.097},"name":"Example Park","hasMap":"https://example.com/park/map","review":[{"@type":"Review","reviewBody":"Quiet"}],"openingHoursSpecification":{"@type":"OpeningHoursSpecification","opens":"07:00","closes":"20:00"},"aggregateRating":{"@type":"AggregateRating","ratingValue":4.7,"ratingCount":212}}',
+    );
+  });
+
+  it("createOrganizationSchema with a rating and reviews", () => {
+    assert.equal(
+      JSON.stringify(
+        createOrganizationSchema({
+          review: [createReviewSchema({ reviewBody: "Fast replies" })],
+          name: "Example Corp",
+          aggregateRating: createAggregateRatingSchema({ ratingValue: 4.2, reviewCount: 57 }),
+        }),
+      ),
+      '{"@type":"Organization","review":[{"@type":"Review","reviewBody":"Fast replies"}],"name":"Example Corp","aggregateRating":{"@type":"AggregateRating","ratingValue":4.2,"reviewCount":57}}',
+    );
+  });
+
+  it("createLocalBusinessSchema with every field", () => {
+    assert.equal(
+      JSON.stringify(
+        createLocalBusinessSchema({
+          "@id": "https://cafe.example.com/#cafe",
+          "@type": "CafeOrCoffeeShop",
+          priceRange: "££",
+          name: "Example Café",
+          alternateName: "The Example",
+          legalName: "Example Café Ltd",
+          url: "https://cafe.example.com",
+          logo: "https://cafe.example.com/logo.png",
+          description: "Coffee and cake",
+          location: createPlaceSchema({ name: "Example Arcade" }),
+          address: [
+            createPostalAddressSchema({ streetAddress: "1 Example Street" }),
+            "2 Example Street, London",
+          ],
+          contactPoint: createContactPointSchema({ contactType: "bookings" }),
+          email: "hello@cafe.example.com",
+          telephone: "+44-20-7946-0000",
+          geo: createGeoCoordinatesSchema({ latitude: 51.52, longitude: -0.097 }),
+          hasMap: "https://cafe.example.com/map",
+          openingHours: ["Mo-Fr 07:30-18:00", "Sa 09:00-16:00"],
+          openingHoursSpecification: [
+            createOpeningHoursSpecificationSchema({
+              dayOfWeek: "https://schema.org/Saturday",
+              opens: "09:00",
+              closes: "16:00",
+            }),
+            createOpeningHoursSpecificationSchema({ dayOfWeek: "https://schema.org/Sunday" }),
+          ],
+          paymentAccepted: ["Cash", "Credit Card"],
+          currenciesAccepted: ["GBP", "EUR"],
+          aggregateRating: createAggregateRatingSchema({ ratingValue: 4.8, reviewCount: 31 }),
+          review: createReviewSchema({ reviewBody: "Good coffee" }),
+          sameAs: ["https://www.wikidata.org/wiki/Q5"],
+        }),
+      ),
+      '{"@type":"CafeOrCoffeeShop","@id":"https://cafe.example.com/#cafe","priceRange":"££","name":"Example Café","alternateName":"The Example","legalName":"Example Café Ltd","url":"https://cafe.example.com","logo":"https://cafe.example.com/logo.png","description":"Coffee and cake","location":{"@type":"Place","name":"Example Arcade"},"address":[{"@type":"PostalAddress","streetAddress":"1 Example Street"},"2 Example Street, London"],"contactPoint":{"@type":"ContactPoint","contactType":"bookings"},"email":"hello@cafe.example.com","telephone":"+44-20-7946-0000","geo":{"@type":"GeoCoordinates","latitude":51.52,"longitude":-0.097},"hasMap":"https://cafe.example.com/map","openingHours":["Mo-Fr 07:30-18:00","Sa 09:00-16:00"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"https://schema.org/Saturday","opens":"09:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"https://schema.org/Sunday"}],"paymentAccepted":["Cash","Credit Card"],"currenciesAccepted":["GBP","EUR"],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.8,"reviewCount":31},"review":{"@type":"Review","reviewBody":"Good coffee"},"sameAs":["https://www.wikidata.org/wiki/Q5"]}',
     );
   });
 });

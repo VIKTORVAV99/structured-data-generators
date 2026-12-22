@@ -1,4 +1,8 @@
+import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { GeoCoordinatesSchema } from "./geo-coordinates.js";
+import type { OpeningHoursSpecificationSchema } from "./opening-hours-specification.js";
 import type { PostalAddressSchema } from "./postal-address.js";
+import type { ReviewSchema } from "./review.js";
 
 import { idOf } from "../internal.js";
 import { createPostalAddressSchema } from "./postal-address.js";
@@ -23,6 +27,19 @@ export interface PlaceSchema {
    * `"+44-20-7946-0000"`.
    */
   telephone?: string;
+  /** The place's [coordinates](https://schema.org/geo), as a {@link GeoCoordinatesSchema} node. */
+  geo?: GeoCoordinatesSchema;
+  /** The URL of a [map](https://schema.org/hasMap) of the place. */
+  hasMap?: string;
+  /**
+   * When the place is [open](https://schema.org/openingHoursSpecification), as one or more
+   * {@link OpeningHoursSpecificationSchema} nodes, such as one for weekdays and one for Saturdays.
+   */
+  openingHoursSpecification?: OpeningHoursSpecificationSchema | OpeningHoursSpecificationSchema[];
+  /** The place's [average rating](https://schema.org/aggregateRating). */
+  aggregateRating?: AggregateRatingSchema;
+  /** One or more [reviews](https://schema.org/review) of the place. */
+  review?: ReviewSchema | ReviewSchema[];
 }
 
 /**
