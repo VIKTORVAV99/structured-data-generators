@@ -15,6 +15,7 @@ import {
   createEducationalCredentialSchema,
   createEducationalOrganizationSchema,
   createEmployeeRoleSchema,
+  createEventSchema,
   createHighSchoolSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
@@ -32,6 +33,7 @@ import {
   createSoftwareApplicationSchema,
   createSoftwareSourceCodeSchema,
   createUrlItemListSchema,
+  createVirtualLocationSchema,
   createWebPageSchema,
   createWebSiteSchema,
 } from "structured-data-generators";
@@ -182,6 +184,21 @@ describe("createSoftwareApplicationSchema @type default", () => {
       );
     });
   }
+});
+
+describe("createEventSchema @type default", () => {
+  it("defaults to Event, also for an explicit undefined, and stays first", () => {
+    const expected = '{"@type":"Event","name":"n"}';
+    assert.equal(JSON.stringify(createEventSchema({ name: "n" })), expected);
+    assert.equal(JSON.stringify(createEventSchema({ name: "n", "@type": undefined })), expected);
+  });
+
+  it("an explicit @type wins and lands first, even when passed last", () => {
+    assert.equal(
+      JSON.stringify(createEventSchema({ url: "u", name: "n", "@type": "MusicEvent" })),
+      '{"@type":"MusicEvent","url":"u","name":"n"}',
+    );
+  });
 });
 
 // The factories' whole contract: stamp @type first, then the options verbatim.
@@ -911,6 +928,99 @@ describe("Product, Brand and AggregateOffer keep the caller's key order", () => 
         }),
       ),
       '{"@type":"Product","@id":"https://example.com/anvil#product","name":"Example Anvil","description":"A steel anvil","url":"https://example.com/anvil","image":["https://example.com/1.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/2.jpg"}],"brand":{"@type":"Brand","name":"Example Tools"},"manufacturer":{"@type":"Organization","name":"Org"},"sku":"ANV-100","gtin":"09506000134352","mpn":"925872","productID":"isbn:123-456-789","model":"Classic","category":["Tools","Tools > Anvils"],"color":["Black","Silver"],"material":["Steel",{"@type":"Product","name":"Oak block"}],"size":"XL","releaseDate":"2026-01-01","offers":[{"@type":"Offer","price":119.99},{"@type":"AggregateOffer","highPrice":199.99,"lowPrice":149.99}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.4,"reviewCount":89},"review":[{"@type":"Review","reviewBody":"Heavy"}],"sameAs":["https://www.wikidata.org/wiki/Q2"]}',
+    );
+  });
+});
+
+describe("Event, VirtualLocation and Place options keep the caller's key order", () => {
+  it("createVirtualLocationSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createVirtualLocationSchema({
+          "@id": "https://example.com/meetup#stream",
+          url: "https://example.com/live",
+          name: "Livestream",
+          description: "Opens ten minutes early",
+        }),
+      ),
+      '{"@type":"VirtualLocation","@id":"https://example.com/meetup#stream","url":"https://example.com/live","name":"Livestream","description":"Opens ten minutes early"}',
+    );
+  });
+
+  it("createPlaceSchema with options", () => {
+    assert.equal(
+      JSON.stringify(
+        createPlaceSchema({
+          telephone: "+44-20-7946-0000",
+          "@id": "https://example.com/#hall",
+          name: "Example Hall",
+          address: createPostalAddressSchema({
+            streetAddress: "1 Example Street",
+            addressLocality: "London",
+          }),
+          url: "https://hall.example.com",
+        }),
+      ),
+      '{"@type":"Place","telephone":"+44-20-7946-0000","@id":"https://example.com/#hall","name":"Example Hall","address":{"@type":"PostalAddress","streetAddress":"1 Example Street","addressLocality":"London"},"url":"https://hall.example.com"}',
+    );
+  });
+
+  it("createPlaceSchema maps over options, ignoring the index map passes", () => {
+    assert.equal(
+      JSON.stringify([{ name: "a" }, { name: "b", address: "1 B St" }].map(createPlaceSchema)),
+      '[{"@type":"Place","name":"a"},{"@type":"Place","name":"b","address":"1 B St"}]',
+    );
+  });
+
+  it("createEventSchema with every field", () => {
+    assert.equal(
+      JSON.stringify(
+        createEventSchema({
+          "@id": "https://example.com/meetup#event",
+          name: "Example Meetup",
+          description: "Talks about examples",
+          url: "https://example.com/meetup",
+          image: [
+            "https://example.com/1.jpg",
+            createImageObjectSchema({ contentUrl: "https://example.com/2.jpg" }),
+          ],
+          startDate: "2026-09-18T19:00:00+01:00",
+          endDate: "2026-09-18T22:00:00+01:00",
+          doorTime: "2026-09-18T18:30:00+01:00",
+          duration: "PT3H",
+          previousStartDate: ["2026-06-18", "2026-07-18"],
+          eventStatus: [
+            "https://schema.org/EventRescheduled",
+            "https://schema.org/EventMovedOnline",
+          ],
+          eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+          location: [
+            createPlaceSchema("London", "GB"),
+            createPostalAddressSchema({ streetAddress: "1 Example Street" }),
+            createVirtualLocationSchema({ url: "https://example.com/live" }),
+            "The roof terrace",
+          ],
+          organizer: createOrganizationSchema({ name: "Org" }),
+          performer: [
+            createPersonSchema({ name: "Ada" }),
+            createOrganizationSchema({ name: "Band" }),
+          ],
+          sponsor: createPersonSchema({ name: "Charles" }),
+          offers: [
+            createOfferSchema({ price: 25 }),
+            createAggregateOfferSchema({ highPrice: 50, lowPrice: 10 }),
+          ],
+          inLanguage: ["en", "sv"],
+          isAccessibleForFree: false,
+          maximumAttendeeCapacity: 120,
+          superEvent: createEventSchema({ "@type": "Festival", name: "Example Week" }),
+          subEvent: [createEventSchema({ name: "Opening talk" })],
+          aggregateRating: createAggregateRatingSchema({ ratingValue: 4.8, ratingCount: 31 }),
+          review: [createReviewSchema({ reviewBody: "Good talks" })],
+          sameAs: ["https://www.wikidata.org/wiki/Q3"],
+        }),
+      ),
+      '{"@type":"Event","@id":"https://example.com/meetup#event","name":"Example Meetup","description":"Talks about examples","url":"https://example.com/meetup","image":["https://example.com/1.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/2.jpg"}],"startDate":"2026-09-18T19:00:00+01:00","endDate":"2026-09-18T22:00:00+01:00","doorTime":"2026-09-18T18:30:00+01:00","duration":"PT3H","previousStartDate":["2026-06-18","2026-07-18"],"eventStatus":["https://schema.org/EventRescheduled","https://schema.org/EventMovedOnline"],"eventAttendanceMode":"https://schema.org/MixedEventAttendanceMode","location":[{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}},{"@type":"PostalAddress","streetAddress":"1 Example Street"},{"@type":"VirtualLocation","url":"https://example.com/live"},"The roof terrace"],"organizer":{"@type":"Organization","name":"Org"},"performer":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Band"}],"sponsor":{"@type":"Person","name":"Charles"},"offers":[{"@type":"Offer","price":25},{"@type":"AggregateOffer","highPrice":50,"lowPrice":10}],"inLanguage":["en","sv"],"isAccessibleForFree":false,"maximumAttendeeCapacity":120,"superEvent":{"@type":"Festival","name":"Example Week"},"subEvent":[{"@type":"Event","name":"Opening talk"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.8,"ratingCount":31},"review":[{"@type":"Review","reviewBody":"Good talks"}],"sameAs":["https://www.wikidata.org/wiki/Q3"]}',
     );
   });
 });

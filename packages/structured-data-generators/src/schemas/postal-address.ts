@@ -38,7 +38,8 @@ export interface PostalAddressSchema {
  * ```
  *
  * @see {@link createOrganizationSchema}, which takes an address as `address`
- * @see {@link createPlaceSchema} for a place with a locality and a country
+ * @see {@link createPlaceSchema}, which takes an address as `address`
+ * @see {@link createEventSchema}, which takes an address as `location`
  *
  * @category Organization
  */

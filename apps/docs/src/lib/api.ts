@@ -27,6 +27,13 @@ export interface ApiField {
   descriptionHtml: string;
 }
 
+/** What one of a factory's signatures takes. */
+export interface ApiInput {
+  /** Whether `fields` lists an options object's properties, rather than positional parameters. */
+  takesOptions: boolean;
+  fields: ApiField[];
+}
+
 /** A factory's page. */
 export interface ApiPage {
   /** The route's `[category]` param. */
@@ -38,9 +45,8 @@ export interface ApiPage {
   description: string;
   introHtml: string;
   signatureHtml: string;
-  /** Whether `fields` lists an options object's properties, rather than positional parameters. */
-  takesOptions: boolean;
-  fields: ApiField[];
+  /** One per signature: a factory has several when it is overloaded. */
+  inputs: ApiInput[];
   exampleHtml: string;
   outputHtml: string;
   remarksHtml: string;

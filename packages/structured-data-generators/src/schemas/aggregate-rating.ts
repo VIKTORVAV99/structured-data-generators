@@ -51,8 +51,8 @@ export interface AggregateRatingSchema {
  * });
  * ```
  *
- * @see {@link createProductSchema} and {@link createSoftwareApplicationSchema}, which take it as
- * `aggregateRating`
+ * @see {@link createProductSchema}, {@link createSoftwareApplicationSchema} and
+ * {@link createEventSchema}, which take it as `aggregateRating`
  * @see {@link createReviewSchema} for a single review
  *
  * @category Offers & reviews
