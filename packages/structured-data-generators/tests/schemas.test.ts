@@ -1025,6 +1025,89 @@ describe("Event, VirtualLocation and Place options keep the caller's key order",
   });
 });
 
+describe("subtypes take their parent's fields in the caller's key order", () => {
+  it("createProfilePageSchema with WebPage's fields", () => {
+    assert.equal(
+      JSON.stringify(
+        createProfilePageSchema({
+          name: "About Ada",
+          description: "Who Ada is",
+          inLanguage: "en",
+          breadcrumb: createNodeRef("https://example.com/about#breadcrumb"),
+          mainEntity: createNodeRef("https://example.com/#person"),
+          primaryImageOfPage: createNodeRef("https://example.com/about#primaryimage"),
+          datePublished: "2026-01-01",
+          about: createNodeRef("https://example.com/#person"),
+        }),
+      ),
+      '{"@type":"ProfilePage","name":"About Ada","description":"Who Ada is","inLanguage":"en","breadcrumb":{"@id":"https://example.com/about#breadcrumb"},"mainEntity":{"@id":"https://example.com/#person"},"primaryImageOfPage":{"@id":"https://example.com/about#primaryimage"},"datePublished":"2026-01-01","about":{"@id":"https://example.com/#person"}}',
+    );
+  });
+
+  it("createCollectionPageSchema with WebPage's fields", () => {
+    assert.equal(
+      JSON.stringify(
+        createCollectionPageSchema({
+          breadcrumb: "Home > Blog",
+          name: "Blog",
+          url: "https://example.com/blog",
+          dateModified: "2026-01-02",
+          datePublished: "2026-01-01",
+          primaryImageOfPage: createImageObjectSchema({ contentUrl: "https://example.com/a.jpg" }),
+          mainEntity: createItemListSchema([]),
+          about: [
+            createDefinedTermSchema({ name: "TypeScript" }),
+            createNodeRef("https://example.com/#person"),
+          ],
+        }),
+      ),
+      '{"@type":"CollectionPage","breadcrumb":"Home > Blog","name":"Blog","url":"https://example.com/blog","dateModified":"2026-01-02","datePublished":"2026-01-01","primaryImageOfPage":{"@type":"ImageObject","contentUrl":"https://example.com/a.jpg"},"mainEntity":{"@type":"ItemList","numberOfItems":0,"itemListElement":[]},"about":[{"@type":"DefinedTerm","name":"TypeScript"},{"@id":"https://example.com/#person"}]}',
+    );
+  });
+
+  it("the school factories with Organization's fields", () => {
+    const options = {
+      logo: "https://example.com/logo.png",
+      name: "Example School",
+      alternateName: "ES",
+      legalName: "Example School Trust",
+      description: "Teaches examples",
+      address: createPostalAddressSchema({ addressLocality: "London" }),
+      contactPoint: createContactPointSchema({ contactType: "admissions" }),
+      telephone: "+44-20-7946-0000",
+      email: "hello@example.com",
+    };
+    const cases: [unknown, string][] = [
+      [createEducationalOrganizationSchema(options), "EducationalOrganization"],
+      [createCollegeOrUniversitySchema(options), "CollegeOrUniversity"],
+      [createHighSchoolSchema(options), "HighSchool"],
+    ];
+    for (const [schema, type] of cases) {
+      assert.equal(
+        JSON.stringify(schema),
+        `{"@type":"${type}","logo":"https://example.com/logo.png","name":"Example School","alternateName":"ES","legalName":"Example School Trust","description":"Teaches examples","address":{"@type":"PostalAddress","addressLocality":"London"},"contactPoint":{"@type":"ContactPoint","contactType":"admissions"},"telephone":"+44-20-7946-0000","email":"hello@example.com"}`,
+      );
+    }
+  });
+
+  it("createPostalAddressSchema with ContactPoint's fields", () => {
+    assert.equal(
+      JSON.stringify(
+        createPostalAddressSchema({
+          contactType: "office",
+          streetAddress: "1 Example Street",
+          url: "https://example.com/office",
+          telephone: "+44-20-7946-0000",
+          email: "office@example.com",
+          availableLanguage: ["en", "fr"],
+          areaServed: createCountrySchema("United Kingdom"),
+        }),
+      ),
+      '{"@type":"PostalAddress","contactType":"office","streetAddress":"1 Example Street","url":"https://example.com/office","telephone":"+44-20-7946-0000","email":"office@example.com","availableLanguage":["en","fr"],"areaServed":{"@type":"Country","name":"United Kingdom"}}',
+    );
+  });
+});
+
 describe("positional factories take an optional @id", () => {
   const id = "https://example.com/#node";
 

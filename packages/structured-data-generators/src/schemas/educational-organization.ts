@@ -1,4 +1,4 @@
-import type { PlaceSchema } from "./place.js";
+import type { OrganizationSchema } from "./organization.js";
 
 const educationalOrganizationType = "EducationalOrganization" as const;
 const collegeOrUniversityType = "CollegeOrUniversity" as const;
@@ -8,21 +8,13 @@ const highSchoolType = "HighSchool" as const;
  * A schema.org [`EducationalOrganization`](https://schema.org/EducationalOrganization), as built
  * by {@link createEducationalOrganizationSchema}.
  */
-export interface EducationalOrganizationSchema {
+export interface EducationalOrganizationSchema extends Omit<OrganizationSchema, "@type"> {
   "@type": typeof educationalOrganizationType;
   /**
    * Canonical identifier for the organization node, such as `"https://example.com/#academy"`. Other
    * nodes can reference the same organization by this `@id`.
    */
   "@id"?: string;
-  /** The organization's name. */
-  name: string;
-  /** The organization's website. */
-  url?: string;
-  /** Pages that unambiguously identify the organization, such as its Wikidata entry. */
-  sameAs?: string[];
-  /** Where the organization is, as free text or a {@link PlaceSchema}. */
-  location?: string | PlaceSchema;
 }
 
 /**
@@ -33,8 +25,9 @@ export interface EducationalOrganizationSchema {
  * Use it for anything that is neither a college or university nor a high school.
  *
  * @remarks
- * It has the same fields as {@link createCollegeOrUniversitySchema} and
- * {@link createHighSchoolSchema}; only `@type` differs. Pick the most specific one.
+ * It takes every field {@link createOrganizationSchema} does.
+ * {@link createCollegeOrUniversitySchema} and {@link createHighSchoolSchema} take the same fields;
+ * only `@type` differs. Pick the most specific one.
  *
  * Use it as a person's `alumniOf` or a credential's `recognizedBy`.
  *
@@ -60,7 +53,7 @@ export const createEducationalOrganizationSchema = (
  * A schema.org [`CollegeOrUniversity`](https://schema.org/CollegeOrUniversity), as built by
  * {@link createCollegeOrUniversitySchema}.
  */
-export interface CollegeOrUniversitySchema {
+export interface CollegeOrUniversitySchema extends Omit<EducationalOrganizationSchema, "@type"> {
   "@type": typeof collegeOrUniversityType;
   /**
    * Canonical identifier for the institution node, such as `"https://example.com/#university"`. Other
@@ -74,7 +67,7 @@ export interface CollegeOrUniversitySchema {
   /** Pages that unambiguously identify the institution, such as its Wikidata entry. */
   sameAs?: string[];
   /** Where the institution is, as free text or a {@link PlaceSchema}. */
-  location?: string | PlaceSchema;
+  location?: OrganizationSchema["location"];
 }
 
 /**
@@ -82,8 +75,9 @@ export interface CollegeOrUniversitySchema {
  * most specific type for a higher-education institution.
  *
  * @remarks
- * It has the same fields as {@link createEducationalOrganizationSchema} and
- * {@link createHighSchoolSchema}; only `@type` differs.
+ * It takes every field {@link createOrganizationSchema} does.
+ * {@link createEducationalOrganizationSchema} and {@link createHighSchoolSchema} take the same
+ * fields; only `@type` differs.
  *
  * Use it as a person's `alumniOf` or a credential's `recognizedBy`.
  *
@@ -111,7 +105,7 @@ export const createCollegeOrUniversitySchema = (
  * A schema.org [`HighSchool`](https://schema.org/HighSchool), as built by
  * {@link createHighSchoolSchema}.
  */
-export interface HighSchoolSchema {
+export interface HighSchoolSchema extends Omit<EducationalOrganizationSchema, "@type"> {
   "@type": typeof highSchoolType;
   /**
    * Canonical identifier for the school node, such as `"https://example.com/#school"`. Other
@@ -125,15 +119,16 @@ export interface HighSchoolSchema {
   /** Pages that unambiguously identify the school, such as its Wikidata entry. */
   sameAs?: string[];
   /** Where the school is, as free text or a {@link PlaceSchema}. */
-  location?: string | PlaceSchema;
+  location?: OrganizationSchema["location"];
 }
 
 /**
  * Builds a schema.org [`HighSchool`](https://schema.org/HighSchool) node for a secondary school.
  *
  * @remarks
- * It has the same fields as {@link createEducationalOrganizationSchema} and
- * {@link createCollegeOrUniversitySchema}; only `@type` differs.
+ * It takes every field {@link createOrganizationSchema} does.
+ * {@link createEducationalOrganizationSchema} and {@link createCollegeOrUniversitySchema} take the
+ * same fields; only `@type` differs.
  *
  * Use it as a person's `alumniOf` or a diploma's `recognizedBy`.
  *

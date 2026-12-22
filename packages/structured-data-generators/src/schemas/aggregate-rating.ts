@@ -1,4 +1,5 @@
 import type { NodeRefSchema } from "./node-ref.js";
+import type { RatingSchema } from "./rating.js";
 import type { StructuredDataSchema } from "./structured-data-schema.js";
 
 const aggregateRatingType = "AggregateRating" as const;
@@ -7,7 +8,7 @@ const aggregateRatingType = "AggregateRating" as const;
  * A schema.org [`AggregateRating`](https://schema.org/AggregateRating), as built by
  * {@link createAggregateRatingSchema}.
  */
-export interface AggregateRatingSchema {
+export interface AggregateRatingSchema extends Omit<RatingSchema, "@type"> {
   "@type": typeof aggregateRatingType;
   /** The aggregate rating's node identifier, such as `"https://example.com/app#rating"`. */
   "@id"?: string;
@@ -16,10 +17,6 @@ export interface AggregateRatingSchema {
    * decimal point.
    */
   ratingValue: number | string;
-  /** The [highest value](https://schema.org/bestRating) the rating scale allows, such as `5`. */
-  bestRating?: number | string;
-  /** The [lowest value](https://schema.org/worstRating) the rating scale allows, such as `1`. */
-  worstRating?: number | string;
   /** The total [number of ratings](https://schema.org/ratingCount), such as `8864`. */
   ratingCount?: number;
   /** The total [number of reviews](https://schema.org/reviewCount), such as `120`. */

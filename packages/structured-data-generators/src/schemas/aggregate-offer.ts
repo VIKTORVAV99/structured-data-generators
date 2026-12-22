@@ -1,14 +1,13 @@
 import type { ItemAvailability, OfferItemCondition, OfferSchema } from "./offer.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
 
 const aggregateOfferType = "AggregateOffer" as const;
 
 /**
  * A schema.org [`AggregateOffer`](https://schema.org/AggregateOffer), as built by
- * {@link createAggregateOfferSchema}.
+ * {@link createAggregateOfferSchema}. It has every {@link OfferSchema} field except `price`, which
+ * `lowPrice` and `highPrice` replace.
  */
-export interface AggregateOfferSchema {
+export interface AggregateOfferSchema extends Omit<OfferSchema, "@type" | "price"> {
   "@type": typeof aggregateOfferType;
   /** The aggregate offer's node identifier, such as `"https://example.com/anvil#offers"`. */
   "@id"?: string;
@@ -55,7 +54,7 @@ export interface AggregateOfferSchema {
    * Who [sells](https://schema.org/seller) what is offered, when all the offers share a seller.
    * Otherwise, set it on each offer.
    */
-  seller?: OrganizationSchema | PersonSchema;
+  seller?: OfferSchema["seller"];
   /**
    * The [category](https://schema.org/category) of the offers, as text or a URL, such as
    * `"Subscription"`.

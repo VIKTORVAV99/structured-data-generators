@@ -1,8 +1,3 @@
-// Keep these two first. The docs list a field's union members in the order TypeScript first resolves
-// each type, and that follows this file. Everything below them is alphabetical.
-export * from "./place.js";
-export * from "./image-object.js";
-
 export * from "./aggregate-offer.js";
 export * from "./aggregate-rating.js";
 export * from "./article.js";
@@ -16,6 +11,7 @@ export * from "./educational-credential.js";
 export * from "./educational-organization.js";
 export * from "./employee-role.js";
 export * from "./event.js";
+export * from "./image-object.js";
 export * from "./interaction-counter.js";
 export * from "./item-list.js";
 export * from "./list-item.js";
@@ -23,6 +19,7 @@ export * from "./node-ref.js";
 export * from "./offer.js";
 export * from "./organization.js";
 export * from "./person.js";
+export * from "./place.js";
 export * from "./postal-address.js";
 export * from "./product.js";
 export * from "./profile-page.js";

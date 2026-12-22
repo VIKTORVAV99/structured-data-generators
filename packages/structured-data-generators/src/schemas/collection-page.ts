@@ -1,6 +1,6 @@
-import type { DefinedTermSchema } from "./defined-term.js";
 import type { ItemListSchema } from "./item-list.js";
 import type { NodeRefSchema } from "./node-ref.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const collectionPageType = "CollectionPage" as const;
 
@@ -53,7 +53,7 @@ export const createCollectionPageRefSchema = (url: string): CollectionPageRefSch
  * A schema.org [`CollectionPage`](https://schema.org/CollectionPage), as built by
  * {@link createCollectionPageSchema}.
  */
-export interface CollectionPageSchema {
+export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id" | "isPartOf"> {
   "@type": typeof collectionPageType;
   /** The listing's node identifier, usually its canonical URL. */
   "@id"?: string;
@@ -61,8 +61,6 @@ export interface CollectionPageSchema {
   name: string;
   /** What the listing shows. */
   description?: string;
-  /** The page's language as an IETF BCP 47 tag, such as `"en"`. */
-  inLanguage?: string;
   /** The listing's canonical URL. */
   url: string;
   /** The items the page lists. */
@@ -72,8 +70,11 @@ export interface CollectionPageSchema {
     | CollectionPageRefSchema
     | NodeRefSchema
     | Array<CollectionPageRefSchema | NodeRefSchema>;
-  /** What the listing is about, such as a tag page's tag. */
-  about?: DefinedTermSchema;
+  /**
+   * What the listing is about, such as a tag page's tag, as any node or a reference to one, or an
+   * array of them.
+   */
+  about?: WebPageSchema["about"];
 }
 
 /**
@@ -83,6 +84,9 @@ export interface CollectionPageSchema {
  * Its `mainEntity` is an {@link ItemListSchema} of what the page lists.
  *
  * @remarks
+ * It takes every field {@link createWebPageSchema} does, but `name`, `url` and `mainEntity` are
+ * required and `@id` is optional.
+ *
  * `isPartOf` also takes a {@link CollectionPageRefSchema}, or an array mixing both kinds of
  * reference, for a paginated or filtered listing that belongs to a parent listing.
  *
@@ -106,6 +110,7 @@ export interface CollectionPageSchema {
  * @see {@link createItemListSchema} for the list of items on the page
  * @see {@link createCollectionPageRefSchema} for pointing at a parent listing
  * @see {@link createDefinedTermSchema} for the subject of a tag page
+ * @see {@link createWebPageSchema} for a page that isn't a listing
  *
  * @category Site & navigation
  */

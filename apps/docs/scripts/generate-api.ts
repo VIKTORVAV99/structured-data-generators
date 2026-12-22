@@ -239,6 +239,8 @@ interface Row {
   name: string;
   type?: SomeType;
   optional: boolean;
+  /** Whether the field comes from an interface that the options' interface extends. */
+  inherited: boolean;
   doc: readonly CommentDisplayPart[] | undefined;
 }
 
@@ -247,6 +249,7 @@ const row = (member: DeclarationReflection | ParameterReflection): Row => ({
   name: member.name,
   type: member.type,
   optional: member.flags.isOptional,
+  inherited: "inheritedFrom" in member && member.inheritedFrom !== undefined,
   doc: member.comment?.summary,
 });
 
@@ -282,9 +285,9 @@ const optionsRows = (type: SomeType): Row[] | undefined => {
   }
 };
 
-/** JSON-LD keywords first, then source order. */
-const byKeywordFirst = (a: Row, b: Row): number =>
-  Number(!a.name.startsWith("@")) - Number(!b.name.startsWith("@"));
+/** JSON-LD keywords first, then the type's own fields, then inherited ones, each in source order. */
+const rank = (row: Row): number => (row.name.startsWith("@") ? 0 : row.inherited ? 2 : 1);
+const byRank = (a: Row, b: Row): number => rank(a) - rank(b);
 
 /** The fields or parameters table of one signature. */
 const inputOf = (name: string, { parameters = [] }: SignatureReflection): ApiInput => {
@@ -293,7 +296,7 @@ const inputOf = (name: string, { parameters = [] }: SignatureReflection): ApiInp
   const rows = options ?? parameters.map(row);
   return {
     takesOptions: options !== undefined,
-    fields: rows.sort(byKeywordFirst).map((row) => {
+    fields: rows.sort(byRank).map((row) => {
       const description = toMarkdown(name, row.doc ?? []);
       if (!description)
         fail(name, `${options ? "field" : "@param"} ${row.name} needs a doc comment`);
