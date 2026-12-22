@@ -1,3 +1,4 @@
+import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
@@ -40,8 +41,12 @@ export interface ArticleSchema {
   author?: PersonSchema | AnyOrganizationSchema | Array<PersonSchema | AnyOrganizationSchema>;
   /** Who publishes the article. */
   publisher?: PersonSchema | AnyOrganizationSchema;
-  /** The page the article is the main content of, as a {@link WebPageSchema} or its URL. */
-  mainEntityOfPage?: WebPageSchema | string;
+  /**
+   * The page the article is the [main entity of](https://schema.org/mainEntityOfPage), usually as its
+   * URL or a {@link WebPageSchema}. Like `isPartOf`, it takes any creative work, a reference to one, a
+   * URL, or an array of them.
+   */
+  mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
    * What the article is [part of](https://schema.org/isPartOf), such as its {@link BlogSchema}, its
    * {@link WebSiteSchema} or the {@link CollectionPageSchema} it sits under. It takes any creative
@@ -63,8 +68,11 @@ export interface ArticleSchema {
   wordCount?: number;
   /** The estimated reading time as an ISO 8601 duration, such as `"PT7M"`. */
   timeRequired?: string;
-  /** Tags or keywords for the article. */
-  keywords?: string | string[];
+  /**
+   * One or more [keywords](https://schema.org/keywords) or tags for the article, as text, URLs or
+   * {@link DefinedTermSchema} nodes.
+   */
+  keywords?: string | DefinedTermSchema | Array<string | DefinedTermSchema>;
   /** The article's full text. */
   articleBody?: string;
   /** The article's canonical URL. */

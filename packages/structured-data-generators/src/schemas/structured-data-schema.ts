@@ -42,7 +42,8 @@ import type { WebSiteSchema } from "./web-site.js";
  * Any node whose type schema.org places under [`CreativeWork`](https://schema.org/CreativeWork),
  * such as a site, a page, a blog or an article.
  *
- * `isPartOf` takes it, because schema.org's range for that property is `CreativeWork`.
+ * The properties whose range in schema.org is a `CreativeWork` take it, such as `isPartOf`,
+ * `mainEntityOfPage` and `license`.
  */
 export type AnyCreativeWorkSchema =
   | WebSiteSchema

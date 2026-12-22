@@ -70,7 +70,10 @@ export interface CollegeOrUniversitySchema extends Omit<EducationalOrganizationS
   url?: string;
   /** Pages that unambiguously identify the institution, such as its Wikidata entry. */
   sameAs?: string[];
-  /** Where the institution is, as free text or a {@link PlaceSchema}. */
+  /**
+   * Where the institution [is](https://schema.org/location), as free text, a {@link PlaceSchema}, a
+   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}.
+   */
   location?: OrganizationSchema["location"];
 }
 
@@ -119,7 +122,10 @@ export interface HighSchoolSchema extends Omit<EducationalOrganizationSchema, "@
   url?: string;
   /** Pages that unambiguously identify the school, such as its Wikidata entry. */
   sameAs?: string[];
-  /** Where the school is, as free text or a {@link PlaceSchema}. */
+  /**
+   * Where the school [is](https://schema.org/location), as free text, a {@link PlaceSchema}, a
+   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}.
+   */
   location?: OrganizationSchema["location"];
 }
 

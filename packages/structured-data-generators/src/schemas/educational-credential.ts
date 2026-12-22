@@ -14,10 +14,16 @@ export interface EducationalCredentialSchema {
   "@id"?: string;
   /** The credential's name, such as `"Bachelor of Science in Computer Science"`. */
   name: string;
-  /** The kind of credential, such as a degree or a certificate. */
-  credentialCategory?: DefinedTermSchema;
-  /** The level of the credential, such as `"Bachelor"`. */
-  educationalLevel?: string;
+  /**
+   * The [kind of credential](https://schema.org/credentialCategory), such as a degree or a
+   * certificate, as text, a URL or a {@link DefinedTermSchema}.
+   */
+  credentialCategory?: string | DefinedTermSchema;
+  /**
+   * The [level](https://schema.org/educationalLevel) of the credential, such as `"Bachelor"`, as text,
+   * a URL or a {@link DefinedTermSchema}.
+   */
+  educationalLevel?: string | DefinedTermSchema;
   /** When the credential was issued, as an ISO 8601 date. */
   datePublished?: string;
   /** The organization that awards or [recognizes](https://schema.org/recognizedBy) the credential. */

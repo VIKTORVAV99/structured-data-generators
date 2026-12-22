@@ -1,4 +1,5 @@
 import type { ArticleSchema } from "./article.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const imageObjectType = "ImageObject" as const;
 
@@ -42,13 +43,17 @@ export interface ImageObjectSchema {
   creditText?: string;
   /** The image's [copyright notice](https://schema.org/copyrightNotice). */
   copyrightNotice?: string;
-  /** The URL of the [license](https://schema.org/license) the image is available under. */
-  license?: string;
   /**
-   * The URL of a [page that explains how to license](https://schema.org/acquireLicensePage) the
-   * image.
+   * The [license](https://schema.org/license) the image is available under, usually as its URL.
+   * schema.org's range is a URL or any [`CreativeWork`](https://schema.org/CreativeWork), so it also
+   * takes any creative work, a reference to one, or an array of them.
    */
-  acquireLicensePage?: string;
+  license?: WebPageSchema["isPartOf"];
+  /**
+   * A [page that explains how to license](https://schema.org/acquireLicensePage) the image, usually as
+   * its URL. Like `license`, it also takes any creative work, a reference to one, or an array of them.
+   */
+  acquireLicensePage?: WebPageSchema["isPartOf"];
 }
 
 /**

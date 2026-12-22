@@ -58,9 +58,9 @@ export interface AggregateOfferSchema extends Omit<OfferSchema, "@type" | "price
   seller?: OfferSchema["seller"];
   /**
    * The [category](https://schema.org/category) of the offers, as text or a URL, such as
-   * `"Subscription"`.
+   * `"Subscription"`, or as any node, such as a {@link DefinedTermSchema}.
    */
-  category?: string;
+  category?: OfferSchema["category"];
 }
 
 /**

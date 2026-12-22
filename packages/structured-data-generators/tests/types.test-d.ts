@@ -617,3 +617,52 @@ export const supportForSchool = createContactPointSchema({ areaServed: [universi
 export const reviewWithAverage = createReviewSchema({
   reviewRating: createAggregateRatingSchema({ ratingValue: 4 }),
 });
+
+// mainEntityOfPage and license take what isPartOf does, because schema.org gives them the same range
+const profile = createProfilePageSchema({ mainEntity: createNodeRef("https://example.com/#x") });
+export const personOnPages = createPersonSchema({
+  name: "x",
+  mainEntityOfPage: ["https://example.com/about", profile],
+});
+export const articleOnProfile = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  mainEntityOfPage: profile,
+  keywords: ["a", createDefinedTermSchema({ name: "x" })],
+});
+export const blogOnProfile = createBlogSchema({ name: "x", mainEntityOfPage: profile });
+export const licensedImage = createImageObjectSchema({
+  contentUrl: "https://example.com/a.jpg",
+  license: page,
+  acquireLicensePage: page,
+});
+export const licensedApp = createSoftwareApplicationSchema({ name: "x", license: page });
+export const licensedCode = createSoftwareSourceCodeSchema({ name: "x", license: page });
+
+// These fields take the node types in schema.org's range, not only text
+const term = createDefinedTermSchema({ name: "x" });
+const address = createPostalAddressSchema({ addressCountry: country });
+export const expert = createPersonSchema({
+  name: "x",
+  jobTitle: term,
+  knowsAbout: [term, app, "Mathematics"],
+  homeLocation: address,
+});
+export const credentialByText = createEducationalCredentialSchema({
+  name: "x",
+  credentialCategory: "Degree",
+  educationalLevel: term,
+});
+export const offerInCategory = createOfferSchema({ category: term });
+export const offersInCategory = createAggregateOfferSchema({ category: term });
+export const productInCategories = createProductSchema({ name: "x", category: ["Tools", term] });
+export const organizationAtAddress = createOrganizationSchema({ name: "x", location: address });
+export const organizationOnline = createOrganizationSchema({
+  name: "x",
+  location: createVirtualLocationSchema({ url: "https://example.com" }),
+});
+export const pageOfBlog = createCollectionPageSchema({
+  name: "x",
+  url: "https://example.com/blog",
+  mainEntity: blog,
+});

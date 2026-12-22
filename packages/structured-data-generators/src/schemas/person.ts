@@ -1,9 +1,14 @@
+import type { DefinedTermSchema } from "./defined-term.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
-import type { NodeRefSchema } from "./node-ref.js";
-import type { AnyOrganizationSchema, AnyPlaceSchema } from "./structured-data-schema.js";
+import type {
+  AnyContactPointSchema,
+  AnyOrganizationSchema,
+  AnyPlaceSchema,
+  StructuredDataSchema,
+} from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const personType = "Person" as const;
@@ -16,8 +21,12 @@ export interface PersonSchema {
    * can reference the same person by this `@id` instead of repeating the data.
    */
   "@id"?: string;
-  /** The page the person is the main subject of, such as a profile page, or a reference to it. */
-  mainEntityOfPage?: WebPageSchema | NodeRefSchema;
+  /**
+   * The page the person is the [main entity of](https://schema.org/mainEntityOfPage), such as a
+   * {@link ProfilePageSchema}. It takes any creative work, a reference to one, a URL, or an array of
+   * them.
+   */
+  mainEntityOfPage?: WebPageSchema["isPartOf"];
   /** The person's full name. */
   name: string;
   /**
@@ -36,18 +45,25 @@ export interface PersonSchema {
    * {@link ImageObjectSchema} nodes.
    */
   image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
-  /** Where the person lives, as free text or a {@link PlaceSchema}. */
-  homeLocation?: string | AnyPlaceSchema;
+  /**
+   * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema} or
+   * a {@link PostalAddressSchema}.
+   */
+  homeLocation?: string | AnyPlaceSchema | AnyContactPointSchema;
   /** Where the person was born. */
   birthPlace?: AnyPlaceSchema;
-  /** The person's job title. */
-  jobTitle?: string;
+  /** The person's [job title](https://schema.org/jobTitle), as text or a {@link DefinedTermSchema}. */
+  jobTitle?: string | DefinedTermSchema;
   /** A short bio. */
   description?: string;
   /** Languages the person knows, as language names or IETF BCP 47 codes. */
   knowsLanguage?: string | string[];
-  /** Topics the person knows about. */
-  knowsAbout?: string | string[];
+  /**
+   * One or more topics the person [knows about](https://schema.org/knowsAbout), as text or URLs.
+   * schema.org's range also has any [`Thing`](https://schema.org/Thing), so it takes any node
+   * {@link toJsonLd} serializes, such as a {@link DefinedTermSchema}.
+   */
+  knowsAbout?: string | StructuredDataSchema | Array<string | StructuredDataSchema>;
   /** Employers, as organizations or dated {@link EmployeeRoleSchema} roles. */
   worksFor?:
     | AnyOrganizationSchema

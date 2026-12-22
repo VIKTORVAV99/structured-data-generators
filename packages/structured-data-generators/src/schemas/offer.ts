@@ -1,5 +1,5 @@
 import type { PersonSchema } from "./person.js";
-import type { AnyOrganizationSchema } from "./structured-data-schema.js";
+import type { AnyOrganizationSchema, StructuredDataSchema } from "./structured-data-schema.js";
 
 const offerType = "Offer" as const;
 
@@ -57,9 +57,10 @@ export interface OfferSchema {
   seller?: PersonSchema | AnyOrganizationSchema;
   /**
    * The [category](https://schema.org/category) of the offer, as text or a URL, such as
-   * `"Subscription"`.
+   * `"Subscription"`. schema.org's range also has any [`Thing`](https://schema.org/Thing), so it takes
+   * any node {@link toJsonLd} serializes, such as a {@link DefinedTermSchema}.
    */
-  category?: string;
+  category?: string | StructuredDataSchema;
 }
 
 /**

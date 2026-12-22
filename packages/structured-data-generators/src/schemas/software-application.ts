@@ -3,6 +3,7 @@ import type { ArticleSchema } from "./article.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { ProductSchema } from "./product.js";
 import type { ReviewSchema } from "./review.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const softwareApplicationType = "SoftwareApplication" as const;
 
@@ -83,8 +84,11 @@ export interface SoftwareApplicationSchema {
    * When the app [last changed](https://schema.org/dateModified), as an ISO 8601 date or date-time.
    */
   dateModified?: string;
-  /** The URL of the app's [license](https://schema.org/license). */
-  license?: string;
+  /**
+   * The app's [license](https://schema.org/license), usually as its URL. It also takes any creative
+   * work, a reference to one, or an array of them.
+   */
+  license?: WebPageSchema["isPartOf"];
   /** Who [made](https://schema.org/author) the app: one or more people or organizations. */
   author?: ArticleSchema["author"];
   /** Who [publishes](https://schema.org/publisher) the app. */

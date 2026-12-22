@@ -3,6 +3,7 @@ import type { ImageObjectSchema } from "./image-object.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ReviewSchema } from "./review.js";
 import type { AnyContactPointSchema, AnyPlaceSchema } from "./structured-data-schema.js";
+import type { VirtualLocationSchema } from "./virtual-location.js";
 
 const organizationType = "Organization" as const;
 
@@ -31,8 +32,11 @@ export interface OrganizationSchema {
   logo?: string | ImageObjectSchema;
   /** What the organization does. */
   description?: string;
-  /** Where the organization is based, as free text or a {@link PlaceSchema}. */
-  location?: string | AnyPlaceSchema;
+  /**
+   * Where the organization [is](https://schema.org/location), as free text, a {@link PlaceSchema}, a
+   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}.
+   */
+  location?: string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema;
   /**
    * The organization's physical or mailing [address](https://schema.org/address), as text or a
    * {@link PostalAddressSchema}, or an array of them for an organization with several addresses.

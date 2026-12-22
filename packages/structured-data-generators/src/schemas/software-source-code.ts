@@ -1,5 +1,6 @@
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const softwareSourceCodeType = "SoftwareSourceCode" as const;
 
@@ -26,8 +27,11 @@ export interface SoftwareSourceCodeSchema {
   programmingLanguage?: string | string[];
   /** Who wrote the project. */
   author?: PersonSchema | AnyOrganizationSchema;
-  /** The URL of the license, such as the repository's LICENSE file. */
-  license?: string;
+  /**
+   * The project's [license](https://schema.org/license), usually as a URL, such as the repository's
+   * LICENSE file. It also takes any creative work, a reference to one, or an array of them.
+   */
+  license?: WebPageSchema["isPartOf"];
   /** When the project was created, as an ISO 8601 date. */
   dateCreated?: string;
   /** When the project last changed, as an ISO 8601 date. */

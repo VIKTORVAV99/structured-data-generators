@@ -3,7 +3,11 @@ import type { BrandSchema } from "./brand.js";
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { ReviewSchema } from "./review.js";
-import type { AnyOfferSchema, AnyOrganizationSchema } from "./structured-data-schema.js";
+import type {
+  AnyOfferSchema,
+  AnyOrganizationSchema,
+  StructuredDataSchema,
+} from "./structured-data-schema.js";
 
 const productType = "Product" as const;
 
@@ -57,9 +61,11 @@ export interface ProductSchema {
   model?: string;
   /**
    * One or more [categories](https://schema.org/category) for the product, as text or URLs. Text can
-   * show a hierarchy, such as `"Tools > Anvils"`.
+   * show a hierarchy, such as `"Tools > Anvils"`. schema.org's range also has any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as a
+   * {@link DefinedTermSchema}.
    */
-  category?: string | string[];
+  category?: string | StructuredDataSchema | Array<string | StructuredDataSchema>;
   /** The product's [color](https://schema.org/color) or colors, such as `"Black"`. */
   color?: string | string[];
   /**

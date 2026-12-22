@@ -1,6 +1,4 @@
 import type { ArticleSchema } from "./article.js";
-import type { CollectionPageSchema } from "./collection-page.js";
-import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { WebPageSchema } from "./web-page.js";
@@ -57,17 +55,18 @@ export interface BlogSchema {
    * One or more [keywords](https://schema.org/keywords) for the blog, as text, URLs or
    * {@link DefinedTermSchema} nodes.
    */
-  keywords?: string | DefinedTermSchema | Array<string | DefinedTermSchema>;
+  keywords?: ArticleSchema["keywords"];
   /**
    * What the blog is [part of](https://schema.org/isPartOf), usually its {@link WebSiteSchema}. It
    * takes any creative work, a reference to one, a URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
-   * The page the blog is the [main entity of](https://schema.org/mainEntityOfPage), as its URL, a
-   * {@link WebPageSchema}, a {@link CollectionPageSchema} or a reference to one.
+   * The page the blog is the [main entity of](https://schema.org/mainEntityOfPage), usually as its
+   * URL, a {@link WebPageSchema} or a {@link CollectionPageSchema}. Like `isPartOf`, it takes any
+   * creative work, a reference to one, a URL, or an array of them.
    */
-  mainEntityOfPage?: string | WebPageSchema | CollectionPageSchema | NodeRefSchema;
+  mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the blog, such as its Wikidata
    * entry.
