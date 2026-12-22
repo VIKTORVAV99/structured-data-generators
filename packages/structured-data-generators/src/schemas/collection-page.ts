@@ -15,9 +15,7 @@ export interface CollectionPageRefSchema {
 
 /**
  * Builds a minimal schema.org [`CollectionPage`](https://schema.org/CollectionPage) reference, a
- * type and a URL, for pointing a page or a post at the listing it sits under.
- *
- * Put it in the `isPartOf` of the page or the post.
+ * type and a URL, for the `isPartOf` of a page or a post that sits under the listing.
  *
  * @param url - The listing's URL, emitted as [`url`](https://schema.org/url).
  *
@@ -81,9 +79,6 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
  * It takes every field {@link createWebPageSchema} does, but `name`, `url` and `mainEntity` are
  * required and `@id` is optional.
  *
- * A paginated or filtered listing can name the listing above it in `isPartOf`, next to its site or
- * its blog in an array. {@link createCollectionPageRefSchema} points at a listing that has no `@id`.
- *
  * A tag page can set `about` to a {@link DefinedTermSchema} for its tag, and `isPartOf` to the
  * {@link BlogSchema} whose posts it lists.
  *
@@ -107,7 +102,7 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
  * ```
  *
  * @see {@link createItemListSchema} for the list of items on the page
- * @see {@link createCollectionPageRefSchema} for pointing at a parent listing
+ * @see {@link createCollectionPageRefSchema} for pointing at a parent listing that has no `@id`
  * @see {@link createDefinedTermSchema} for the subject of a tag page
  * @see {@link createWebPageSchema} for a page that isn't a listing
  *

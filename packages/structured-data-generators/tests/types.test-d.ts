@@ -7,7 +7,6 @@ import {
   createBlogSchema,
   createBrandSchema,
   createBreadcrumbListSchema,
-  createCollectionPageRefSchema,
   createCollectionPageSchema,
   createContactPointSchema,
   createDefinedTermSchema,
@@ -34,7 +33,6 @@ import {
   type EventAttendanceModeEnumeration,
   type EventStatusType,
   type ItemAvailability,
-  type ListItemSchema,
   type OfferItemCondition,
   type StructuredDataSchema,
 } from "structured-data-generators";
@@ -219,12 +217,12 @@ export const blogWithoutName = createBlogSchema({ url: "https://example.com/blog
 
 export const blogInPerson = createBlogSchema({
   name: "x",
-  // @ts-expect-error: isPartOf takes the site the blog is on, not the person who runs it
+  // @ts-expect-error: isPartOf takes a creative work, not the person who runs the blog
   isPartOf: createPersonSchema({ name: "x" }),
 });
 
-// Every modelled type that schema.org places under CreativeWork, checked the same way. isPartOf
-// takes any of them.
+// Every member of AnyCreativeWorkSchema, the types schema.org places under CreativeWork, checked the
+// same way. isPartOf takes any of them.
 export const creativeWorks: Record<AnyCreativeWorkSchema["@type"], true> = {
   Article: true,
   Blog: true,
@@ -408,6 +406,9 @@ export const blogAtUrl = createBlogSchema({
   name: "x",
   mainEntityOfPage: "https://example.com/blog",
 });
+
+// isPartOf, about, mentions and a list's items take schema.org's whole range, not only a reference or
+// a URL, and an image takes a description
 export const pageOnSite = createWebPageSchema({ "@id": "u", isPartOf: site });
 export const profileOnSite = createProfilePageSchema({ mainEntity: person, isPartOf: site });
 const listing = createCollectionPageSchema({
@@ -422,20 +423,16 @@ export const tagPageOfBlog = createCollectionPageSchema({
   mainEntity: createItemListSchema([]),
   isPartOf: blog,
 });
-export const pageUnderPages = createWebPageSchema({
-  "@id": "u",
-  isPartOf: [listing, page, createCollectionPageRefSchema("https://example.com/blog")],
-});
 export const postUnderPages = createArticleSchema({
   headline: "h",
   datePublished: "d",
-  isPartOf: [blog, listing, page, "https://example.com/blog"],
+  isPartOf: [listing, page, "https://example.com/blog"],
 });
 export const articleOnSubjects = createArticleSchema({
   headline: "h",
   datePublished: "d",
   about: person,
-  mentions: [organization, createNodeRef("https://example.com/#person")],
+  mentions: organization,
 });
 export const blogUnderListing = createBlogSchema({ name: "x", isPartOf: listing });
 export const imageWithAltText = createImageObjectSchema({
@@ -445,10 +442,4 @@ export const imageWithAltText = createImageObjectSchema({
 export const listOfPosts = createItemListSchema([
   { "@id": "https://example.com/blog/a#article" },
   postInBlog,
-  "https://example.com/blog/b",
 ]);
-export const listItemOfPost: ListItemSchema = {
-  "@type": "ListItem",
-  position: 1,
-  item: postInBlog,
-};

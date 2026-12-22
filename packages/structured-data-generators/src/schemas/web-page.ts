@@ -16,11 +16,10 @@ export interface WebPageSchema {
   /** The page's canonical URL. */
   url?: string;
   /**
-   * What the page is [part of](https://schema.org/isPartOf), such as its site, its blog or the
-   * listing above it. schema.org's range is any [`CreativeWork`](https://schema.org/CreativeWork)
-   * or a URL, so it takes a {@link WebSiteSchema}, a {@link BlogSchema}, a
-   * {@link CollectionPageSchema} or any other creative work, a reference to one, a URL, or an array
-   * of them.
+   * What the page is [part of](https://schema.org/isPartOf), such as its {@link WebSiteSchema}, its
+   * {@link BlogSchema} or the {@link CollectionPageSchema} above it. schema.org's range is any
+   * [`CreativeWork`](https://schema.org/CreativeWork) or a URL, so it takes any creative work, a
+   * reference to one, a URL, or an array of them.
    */
   isPartOf?:
     | AnyCreativeWorkSchema

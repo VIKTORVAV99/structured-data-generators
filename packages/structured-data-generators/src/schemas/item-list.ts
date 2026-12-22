@@ -46,11 +46,8 @@ const itemListOf = (
  * @remarks
  * Pass the items the page actually lists. On a paginated listing, that is the current page's items.
  *
- * To list nodes from the same graph, such as a blog's posts, point at each one's `@id`:
- *
- * ```ts
- * createItemListSchema([{ "@id": "https://example.com/blog/a#article" }]);
- * ```
+ * When the items are nodes in the same graph, such as a blog's posts, point at each one with
+ * {@link createNodeRef}.
  *
  * @example
  * ```ts

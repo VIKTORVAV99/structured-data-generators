@@ -1,8 +1,6 @@
 import type { ImageObjectSchema } from "./image-object.js";
-import type { NodeRefSchema } from "./node-ref.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
-import type { StructuredDataSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const blogPostingType = "BlogPosting" as const;
@@ -45,10 +43,9 @@ export interface ArticleSchema {
   /** The page the article is the main content of, as a {@link WebPageSchema} or its URL. */
   mainEntityOfPage?: WebPageSchema | string;
   /**
-   * What the article is [part of](https://schema.org/isPartOf), such as its blog, its site or the
-   * page it sits under. Like a page's `isPartOf`, it takes a {@link BlogSchema}, a
-   * {@link WebSiteSchema}, a {@link CollectionPageSchema} or any other creative work, a reference to
-   * one, a URL, or an array of them.
+   * What the article is [part of](https://schema.org/isPartOf), such as its {@link BlogSchema}, its
+   * {@link WebSiteSchema} or the {@link CollectionPageSchema} it sits under. It takes any creative
+   * work, a reference to one, a URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
@@ -56,12 +53,12 @@ export interface ArticleSchema {
    * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
    * reference to one, or an array of them.
    */
-  about?: StructuredDataSchema | NodeRefSchema | Array<StructuredDataSchema | NodeRefSchema>;
+  about?: WebPageSchema["about"];
   /**
    * What the article [mentions](https://schema.org/mentions) but isn't necessarily about. Like
    * `about`, it takes any node, a reference to one, or an array of them.
    */
-  mentions?: StructuredDataSchema | NodeRefSchema | Array<StructuredDataSchema | NodeRefSchema>;
+  mentions?: WebPageSchema["about"];
   /** The number of words in the article body. */
   wordCount?: number;
   /** The estimated reading time as an ISO 8601 duration, such as `"PT7M"`. */

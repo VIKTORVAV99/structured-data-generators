@@ -57,8 +57,7 @@ export interface ImageObjectSchema {
  * dimensions, caption, creator and license.
  *
  * @remarks
- * `description` says what the image shows, so it is the field for alt text. `caption` is the text
- * that goes with the image on the page.
+ * Unlike `description`, `caption` is the text that goes with the image on the page.
  *
  * Google's
  * [image license metadata](https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata)

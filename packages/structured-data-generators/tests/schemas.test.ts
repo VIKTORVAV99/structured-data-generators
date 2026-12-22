@@ -129,7 +129,7 @@ describe("createItemListSchema and createUrlItemListSchema", () => {
     assert.equal(
       JSON.stringify(
         createItemListSchema([
-          { "@id": "https://example.com/blog/a#article" },
+          createNodeRef("https://example.com/blog/a#article"),
           "https://example.com/blog/b",
           createArticleSchema({
             url: "https://example.com/blog/c",

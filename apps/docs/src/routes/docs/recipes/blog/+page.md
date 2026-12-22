@@ -24,7 +24,7 @@ const blog = createBlogSchema({
 });
 ```
 
-Both carry `name` and `url` next to their `@id`. Consumers such as Google read each page on its own, so on a post's page a bare `createNodeRef` would be an identifier they can't look up. Every page and post takes these nodes as its `isPartOf`, so pass them as they are.
+Both carry `name` and `url` next to their `@id`. Consumers such as Google read each page on its own, so on a post's page a bare `createNodeRef` would be an identifier they can't look up.
 
 ## On a post's page
 
