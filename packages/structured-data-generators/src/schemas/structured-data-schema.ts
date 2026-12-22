@@ -1,3 +1,4 @@
+import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
 import type { BreadcrumbListSchema } from "./breadcrumb-list.js";
 import type { CollectionPageSchema } from "./collection-page.js";
@@ -15,11 +16,15 @@ import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { ItemListSchema } from "./item-list.js";
 import type { ListItemSchema } from "./list-item.js";
+import type { OfferSchema } from "./offer.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
 import type { PlaceSchema } from "./place.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ProfilePageSchema } from "./profile-page.js";
+import type { RatingSchema } from "./rating.js";
+import type { ReviewSchema } from "./review.js";
+import type { SoftwareApplicationSchema } from "./software-application.js";
 import type { SoftwareSourceCodeSchema } from "./software-source-code.js";
 import type { WebPageSchema } from "./web-page.js";
 import type { WebSiteSchema } from "./web-site.js";
@@ -54,4 +59,9 @@ export type StructuredDataSchema =
   | PostalAddressSchema
   | ImageObjectSchema
   | ContactPointSchema
-  | InteractionCounterSchema;
+  | InteractionCounterSchema
+  | SoftwareApplicationSchema
+  | OfferSchema
+  | RatingSchema
+  | AggregateRatingSchema
+  | ReviewSchema;

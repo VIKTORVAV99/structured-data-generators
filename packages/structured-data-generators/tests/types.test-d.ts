@@ -1,19 +1,25 @@
 // Compile-time assertions, checked by `tsc --noEmit` and never executed
 // (the filename does not match the node --test glob).
 import {
+  createAggregateRatingSchema,
   createArticleSchema,
   createBreadcrumbListSchema,
   createContactPointSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
   createNodeRef,
+  createOfferSchema,
   createOrganizationSchema,
   createPersonSchema,
   createPostalAddressSchema,
   createProfilePageSchema,
+  createRatingSchema,
+  createReviewSchema,
+  createSoftwareApplicationSchema,
   createWebPageSchema,
   createWebSiteSchema,
   toJsonLd,
+  type ItemAvailability,
   type StructuredDataSchema,
 } from "structured-data-generators";
 
@@ -63,6 +69,10 @@ export const narrowed = (schema: StructuredDataSchema): string => {
       return schema.contentUrl;
     case "InteractionCounter":
       return schema.interactionType;
+    case "VideoGame":
+      return schema.name;
+    case "AggregateRating":
+      return String(schema.ratingCount);
     default:
       return schema["@type"];
   }
@@ -75,6 +85,49 @@ export const imageWithoutContentUrl = createImageObjectSchema({ url: "https://ex
 export const counterWithoutCount = createInteractionCounterSchema({
   interactionType: "https://schema.org/FollowAction",
 });
+
+// @ts-expect-error: an app needs its name
+export const appWithoutName = createSoftwareApplicationSchema({ url: "https://example.com" });
+
+// @ts-expect-error: "Game" is not one of the application types
+export const appOfUnknownType = createSoftwareApplicationSchema({ "@type": "Game", name: "x" });
+
+// @ts-expect-error: a Rating needs its ratingValue
+export const ratingWithoutValue = createRatingSchema({ bestRating: 5 });
+
+// @ts-expect-error: an AggregateRating needs its ratingValue
+export const aggregateRatingWithoutValue = createAggregateRatingSchema({ ratingCount: 2 });
+
+export const appWithPlainRating = createSoftwareApplicationSchema({
+  name: "x",
+  // @ts-expect-error: aggregateRating takes an AggregateRating, not one review's Rating
+  aggregateRating: createRatingSchema({ ratingValue: 5 }),
+});
+
+// @ts-expect-error: availability takes the member's full URL, not its bare name
+export const bareAvailability = createOfferSchema({ availability: "InStock" });
+
+export const misspelledAvailability = createOfferSchema({
+  // @ts-expect-error: the member is "InStock", with a capital S
+  availability: "https://schema.org/Instock",
+});
+
+// Every member of schema.org's ItemAvailability. A Record needs each key and rejects any other, so
+// this fails if a member goes missing or an extra one appears.
+export const availabilities: Record<ItemAvailability, true> = {
+  "https://schema.org/BackOrder": true,
+  "https://schema.org/Discontinued": true,
+  "https://schema.org/InStock": true,
+  "https://schema.org/InStoreOnly": true,
+  "https://schema.org/LimitedAvailability": true,
+  "https://schema.org/MadeToOrder": true,
+  "https://schema.org/OnlineOnly": true,
+  "https://schema.org/OutOfStock": true,
+  "https://schema.org/PreOrder": true,
+  "https://schema.org/PreSale": true,
+  "https://schema.org/Reserved": true,
+  "https://schema.org/SoldOut": true,
+};
 
 export const pageImageUrl = createWebPageSchema({
   "@id": "u",
@@ -112,4 +165,22 @@ export const page = createWebPageSchema({
   mainEntity: createArticleSchema({ headline: "h", datePublished: "d" }),
   about: organization,
 });
+export const app = createSoftwareApplicationSchema({
+  name: "x",
+  image: [image, "https://example.com/a.jpg"],
+  screenshot: image,
+  operatingSystem: "Android",
+  softwareRequirements: "Java 21",
+  featureList: "Sync",
+  inLanguage: "en",
+  author: [createPersonSchema({ name: "x" }), organization],
+  publisher: createPersonSchema({ name: "x" }),
+  offers: createOfferSchema({ seller: createPersonSchema({ name: "x" }) }),
+  review: createReviewSchema({ author: organization }),
+});
+export const standaloneRating = createAggregateRatingSchema({
+  ratingValue: "4.5",
+  itemReviewed: app,
+});
+export const standaloneReview = createReviewSchema({ itemReviewed: app });
 export const pageTextBreadcrumb = createWebPageSchema({ "@id": "u", breadcrumb: "Home > A" });
