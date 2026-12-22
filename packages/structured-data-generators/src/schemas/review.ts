@@ -1,6 +1,7 @@
+import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { AnyRatingSchema, StructuredDataSchema } from "./structured-data-schema.js";
+import type { AnyRatingSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const reviewType = "Review" as const;
@@ -28,7 +29,7 @@ export interface ReviewSchema {
    * {@link AggregateRatingSchema}'s, it takes any node or a reference to one. Leave it out when the
    * review is nested in the item.
    */
-  itemReviewed?: StructuredDataSchema | NodeRefSchema;
+  itemReviewed?: AggregateRatingSchema["itemReviewed"];
   /**
    * What the review is [part of](https://schema.org/isPartOf), such as the {@link WebPageSchema} it is published on. It takes any
    * creative work, a reference to one, a URL, or an array of them.

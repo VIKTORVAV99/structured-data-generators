@@ -1,6 +1,6 @@
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { AnyOrganizationSchema } from "./structured-data-schema.js";
+import type { ProductSchema } from "./product.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const educationalCredentialType = "EducationalOccupationalCredential" as const;
@@ -32,10 +32,7 @@ export interface EducationalCredentialSchema {
    * One or more organizations that award or [recognize](https://schema.org/recognizedBy) the
    * credential.
    */
-  recognizedBy?:
-    | AnyOrganizationSchema
-    | NodeRefSchema
-    | Array<AnyOrganizationSchema | NodeRefSchema>;
+  recognizedBy?: ProductSchema["manufacturer"];
   /**
    * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it counts towards. It takes any
    * creative work, a reference to one, a URL, or an array of them.

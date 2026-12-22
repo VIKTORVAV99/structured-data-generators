@@ -4,6 +4,7 @@ import type { EducationalCredentialSchema } from "./educational-credential.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { NodeRefSchema } from "./node-ref.js";
+import type { ProductSchema } from "./product.js";
 import type {
   AnyContactPointSchema,
   AnyOrganizationSchema,
@@ -81,7 +82,7 @@ export interface PersonSchema {
     | NodeRefSchema
     | Array<AnyOrganizationSchema | EmployeeRoleSchema | NodeRefSchema>;
   /** Schools or other organizations the person [attended or was part of](https://schema.org/alumniOf). */
-  alumniOf?: AnyOrganizationSchema | NodeRefSchema | Array<AnyOrganizationSchema | NodeRefSchema>;
+  alumniOf?: ProductSchema["manufacturer"];
   /** Degrees, diplomas or certificates the person holds. */
   hasCredential?:
     | EducationalCredentialSchema
