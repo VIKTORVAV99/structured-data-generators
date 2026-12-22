@@ -65,10 +65,10 @@ export interface ProductSchema {
    */
   model?: string;
   /**
-   * One or more [categories](https://schema.org/category) for the product, as text or URLs. Text can
-   * show a hierarchy, such as `"Tools > Anvils"`. schema.org's range also has any
-   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as a
-   * {@link DefinedTermSchema}.
+   * One or more [categories](https://schema.org/category) for the product, as text or URLs. Text
+   * can show a hierarchy, such as `"Tools > Anvils"`. schema.org's range also has any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as
+   * a {@link DefinedTermSchema}.
    */
   category?: OfferSchema["category"];
   /** The product's [color](https://schema.org/color) or colors, such as `"Black"`. */

@@ -62,9 +62,10 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
   /** The listing's canonical URL. */
   url: string;
   /**
-   * The [main entity](https://schema.org/mainEntity) of the page, usually the {@link ItemListSchema} of
-   * what it lists. schema.org's range is any [`Thing`](https://schema.org/Thing), so it takes any node
-   * {@link toJsonLd} serializes, such as the {@link BlogSchema} a page is about, or a reference to one.
+   * The [main entity](https://schema.org/mainEntity) of the page, usually the
+   * {@link ItemListSchema} of what it lists. schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as
+   * the {@link BlogSchema} a page is about, or a reference to one.
    */
   mainEntity: StructuredDataSchema | NodeRefSchema;
   /**

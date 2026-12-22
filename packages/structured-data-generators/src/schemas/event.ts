@@ -143,9 +143,9 @@ export interface EventSchema {
    */
   subEvent?: EventSchema | NodeRefSchema | Array<EventSchema | NodeRefSchema>;
   /**
-   * What the event is [about](https://schema.org/about), such as the subject of a talk. schema.org's
-   * range is any [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes,
-   * a reference to one, or an array of them.
+   * What the event is [about](https://schema.org/about), such as the subject of a talk.
+   * schema.org's range is any [`Thing`](https://schema.org/Thing), so it takes any node
+   * {@link toJsonLd} serializes, a reference to one, or an array of them.
    */
   about?: WebPageSchema["about"];
   /** The event's [average rating](https://schema.org/aggregateRating). */

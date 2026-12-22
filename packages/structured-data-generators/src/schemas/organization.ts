@@ -39,8 +39,8 @@ export interface OrganizationSchema {
   /** What the organization does. */
   description?: string;
   /**
-   * Where the organization [is](https://schema.org/location), as free text, a {@link PlaceSchema}, a
-   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}, or an array of them for an
+   * Where the organization [is](https://schema.org/location), as free text, a {@link PlaceSchema},
+   * a {@link PostalAddressSchema} or a {@link VirtualLocationSchema}, or an array of them for an
    * organization with several locations.
    */
   location?: EventSchema["location"];

@@ -18,13 +18,13 @@ export interface PlaceSchema {
   /** The place's [name](https://schema.org/name), such as `"Example Hall"`. */
   name?: string;
   /**
-   * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}, or an
-   * array of them.
+   * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}, or
+   * an array of them.
    */
   address?: OrganizationSchema["address"];
   /**
-   * One or more [images](https://schema.org/image) of the place, as URLs or {@link ImageObjectSchema}
-   * nodes.
+   * One or more [images](https://schema.org/image) of the place, as URLs or
+   * {@link ImageObjectSchema} nodes.
    */
   image?: ArticleSchema["image"];
   /** The place's website, as its [URL](https://schema.org/url). */

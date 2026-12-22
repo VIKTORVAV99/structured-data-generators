@@ -84,8 +84,8 @@ export type AnyPlaceSchema =
 
 /**
  * An [`Offer`](https://schema.org/Offer) or an
- * [`AggregateOffer`](https://schema.org/AggregateOffer), its more specific type for a price range. A
- * field that takes an offer takes both.
+ * [`AggregateOffer`](https://schema.org/AggregateOffer), its more specific type for a price range.
+ * A field that takes an offer takes both.
  */
 export type AnyOfferSchema = OfferSchema | AggregateOfferSchema;
 
@@ -98,8 +98,8 @@ export type AnyRatingSchema = RatingSchema | AggregateRatingSchema;
 
 /**
  * A [`ContactPoint`](https://schema.org/ContactPoint) or a
- * [`PostalAddress`](https://schema.org/PostalAddress), its more specific type for an address. A field
- * that takes a contact point takes both.
+ * [`PostalAddress`](https://schema.org/PostalAddress), its more specific type for an address. A
+ * field that takes a contact point takes both.
  */
 export type AnyContactPointSchema = ContactPointSchema | PostalAddressSchema;
 

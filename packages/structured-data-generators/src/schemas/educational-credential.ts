@@ -22,8 +22,8 @@ export interface EducationalCredentialSchema {
    */
   credentialCategory?: string | DefinedTermSchema | NodeRefSchema;
   /**
-   * The [level](https://schema.org/educationalLevel) of the credential, such as `"Bachelor"`, as text,
-   * a URL or a {@link DefinedTermSchema}.
+   * The [level](https://schema.org/educationalLevel) of the credential, such as `"Bachelor"`, as
+   * text, a URL or a {@link DefinedTermSchema}.
    */
   educationalLevel?: string | DefinedTermSchema | NodeRefSchema;
   /** When the credential was issued, as an ISO 8601 date. */
@@ -34,8 +34,8 @@ export interface EducationalCredentialSchema {
    */
   recognizedBy?: ProductSchema["manufacturer"];
   /**
-   * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it counts towards. It takes any
-   * creative work, a reference to one, a URL, or an array of them.
+   * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it
+   * counts towards. It takes any creative work, a reference to one, a URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
@@ -45,8 +45,8 @@ export interface EducationalCredentialSchema {
    */
   about?: WebPageSchema["about"];
   /**
-   * What the credential [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
-   * it takes any node, a reference to one, or an array of them.
+   * What the credential [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
    */
   mentions?: WebPageSchema["mentions"];
 }

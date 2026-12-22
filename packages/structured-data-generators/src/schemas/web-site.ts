@@ -31,8 +31,9 @@ export interface WebSiteSchema {
   /** Who [publishes](https://schema.org/publisher) the site: one or more people or organizations. */
   publisher?: ArticleSchema["publisher"];
   /**
-   * What the site is [part of](https://schema.org/isPartOf), such as the larger {@link WebSiteSchema} it is a section of. It takes any
-   * creative work, a reference to one, a URL, or an array of them.
+   * What the site is [part of](https://schema.org/isPartOf), such as the larger
+   * {@link WebSiteSchema} it is a section of. It takes any creative work, a reference to one, a
+   * URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
@@ -42,8 +43,8 @@ export interface WebSiteSchema {
    */
   about?: WebPageSchema["about"];
   /**
-   * What the site [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
-   * it takes any node, a reference to one, or an array of them.
+   * What the site [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
    */
   mentions?: WebPageSchema["mentions"];
 }
@@ -59,7 +60,8 @@ export interface WebSiteSchema {
  * `inLanguage` takes an IETF BCP 47 language tag, such as `en` or `en-GB`.
  *
  * `author` and `publisher` take a full node, or a slim one with just `@id`, `name` and `url` when
- * the full node lives on another page. When it is in the same graph, {@link createNodeRef} is enough.
+ * the full node lives on another page. When it is in the same graph, {@link createNodeRef} is
+ * enough.
  *
  * Google's [site names](https://developers.google.com/search/docs/appearance/site-names) read
  * `name` and `alternateName` from the home page's `WebSite` node.

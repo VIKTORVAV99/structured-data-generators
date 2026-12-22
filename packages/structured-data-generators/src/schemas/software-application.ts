@@ -107,8 +107,8 @@ export interface SoftwareApplicationSchema {
    */
   sameAs?: string[];
   /**
-   * What the app is [part of](https://schema.org/isPartOf), such as the suite it belongs to. It takes any
-   * creative work, a reference to one, a URL, or an array of them.
+   * What the app is [part of](https://schema.org/isPartOf), such as the suite it belongs to. It
+   * takes any creative work, a reference to one, a URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**

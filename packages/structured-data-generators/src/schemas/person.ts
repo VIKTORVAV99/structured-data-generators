@@ -25,8 +25,8 @@ export interface PersonSchema {
   "@id"?: string;
   /**
    * The page the person is the [main entity of](https://schema.org/mainEntityOfPage), such as a
-   * {@link ProfilePageSchema}. It takes any creative work, a reference to one, a URL, or an array of
-   * them.
+   * {@link ProfilePageSchema}. It takes any creative work, a reference to one, a URL, or an array
+   * of them.
    */
   mainEntityOfPage?: WebPageSchema["isPartOf"];
   /** The person's full name. */
@@ -48,8 +48,8 @@ export interface PersonSchema {
    */
   image?: ArticleSchema["image"];
   /**
-   * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema} or
-   * a {@link PostalAddressSchema}, or an array of them.
+   * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema}
+   * or a {@link PostalAddressSchema}, or an array of them.
    */
   homeLocation?:
     | string

@@ -51,8 +51,8 @@ export interface BlogSchema {
    */
   about?: WebPageSchema["about"];
   /**
-   * What the blog [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`, it
-   * takes any node, a reference to one, or an array of them.
+   * What the blog [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
    */
   mentions?: WebPageSchema["mentions"];
   /**

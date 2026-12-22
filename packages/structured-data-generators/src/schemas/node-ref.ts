@@ -19,8 +19,9 @@ export interface NodeRefSchema {
  * @remarks
  * Every field that takes a node also takes a reference to one.
  *
- * A consumer that reads a page on its own can only resolve a reference to a node on the same page. To
- * tell it more about a node on another page, pass a slim node with an `@id`, a `name` and a `url`.
+ * A consumer that reads a page on its own can only resolve a reference to a node on the same page.
+ * To tell it more about a node on another page, pass a slim node with an `@id`, a `name` and a
+ * `url`.
  *
  * @example
  * ```ts

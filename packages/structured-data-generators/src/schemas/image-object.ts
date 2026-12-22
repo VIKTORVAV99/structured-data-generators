@@ -45,18 +45,20 @@ export interface ImageObjectSchema {
   copyrightNotice?: string;
   /**
    * The [license](https://schema.org/license) the image is available under, usually as its URL.
-   * schema.org's range is a URL or any [`CreativeWork`](https://schema.org/CreativeWork), so it also
-   * takes any creative work, a reference to one, or an array of them.
+   * schema.org's range is a URL or any [`CreativeWork`](https://schema.org/CreativeWork), so it
+   * also takes any creative work, a reference to one, or an array of them.
    */
   license?: WebPageSchema["isPartOf"];
   /**
-   * A [page that explains how to license](https://schema.org/acquireLicensePage) the image, usually as
-   * its URL. Like `license`, it also takes any creative work, a reference to one, or an array of them.
+   * A [page that explains how to license](https://schema.org/acquireLicensePage) the image, usually
+   * as its URL. Like `license`, it also takes any creative work, a reference to one, or an array of
+   * them.
    */
   acquireLicensePage?: WebPageSchema["isPartOf"];
   /**
-   * What the image is [part of](https://schema.org/isPartOf), such as the {@link ArticleSchema} or the {@link WebPageSchema} it illustrates. It takes any
-   * creative work, a reference to one, a URL, or an array of them.
+   * What the image is [part of](https://schema.org/isPartOf), such as the {@link ArticleSchema} or
+   * the {@link WebPageSchema} it illustrates. It takes any creative work, a reference to one, a
+   * URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
@@ -66,8 +68,8 @@ export interface ImageObjectSchema {
    */
   about?: WebPageSchema["about"];
   /**
-   * What the image [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
-   * it takes any node, a reference to one, or an array of them.
+   * What the image [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
    */
   mentions?: WebPageSchema["mentions"];
 }

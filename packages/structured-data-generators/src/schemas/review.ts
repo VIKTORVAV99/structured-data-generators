@@ -31,8 +31,8 @@ export interface ReviewSchema {
    */
   itemReviewed?: AggregateRatingSchema["itemReviewed"];
   /**
-   * What the review is [part of](https://schema.org/isPartOf), such as the {@link WebPageSchema} it is published on. It takes any
-   * creative work, a reference to one, a URL, or an array of them.
+   * What the review is [part of](https://schema.org/isPartOf), such as the {@link WebPageSchema} it
+   * is published on. It takes any creative work, a reference to one, a URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
@@ -42,8 +42,8 @@ export interface ReviewSchema {
    */
   about?: WebPageSchema["about"];
   /**
-   * What the review [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
-   * it takes any node, a reference to one, or an array of them.
+   * What the review [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
    */
   mentions?: WebPageSchema["mentions"];
 }

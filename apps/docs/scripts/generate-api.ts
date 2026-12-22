@@ -301,7 +301,7 @@ const nodeUnions = new Map<Reflection, string>();
 for (const alias of aliases) {
   const parent = /^Any(\w+)Schema$/.exec(alias.name)?.[1];
   if (!parent) continue;
-  nodeUnions.set(alias, `any${parent.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)}`);
+  nodeUnions.set(alias, `any${slugOf(parent).replaceAll("-", " ")}`);
 }
 if (everyNode) nodeUnions.set(everyNode, "any node");
 

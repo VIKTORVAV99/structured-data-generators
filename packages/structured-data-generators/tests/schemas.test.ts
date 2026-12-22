@@ -42,6 +42,12 @@ import {
   createWebSiteSchema,
 } from "structured-data-generators";
 
+const schools = [
+  [createEducationalOrganizationSchema, "EducationalOrganization"],
+  [createCollegeOrUniversitySchema, "CollegeOrUniversity"],
+  [createHighSchoolSchema, "HighSchool"],
+] as const;
+
 describe("options-bag factories stamp their literal @type", () => {
   const person = createPersonSchema({ name: "x" });
   const list = createItemListSchema(["https://example.com/a"]);
@@ -1292,12 +1298,6 @@ describe("LocalBusiness and its building blocks keep the caller's key order", ()
 });
 
 describe("subtypes take their parent's fields in the caller's key order", () => {
-  const schools = [
-    [createEducationalOrganizationSchema, "EducationalOrganization"],
-    [createCollegeOrUniversitySchema, "CollegeOrUniversity"],
-    [createHighSchoolSchema, "HighSchool"],
-  ] as const;
-
   it("createProfilePageSchema with WebPage's fields", () => {
     assert.equal(
       JSON.stringify(
@@ -1510,14 +1510,12 @@ describe("the fields that creative works, events, organizations and places share
       createImageObjectSchema({ contentUrl: "https://example.com/a.jpg" }),
       "https://example.com/b.jpg",
     ];
-    const factories: [(options: { name: string; image: typeof image }) => unknown, string][] = [
+    const factories = [
       [createOrganizationSchema, "Organization"],
       [createPlaceSchema, "Place"],
       [createLocalBusinessSchema, "LocalBusiness"],
-      [createEducationalOrganizationSchema, "EducationalOrganization"],
-      [createCollegeOrUniversitySchema, "CollegeOrUniversity"],
-      [createHighSchoolSchema, "HighSchool"],
-    ];
+      ...schools,
+    ] as const;
     for (const [create, type] of factories) {
       assert.equal(
         JSON.stringify(create({ image, name: "n" })),

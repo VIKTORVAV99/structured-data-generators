@@ -51,9 +51,9 @@ export interface ArticleSchema {
   /** Who [publishes](https://schema.org/publisher) the article: one or more people or organizations. */
   publisher?: ArticleSchema["author"];
   /**
-   * The page the article is the [main entity of](https://schema.org/mainEntityOfPage), usually as its
-   * URL or a {@link WebPageSchema}. Like `isPartOf`, it takes any creative work, a reference to one, a
-   * URL, or an array of them.
+   * The page the article is the [main entity of](https://schema.org/mainEntityOfPage), usually as
+   * its URL or a {@link WebPageSchema}. Like `isPartOf`, it takes any creative work, a reference to
+   * one, a URL, or an array of them.
    */
   mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
