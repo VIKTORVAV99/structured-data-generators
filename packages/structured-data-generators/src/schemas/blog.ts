@@ -1,10 +1,5 @@
 import type { ArticleSchema } from "./article.js";
-import type { CollectionPageSchema } from "./collection-page.js";
-import type { DefinedTermSchema } from "./defined-term.js";
-import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const blogType = "Blog" as const;
@@ -27,11 +22,11 @@ export interface BlogSchema {
    * One or more [images](https://schema.org/image) of the blog, such as its cover, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /** Who [writes](https://schema.org/author) the blog: one or more people or organizations. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
-  /** Who [publishes](https://schema.org/publisher) the blog. */
-  publisher?: OrganizationSchema | PersonSchema;
+  author?: ArticleSchema["author"];
+  /** Who [publishes](https://schema.org/publisher) the blog: one or more people or organizations. */
+  publisher?: ArticleSchema["publisher"];
   /**
    * One or more [posts](https://schema.org/blogPost) in the blog, as {@link ArticleSchema} nodes or
    * references to them. schema.org expects each one to be a
@@ -56,20 +51,26 @@ export interface BlogSchema {
    */
   about?: WebPageSchema["about"];
   /**
+   * What the blog [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
+  /**
    * One or more [keywords](https://schema.org/keywords) for the blog, as text, URLs or
    * {@link DefinedTermSchema} nodes.
    */
-  keywords?: string | DefinedTermSchema | Array<string | DefinedTermSchema>;
+  keywords?: ArticleSchema["keywords"];
   /**
    * What the blog is [part of](https://schema.org/isPartOf), usually its {@link WebSiteSchema}. It
    * takes any creative work, a reference to one, a URL, or an array of them.
    */
   isPartOf?: WebPageSchema["isPartOf"];
   /**
-   * The page the blog is the [main entity of](https://schema.org/mainEntityOfPage), as its URL, a
-   * {@link WebPageSchema}, a {@link CollectionPageSchema} or a reference to one.
+   * The page the blog is the [main entity of](https://schema.org/mainEntityOfPage), usually as its
+   * URL, a {@link WebPageSchema} or a {@link CollectionPageSchema}. Like `isPartOf`, it takes any
+   * creative work, a reference to one, a URL, or an array of them.
    */
-  mainEntityOfPage?: string | WebPageSchema | CollectionPageSchema | NodeRefSchema;
+  mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the blog, such as its Wikidata
    * entry.

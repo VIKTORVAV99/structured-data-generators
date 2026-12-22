@@ -1,9 +1,7 @@
 import type { DefinedTermSchema } from "./defined-term.js";
-import type {
-  EducationalOrganizationSchema,
-  CollegeOrUniversitySchema,
-  HighSchoolSchema,
-} from "./educational-organization.js";
+import type { NodeRefSchema } from "./node-ref.js";
+import type { ProductSchema } from "./product.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const educationalCredentialType = "EducationalOccupationalCredential" as const;
 
@@ -18,14 +16,39 @@ export interface EducationalCredentialSchema {
   "@id"?: string;
   /** The credential's name, such as `"Bachelor of Science in Computer Science"`. */
   name: string;
-  /** The kind of credential, such as a degree or a certificate. */
-  credentialCategory?: DefinedTermSchema;
-  /** The level of the credential, such as `"Bachelor"`. */
-  educationalLevel?: string;
+  /**
+   * The [kind of credential](https://schema.org/credentialCategory), such as a degree or a
+   * certificate, as text, a URL or a {@link DefinedTermSchema}.
+   */
+  credentialCategory?: string | DefinedTermSchema | NodeRefSchema;
+  /**
+   * The [level](https://schema.org/educationalLevel) of the credential, such as `"Bachelor"`, as
+   * text, a URL or a {@link DefinedTermSchema}.
+   */
+  educationalLevel?: string | DefinedTermSchema | NodeRefSchema;
   /** When the credential was issued, as an ISO 8601 date. */
   datePublished?: string;
-  /** The institution that awards or recognizes the credential. */
-  recognizedBy?: EducationalOrganizationSchema | CollegeOrUniversitySchema | HighSchoolSchema;
+  /**
+   * One or more organizations that award or [recognize](https://schema.org/recognizedBy) the
+   * credential.
+   */
+  recognizedBy?: ProductSchema["manufacturer"];
+  /**
+   * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it
+   * counts towards. It takes any creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the credential is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the credential [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

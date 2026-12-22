@@ -1,10 +1,7 @@
-import type { AggregateOfferSchema } from "./aggregate-offer.js";
-import type { AggregateRatingSchema } from "./aggregate-rating.js";
-import type { ImageObjectSchema } from "./image-object.js";
-import type { OfferSchema } from "./offer.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
-import type { ReviewSchema } from "./review.js";
+import type { ArticleSchema } from "./article.js";
+import type { NodeRefSchema } from "./node-ref.js";
+import type { ProductSchema } from "./product.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const softwareApplicationType = "SoftwareApplication" as const;
 
@@ -32,12 +29,12 @@ export interface SoftwareApplicationSchema {
    * One or more [images](https://schema.org/image) of the app, such as its icon, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /**
    * One or more [screenshots](https://schema.org/screenshot) of the app, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  screenshot?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  screenshot?: ArticleSchema["image"];
   /**
    * The [kind of app](https://schema.org/applicationCategory), as text or a URL, such as
    * `"GameApplication"`.
@@ -60,7 +57,8 @@ export interface SoftwareApplicationSchema {
   softwareRequirements?:
     | string
     | SoftwareApplicationSchema
-    | Array<string | SoftwareApplicationSchema>;
+    | NodeRefSchema
+    | Array<string | SoftwareApplicationSchema | NodeRefSchema>;
   /** The app's [features](https://schema.org/featureList), as text or the URL of a list of them. */
   featureList?: string | string[];
   /** The app's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`. */
@@ -85,26 +83,45 @@ export interface SoftwareApplicationSchema {
    * When the app [last changed](https://schema.org/dateModified), as an ISO 8601 date or date-time.
    */
   dateModified?: string;
-  /** The URL of the app's [license](https://schema.org/license). */
-  license?: string;
+  /**
+   * The app's [license](https://schema.org/license), usually as its URL. It also takes any creative
+   * work, a reference to one, or an array of them.
+   */
+  license?: WebPageSchema["isPartOf"];
   /** Who [made](https://schema.org/author) the app: one or more people or organizations. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
-  /** Who [publishes](https://schema.org/publisher) the app. */
-  publisher?: OrganizationSchema | PersonSchema;
+  author?: ArticleSchema["author"];
+  /** Who [publishes](https://schema.org/publisher) the app: one or more people or organizations. */
+  publisher?: ArticleSchema["publisher"];
   /**
    * What the app [costs](https://schema.org/offers), as one or more {@link OfferSchema} nodes, such
    * as one per plan, or an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: OfferSchema | AggregateOfferSchema | Array<OfferSchema | AggregateOfferSchema>;
+  offers?: ProductSchema["offers"];
   /** The app's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the app. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ProductSchema["review"];
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the app, such as its app store
    * or Wikidata entries.
    */
   sameAs?: string[];
+  /**
+   * What the app is [part of](https://schema.org/isPartOf), such as the suite it belongs to. It
+   * takes any creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the app is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the app [mentions](https://schema.org/mentions) but isn't necessarily about. Like `about`,
+   * it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

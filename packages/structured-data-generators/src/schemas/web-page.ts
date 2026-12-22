@@ -32,9 +32,9 @@ export interface WebPageSchema {
   /** A short [description](https://schema.org/description) of the page. */
   description?: string;
   /**
-   * The page's [language](https://schema.org/inLanguage) as an IETF BCP 47 tag, such as `"en"`.
+   * The page's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`.
    */
-  inLanguage?: string;
+  inLanguage?: string | string[];
   /**
    * The page's [breadcrumb](https://schema.org/breadcrumb) trail, as a
    * {@link BreadcrumbListSchema}, a reference to one, or text such as `"Books > Fiction"`.
@@ -66,6 +66,11 @@ export interface WebPageSchema {
    * reference to one, or an array of them.
    */
   about?: StructuredDataSchema | NodeRefSchema | Array<StructuredDataSchema | NodeRefSchema>;
+  /**
+   * What the page [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["about"];
 }
 
 /**

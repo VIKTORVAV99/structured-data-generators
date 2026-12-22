@@ -72,10 +72,10 @@ export type LocalBusinessType =
  * A schema.org [`LocalBusiness`](https://schema.org/LocalBusiness) or one of its more specific types,
  * as built by {@link createLocalBusinessSchema}.
  */
-// schema.org makes it both an Organization and a Place, so it extends both. `address` is the one
-// field they declare with different types: Organization's also takes an array, so Place's is left out.
+// schema.org makes it both an Organization and a Place, so it extends both. The fields they share need
+// the same type in both, or this doesn't compile.
 export interface LocalBusinessSchema
-  extends Omit<OrganizationSchema, "@type">, Omit<PlaceSchema, "@type" | "address"> {
+  extends Omit<OrganizationSchema, "@type">, Omit<PlaceSchema, "@type"> {
   /** The business type. */
   "@type": LocalBusinessType;
   /**

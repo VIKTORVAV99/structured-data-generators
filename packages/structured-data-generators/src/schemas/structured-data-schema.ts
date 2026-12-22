@@ -42,7 +42,8 @@ import type { WebSiteSchema } from "./web-site.js";
  * Any node whose type schema.org places under [`CreativeWork`](https://schema.org/CreativeWork),
  * such as a site, a page, a blog or an article.
  *
- * `isPartOf` takes it, because schema.org's range for that property is `CreativeWork`.
+ * The properties whose range in schema.org is a `CreativeWork` take it, such as `isPartOf`,
+ * `mainEntityOfPage` and `license`.
  */
 export type AnyCreativeWorkSchema =
   | WebSiteSchema
@@ -58,6 +59,51 @@ export type AnyCreativeWorkSchema =
   | EducationalCredentialSchema;
 
 /**
+ * An [`Organization`](https://schema.org/Organization) or one of its more specific types, such as a
+ * school or a local business. A field that takes an organization takes any of them.
+ */
+export type AnyOrganizationSchema =
+  | OrganizationSchema
+  | EducationalOrganizationSchema
+  | CollegeOrUniversitySchema
+  | HighSchoolSchema
+  | LocalBusinessSchema;
+
+/**
+ * A [`Place`](https://schema.org/Place) or one of its more specific types, such as a country or a
+ * local business. A field that takes a place takes any of them. schema.org makes a school both an
+ * organization and a place, like a local business.
+ */
+export type AnyPlaceSchema =
+  | PlaceSchema
+  | CountrySchema
+  | LocalBusinessSchema
+  | EducationalOrganizationSchema
+  | CollegeOrUniversitySchema
+  | HighSchoolSchema;
+
+/**
+ * An [`Offer`](https://schema.org/Offer) or an
+ * [`AggregateOffer`](https://schema.org/AggregateOffer), its more specific type for a price range.
+ * A field that takes an offer takes both.
+ */
+export type AnyOfferSchema = OfferSchema | AggregateOfferSchema;
+
+/**
+ * A [`Rating`](https://schema.org/Rating) or an
+ * [`AggregateRating`](https://schema.org/AggregateRating), its more specific type for an average. A
+ * field that takes a rating takes both.
+ */
+export type AnyRatingSchema = RatingSchema | AggregateRatingSchema;
+
+/**
+ * A [`ContactPoint`](https://schema.org/ContactPoint) or a
+ * [`PostalAddress`](https://schema.org/PostalAddress), its more specific type for an address. A
+ * field that takes a contact point takes both.
+ */
+export type AnyContactPointSchema = ContactPointSchema | PostalAddressSchema;
+
+/**
  * Any node {@link toJsonLd} serializes, on its own or as part of a graph.
  *
  * Every member carries `@type`, and each `@type` belongs to one member, so the union narrows on
@@ -66,29 +112,21 @@ export type AnyCreativeWorkSchema =
  */
 export type StructuredDataSchema =
   | AnyCreativeWorkSchema
+  | AnyOrganizationSchema
+  | AnyPlaceSchema
+  | AnyOfferSchema
+  | AnyRatingSchema
+  | AnyContactPointSchema
   | PersonSchema
-  | OrganizationSchema
-  | EducationalOrganizationSchema
-  | CollegeOrUniversitySchema
-  | HighSchoolSchema
   | EmployeeRoleSchema
   | BreadcrumbListSchema
   | ItemListSchema
   | ListItemSchema
   | DefinedTermSchema
-  | PlaceSchema
-  | LocalBusinessSchema
   | GeoCoordinatesSchema
   | OpeningHoursSpecificationSchema
-  | CountrySchema
-  | PostalAddressSchema
-  | ContactPointSchema
   | InteractionCounterSchema
-  | OfferSchema
-  | RatingSchema
-  | AggregateRatingSchema
   | ProductSchema
   | BrandSchema
-  | AggregateOfferSchema
   | EventSchema
   | VirtualLocationSchema;

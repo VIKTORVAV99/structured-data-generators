@@ -24,25 +24,28 @@ const person = createPersonSchema({
   name: "Ada Lovelace",
   url: "https://example.com",
 });
+const owner = createNodeRef("https://example.com/#person");
 
 const website = createWebSiteSchema({
   "@id": "https://example.com/#website",
   name: "Ada Lovelace",
   url: "https://example.com",
   inLanguage: "en",
-  author: person,
-  publisher: person,
+  author: owner,
+  publisher: owner,
 });
 
 const repo = createSoftwareSourceCodeSchema({
   name: "example-site",
   codeRepository: "https://github.com/ada/example-site",
   programmingLanguage: "TypeScript",
-  author: person,
+  author: owner,
 });
 
 toJsonLd([website, person, repo]);
 ```
+
+The graph declares the person once, and the other two nodes point at it. Every field that takes a node also takes a reference to one.
 
 ## Cross-page references
 

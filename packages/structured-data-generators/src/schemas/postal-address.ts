@@ -1,4 +1,6 @@
 import type { ContactPointSchema } from "./contact-point.js";
+import type { CountrySchema } from "./country.js";
+import type { NodeRefSchema } from "./node-ref.js";
 
 const postalAddressType = "PostalAddress" as const;
 
@@ -21,8 +23,11 @@ export interface PostalAddressSchema extends Omit<ContactPointSchema, "@type"> {
   addressRegion?: string;
   /** The [postal code](https://schema.org/postalCode), such as `"EC1A 1AA"`. */
   postalCode?: string;
-  /** The country, preferably as a two-letter ISO 3166-1 alpha-2 code such as `"GB"`. */
-  addressCountry?: string;
+  /**
+   * The [country](https://schema.org/addressCountry), preferably as a two-letter ISO 3166-1 alpha-2
+   * code such as `"GB"`, or a {@link CountrySchema}.
+   */
+  addressCountry?: string | CountrySchema | NodeRefSchema;
 }
 
 /**

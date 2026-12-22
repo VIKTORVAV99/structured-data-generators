@@ -1,4 +1,5 @@
-import type { PersonSchema } from "./person.js";
+import type { ArticleSchema } from "./article.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const softwareSourceCodeType = "SoftwareSourceCode" as const;
 
@@ -23,10 +24,13 @@ export interface SoftwareSourceCodeSchema {
   codeRepository?: string;
   /** The language or languages the project is written in, such as `["TypeScript", "Svelte"]`. */
   programmingLanguage?: string | string[];
-  /** Who wrote the project. */
-  author?: PersonSchema;
-  /** The URL of the license, such as the repository's LICENSE file. */
-  license?: string;
+  /** Who [wrote](https://schema.org/author) the project: one or more people or organizations. */
+  author?: ArticleSchema["author"];
+  /**
+   * The project's [license](https://schema.org/license), usually as a URL, such as the repository's
+   * LICENSE file. It also takes any creative work, a reference to one, or an array of them.
+   */
+  license?: WebPageSchema["isPartOf"];
   /** When the project was created, as an ISO 8601 date. */
   dateCreated?: string;
   /** When the project last changed, as an ISO 8601 date. */
@@ -36,6 +40,22 @@ export interface SoftwareSourceCodeSchema {
    * GitHub repository. The official homepage belongs in `url`.
    */
   sameAs?: string[];
+  /**
+   * What the project is [part of](https://schema.org/isPartOf), such as the larger project it
+   * belongs to. It takes any creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the project is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the project [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

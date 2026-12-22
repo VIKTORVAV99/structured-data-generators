@@ -1,6 +1,8 @@
+import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
-import type { OrganizationSchema } from "./organization.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PersonSchema } from "./person.js";
+import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const blogPostingType = "BlogPosting" as const;
@@ -22,13 +24,17 @@ export interface ArticleSchema {
   headline: string;
   /** A one-sentence summary. */
   description?: string;
-  /** The article's language as an IETF BCP 47 tag, such as `"en"`. */
-  inLanguage?: string;
+  /** The article's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`. */
+  inLanguage?: string | string[];
   /**
    * One or more [images](https://schema.org/image) for the article, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?:
+    | string
+    | ImageObjectSchema
+    | NodeRefSchema
+    | Array<string | ImageObjectSchema | NodeRefSchema>;
   /**
    * When the article was first published, as an ISO 8601 date-time such as
    * `"2026-03-15T21:07:31+01:00"`.
@@ -36,12 +42,20 @@ export interface ArticleSchema {
   datePublished: string;
   /** When the article last changed, as an ISO 8601 date-time. */
   dateModified?: string;
-  /** Who wrote the article. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
-  /** Who publishes the article. */
-  publisher?: OrganizationSchema | PersonSchema;
-  /** The page the article is the main content of, as a {@link WebPageSchema} or its URL. */
-  mainEntityOfPage?: WebPageSchema | string;
+  /** Who [wrote](https://schema.org/author) the article: one or more people or organizations. */
+  author?:
+    | PersonSchema
+    | AnyOrganizationSchema
+    | NodeRefSchema
+    | Array<PersonSchema | AnyOrganizationSchema | NodeRefSchema>;
+  /** Who [publishes](https://schema.org/publisher) the article: one or more people or organizations. */
+  publisher?: ArticleSchema["author"];
+  /**
+   * The page the article is the [main entity of](https://schema.org/mainEntityOfPage), usually as
+   * its URL or a {@link WebPageSchema}. Like `isPartOf`, it takes any creative work, a reference to
+   * one, a URL, or an array of them.
+   */
+  mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
    * What the article is [part of](https://schema.org/isPartOf), such as its {@link BlogSchema}, its
    * {@link WebSiteSchema} or the {@link CollectionPageSchema} it sits under. It takes any creative
@@ -58,13 +72,20 @@ export interface ArticleSchema {
    * What the article [mentions](https://schema.org/mentions) but isn't necessarily about. Like
    * `about`, it takes any node, a reference to one, or an array of them.
    */
-  mentions?: WebPageSchema["about"];
+  mentions?: WebPageSchema["mentions"];
   /** The number of words in the article body. */
   wordCount?: number;
   /** The estimated reading time as an ISO 8601 duration, such as `"PT7M"`. */
   timeRequired?: string;
-  /** Tags or keywords for the article. */
-  keywords?: string | string[];
+  /**
+   * One or more [keywords](https://schema.org/keywords) or tags for the article, as text, URLs or
+   * {@link DefinedTermSchema} nodes.
+   */
+  keywords?:
+    | string
+    | DefinedTermSchema
+    | NodeRefSchema
+    | Array<string | DefinedTermSchema | NodeRefSchema>;
   /** The article's full text. */
   articleBody?: string;
   /** The article's canonical URL. */
@@ -90,7 +111,7 @@ export interface ArticleSchema {
  *
  * For `author` and `publisher` you can pass a full node, or a slim person with just `@id`, `name`
  * and `url` when the full node lives on another page. The same goes for the blog or site in
- * `isPartOf`.
+ * `isPartOf`. For a node in the same graph, {@link createNodeRef} is enough.
  *
  * @example
  * ```ts

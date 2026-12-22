@@ -1,5 +1,6 @@
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
+import type { ArticleSchema } from "./article.js";
+import type { NodeRefSchema } from "./node-ref.js";
+import type { StructuredDataSchema } from "./structured-data-schema.js";
 
 const offerType = "Offer" as const;
 
@@ -53,13 +54,18 @@ export interface OfferSchema {
    * an ISO 8601 date.
    */
   priceValidUntil?: string;
-  /** Who [sells](https://schema.org/seller) what is offered. */
-  seller?: OrganizationSchema | PersonSchema;
+  /** Who [sells](https://schema.org/seller) what is offered: one or more people or organizations. */
+  seller?: ArticleSchema["author"];
   /**
-   * The [category](https://schema.org/category) of the offer, as text or a URL, such as
-   * `"Subscription"`.
+   * One or more [categories](https://schema.org/category) of the offer, as text or URLs, such as
+   * `"Subscription"`. schema.org's range also has any [`Thing`](https://schema.org/Thing), so it takes
+   * any node {@link toJsonLd} serializes, such as a {@link DefinedTermSchema}.
    */
-  category?: string;
+  category?:
+    | string
+    | StructuredDataSchema
+    | NodeRefSchema
+    | Array<string | StructuredDataSchema | NodeRefSchema>;
 }
 
 /**

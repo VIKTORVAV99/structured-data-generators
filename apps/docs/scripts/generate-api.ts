@@ -21,7 +21,14 @@ import {
 } from "typedoc";
 import ts from "typescript";
 
-import type { ApiCategory, ApiEntry, ApiInput, ApiPage, ApiValueType } from "../src/lib/api.ts";
+import type {
+  ApiCategory,
+  ApiEntry,
+  ApiInput,
+  ApiNodeUnion,
+  ApiPage,
+  ApiValueType,
+} from "../src/lib/api.ts";
 
 import { SITE_URL } from "../src/lib/config.ts";
 import { highlight } from "../src/lib/highlight.ts";
@@ -128,16 +135,22 @@ for (const fn of functions) {
   pagePath.set(fn.name, `${API_PATH}/${route.category}/${route.slug}`);
 }
 
+/** The package's own type that a factory returns, going by its first signature. */
+const returnedType = (fn: DeclarationReflection): Reflection | undefined => {
+  const type = fn.signatures?.[0]?.type;
+  return type?.type === "reference" ? type.reflection : undefined;
+};
+
 /**
  * An interface links to the page of the factory that returns it. When several do, the one named after
  * the interface wins, such as `createItemListSchema` for `ItemListSchema`, or else the last one.
  */
 const typePath = new Map<string, string>();
 for (const fn of functions) {
-  const returned = fn.signatures?.[0]?.type;
+  const returned = returnedType(fn);
   const path = pagePath.get(fn.name);
-  if (returned?.type !== "reference" || !returned.reflection || !path) continue;
-  const { name } = returned.reflection;
+  if (!returned || !path) continue;
+  const { name } = returned;
   const namesake = pagePath.get(`create${name}`);
   if (namesake && typePath.get(name) === namesake) continue;
   typePath.set(name, path);
@@ -260,22 +273,50 @@ const literalValues = (type: SomeType): string[] | undefined => {
   }
 };
 
+const aliases = project.getChildrenByKind(ReflectionKind.TypeAlias);
+
 /**
  * The named types made only of string literals, such as `ItemAvailability`. A page lists the values
  * of each one its fields take, and the fields table links the name to that list.
  */
 const valueTypes = new Map<Reflection, string[]>();
-for (const alias of project.getChildrenByKind(ReflectionKind.TypeAlias)) {
+for (const alias of aliases) {
   const values = alias.type && literalValues(alias.type);
   if (values) valueTypes.set(alias, values);
 }
 
-const orList = (items: string[]): string =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
+const unionNamed = (name: string): Reflection | undefined => {
+  const union = aliases.find((alias) => alias.name === name);
+  if (!union) fail(name, "is not exported, so no page can list the fields that take it");
+  return union;
+};
+const everyNode = unionNamed("StructuredDataSchema");
+const everyCreativeWork = unionNamed("AnyCreativeWorkSchema");
+
+/**
+ * The exported unions of nodes, and what "Used by" calls a field that takes one. The union of a type
+ * and its subtypes is named after that type, so `AnyContactPointSchema` is "any contact point".
+ */
+const nodeUnions = new Map<Reflection, string>();
+for (const alias of aliases) {
+  const parent = /^Any(\w+)Schema$/.exec(alias.name)?.[1];
+  if (!parent) continue;
+  nodeUnions.set(alias, `any${slugOf(parent).replaceAll("-", " ")}`);
+}
+if (everyNode) nodeUnions.set(everyNode, "any node");
+
+/**
+ * Whether a page lists the members of a union of nodes that its fields take. The union of every node
+ * is the exception: its list would be the whole reference.
+ */
+const listsMembers = (type: Reflection): boolean => nodeUnions.has(type) && type !== everyNode;
+
+const joinList = (items: string[], word: "and" | "or"): string =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${word} ${items.at(-1)}`;
 
 /**
  * A type as Markdown, for the fields table. An interface links to its factory's page, and a type with
- * a list of values to that list, further down the same page.
+ * a list of values or members to that list, further down the same page.
  */
 const typeMarkdown = (type: SomeType): string => {
   const code = `\`${typeSource(type)}\``;
@@ -285,7 +326,8 @@ const typeMarkdown = (type: SomeType): string => {
       // An array links where its element type does.
       const target = type.type === "array" ? type.elementType : type;
       const named = target.type === "reference" ? target.reflection : undefined;
-      const href = named && (valueTypes.has(named) ? `#${named.name}` : hrefOf(named));
+      const isListed = named && (valueTypes.has(named) || listsMembers(named));
+      const href = named && (isListed ? `#${named.name}` : hrefOf(named));
       return href ? `[${code}](${href})` : code;
     }
     case "union": {
@@ -303,8 +345,8 @@ const typeMarkdown = (type: SomeType): string => {
           singles.some((single) => typeSource(single) === typeSource(element)),
         );
       return sameMembers
-        ? `${orList(singles.map(typeMarkdown))}, or an array of ${singles.length === 2 ? "either" : "them"}`
-        : orList(type.types.map(typeMarkdown));
+        ? `${joinList(singles.map(typeMarkdown), "or")}, or an array of ${singles.length === 2 ? "either" : "them"}`
+        : joinList(type.types.map(typeMarkdown), "or");
     }
     default:
       return code;
@@ -413,20 +455,6 @@ const tableOf = (name: string, { takesOptions, rows }: Input): ApiInput => ({
 
 // ─── Which fields take which type ────────────────────────────────────────────────────────────────
 
-/** The exported unions of nodes, and what "Used by" calls a field that takes one. */
-const NODE_UNIONS: Record<string, string> = {
-  AnyCreativeWorkSchema: "any creative work",
-  StructuredDataSchema: "any node",
-};
-const nodeUnions = new Map<Reflection, string>();
-for (const [name, label] of Object.entries(NODE_UNIONS)) {
-  const union = project
-    .getChildrenByKind(ReflectionKind.TypeAlias)
-    .find((alias) => alias.name === name);
-  if (union) nodeUnions.set(union, label);
-  else fail(name, "is not exported, so no page can list the fields that take it");
-}
-
 /**
  * The package's own types that a type takes, on their own, in a union or in an array. An alias counts
  * with the types it stands for, except a union of nodes, which stays one type.
@@ -454,25 +482,16 @@ const inputsOf = new Map(
     .map((fn) => [fn.name, (fn.signatures ?? []).map(inputOf)] as const),
 );
 
-/** For each type, the factories with fields that take it, and the names of those fields. */
+/** For each type, the names of the fields that take it, and the factories that have each field. */
 const usersOf = new Map<Reflection, Map<string, Set<string>>>();
 for (const [factory, inputs] of inputsOf) {
   for (const { name, type } of inputs.flatMap(({ rows }) => rows)) {
     for (const taken of takenTypes(type)) {
       const users = usersOf.get(taken) ?? new Map<string, Set<string>>();
-      usersOf.set(taken, users.set(factory, (users.get(factory) ?? new Set()).add(name)));
+      usersOf.set(taken, users.set(name, (users.get(name) ?? new Set()).add(factory)));
     }
   }
 }
-
-/** The factories with fields that take a type, sorted by name, as Markdown links and field names. */
-const usersMarkdown = (type: Reflection): { link: string; fields: string[] }[] =>
-  [...(usersOf.get(type) ?? [])]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([factory, fields]) => ({
-      link: `[\`${factory}\`](${pagePath.get(factory)})`,
-      fields: [...fields].map((field) => `\`${field}\``),
-    }));
 
 /** Whether a type is a member of a union of nodes, on its own or through a union inside it. */
 const isMember = (union: Reflection, type: Reflection): boolean =>
@@ -480,33 +499,87 @@ const isMember = (union: Reflection, type: Reflection): boolean =>
     (member) => member === type || (nodeUnions.has(member) && isMember(member, type)),
   );
 
-/**
- * The "Used by" section of a type's page: the fields that name the type, then one line for each union
- * of nodes it is in, with the fields that take that union.
- */
-const usedByMarkdown = (type: Reflection): string => {
-  const named = usersMarkdown(type).map(({ link, fields }) => `- ${link}: ${fields.join(", ")}`);
-  const unions = [...nodeUnions].flatMap(([union, label]) => {
-    const users = isMember(union, type) ? usersMarkdown(union) : [];
-    const fields = users.map(({ link, fields }) => `${fields.join(" and ")} in ${link}`);
-    return fields.length > 0
-      ? [`Fields that take ${label} also take this one: ${fields.join(", ")}.`]
-      : [];
-  });
-  return [named.join("\n"), ...unions].filter(Boolean).join("\n\n");
+/** The factories of the nodes that schema.org places under `CreativeWork`. */
+const creativeWorks = new Set(
+  functions
+    .filter((fn) => {
+      const node = returnedType(fn);
+      return everyCreativeWork && node && isMember(everyCreativeWork, node);
+    })
+    .map(({ name }) => name),
+);
+
+/** The given factories as Markdown links, with one phrase for the creative works if all are there. */
+const factoriesMarkdown = (factories: Set<string>): string => {
+  const all = creativeWorks.isSubsetOf(factories);
+  const links = [...(all ? factories.difference(creativeWorks) : factories)]
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => `[\`${name}\`](${pagePath.get(name)})`);
+  if (all) links.unshift("every [creative work](https://schema.org/CreativeWork)");
+  return links.join(", ");
 };
 
-/** The values of each named type that the given inputs take, in the order the fields name them. */
-const valueTypesOf = (inputs: Input[]): ApiValueType[] => {
-  const taken = new Set(inputs.flatMap(({ rows }) => rows.flatMap(({ type }) => takenTypes(type))));
-  return [...taken].flatMap((type) => {
-    const values = valueTypes.get(type);
-    if (!values) return [];
-    const description = toMarkdown(type.name, type.comment?.summary ?? []);
-    if (!description) fail(type.name, "needs a doc comment");
-    return [{ name: type.name, descriptionHtml: toHtml(description), values }];
-  });
+/**
+ * The fields that take a type, sorted by name, each with the factories that have it, as a Markdown
+ * list. Fields that the same factories have share an item.
+ */
+const usersMarkdown = (type: Reflection): string => {
+  const fields = [...(usersOf.get(type) ?? [])].sort(([a], [b]) => a.localeCompare(b));
+  return [...Map.groupBy(fields, ([, factories]) => factoriesMarkdown(factories))]
+    .map(([users, group]) => {
+      const names = group.map(([field]) => `\`${field}\``);
+      return `- ${joinList(names, "and")}: ${users}`;
+    })
+    .join("\n");
 };
+
+/**
+ * The "Used by" section of a type's page: the fields that name the type, then those that take each
+ * union of nodes it is in.
+ */
+const usedByMarkdown = (type: Reflection): string => {
+  // Every field that takes a node takes a reference, so the list would name nearly all of them.
+  // `createNodeRef`'s remarks say so instead.
+  if (type.name === "NodeRefSchema") return "";
+  const unions = [...nodeUnions].flatMap(([union, label]) => {
+    const users = isMember(union, type) ? usersMarkdown(union) : "";
+    return users ? [`Fields that take ${label} also take this one:\n\n${users}`] : [];
+  });
+  return [usersMarkdown(type), ...unions].filter(Boolean).join("\n\n");
+};
+
+/** The types that the given inputs take, in the order the fields name them. */
+const typesTakenBy = (inputs: Input[]): Reflection[] => [
+  ...new Set(inputs.flatMap(({ rows }) => rows.flatMap(({ type }) => takenTypes(type)))),
+];
+
+/** The heading and description of a named type's list. */
+const listedType = (type: Reflection): { name: string; descriptionHtml: string } => {
+  const description = toMarkdown(type.name, type.comment?.summary ?? []);
+  if (!description) fail(type.name, "needs a doc comment");
+  return { name: type.name, descriptionHtml: toHtml(description) };
+};
+
+/** The values of each named type that the given inputs take. */
+const valueTypesOf = (inputs: Input[]): ApiValueType[] =>
+  typesTakenBy(inputs).flatMap((type) => {
+    const values = valueTypes.get(type);
+    return values ? [{ ...listedType(type), values }] : [];
+  });
+
+/** The members of each union of nodes that the given inputs take. */
+const nodeUnionsOf = (inputs: Input[]): ApiNodeUnion[] =>
+  typesTakenBy(inputs)
+    .filter(listsMembers)
+    .map((union) => {
+      const { name, descriptionHtml } = listedType(union);
+      const members = takenTypes(aliasedType(union)).map((member) => {
+        const path = hrefOf(member) ?? "";
+        if (!path) fail(name, `its member ${member.name} has no docs page to link to`);
+        return { name: member.name, path };
+      });
+      return { name, descriptionHtml, members };
+    });
 
 /** A signature as TypeScript source, broken over lines when it is long. */
 const signatureSource = (name: string, signature: SignatureReflection): string => {
@@ -623,7 +696,7 @@ for (const fn of functions) {
 
   const signatures = [signature, ...overloads];
   const inputs = inputsOf.get(fn.name) ?? [];
-  const returned = signature.type?.type === "reference" ? signature.type.reflection : undefined;
+  const returned = returnedType(fn);
   const usedBy = returned ? usedByMarkdown(returned) : "";
   pages.push({
     ...route,
@@ -636,6 +709,7 @@ for (const fn of functions) {
     ),
     inputs: inputs.map((each) => tableOf(fn.name, each)),
     valueTypes: valueTypesOf(inputs),
+    nodeUnions: nodeUnionsOf(inputs),
     exampleHtml: highlight(exampleCode, "typescript"),
     outputHtml: highlight(JSON.stringify(output, null, 2), "json"),
     remarksHtml: remarks ? toHtml(remarks) : "",

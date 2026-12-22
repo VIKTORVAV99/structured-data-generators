@@ -1,8 +1,9 @@
-import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { GeoCoordinatesSchema } from "./geo-coordinates.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { OpeningHoursSpecificationSchema } from "./opening-hours-specification.js";
-import type { PostalAddressSchema } from "./postal-address.js";
-import type { ReviewSchema } from "./review.js";
+import type { OrganizationSchema } from "./organization.js";
+import type { ProductSchema } from "./product.js";
 
 import { idOf } from "../internal.js";
 import { createPostalAddressSchema } from "./postal-address.js";
@@ -17,9 +18,15 @@ export interface PlaceSchema {
   /** The place's [name](https://schema.org/name), such as `"Example Hall"`. */
   name?: string;
   /**
-   * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}.
+   * The place's [address](https://schema.org/address), as text or a {@link PostalAddressSchema}, or
+   * an array of them.
    */
-  address?: string | PostalAddressSchema;
+  address?: OrganizationSchema["address"];
+  /**
+   * One or more [images](https://schema.org/image) of the place, as URLs or
+   * {@link ImageObjectSchema} nodes.
+   */
+  image?: ArticleSchema["image"];
   /** The place's website, as its [URL](https://schema.org/url). */
   url?: string;
   /**
@@ -28,18 +35,21 @@ export interface PlaceSchema {
    */
   telephone?: string;
   /** The place's [coordinates](https://schema.org/geo), as a {@link GeoCoordinatesSchema} node. */
-  geo?: GeoCoordinatesSchema;
+  geo?: GeoCoordinatesSchema | NodeRefSchema;
   /** The URL of a [map](https://schema.org/hasMap) of the place. */
   hasMap?: string;
   /**
    * When the place is [open](https://schema.org/openingHoursSpecification), as one or more
    * {@link OpeningHoursSpecificationSchema} nodes, such as one for weekdays and one for Saturdays.
    */
-  openingHoursSpecification?: OpeningHoursSpecificationSchema | OpeningHoursSpecificationSchema[];
+  openingHoursSpecification?:
+    | OpeningHoursSpecificationSchema
+    | NodeRefSchema
+    | Array<OpeningHoursSpecificationSchema | NodeRefSchema>;
   /** The place's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the place. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ProductSchema["review"];
 }
 
 /**

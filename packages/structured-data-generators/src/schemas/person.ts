@@ -1,16 +1,16 @@
-import type { CountrySchema } from "./country.js";
+import type { ArticleSchema } from "./article.js";
+import type { DefinedTermSchema } from "./defined-term.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
-import type {
-  EducationalOrganizationSchema,
-  CollegeOrUniversitySchema,
-  HighSchoolSchema,
-} from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
-import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PlaceSchema } from "./place.js";
+import type { ProductSchema } from "./product.js";
+import type {
+  AnyContactPointSchema,
+  AnyOrganizationSchema,
+  AnyPlaceSchema,
+  StructuredDataSchema,
+} from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const personType = "Person" as const;
@@ -23,8 +23,12 @@ export interface PersonSchema {
    * can reference the same person by this `@id` instead of repeating the data.
    */
   "@id"?: string;
-  /** The page the person is the main subject of, such as a profile page, or a reference to it. */
-  mainEntityOfPage?: WebPageSchema | NodeRefSchema;
+  /**
+   * The page the person is the [main entity of](https://schema.org/mainEntityOfPage), such as a
+   * {@link ProfilePageSchema}. It takes any creative work, a reference to one, a URL, or an array
+   * of them.
+   */
+  mainEntityOfPage?: WebPageSchema["isPartOf"];
   /** The person's full name. */
   name: string;
   /**
@@ -42,32 +46,48 @@ export interface PersonSchema {
    * One or more [images](https://schema.org/image) of the person, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
-  /** Where the person lives, as free text or a {@link PlaceSchema}. */
-  homeLocation?: string | PlaceSchema;
+  image?: ArticleSchema["image"];
+  /**
+   * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema}
+   * or a {@link PostalAddressSchema}, or an array of them.
+   */
+  homeLocation?:
+    | string
+    | AnyPlaceSchema
+    | AnyContactPointSchema
+    | NodeRefSchema
+    | Array<string | AnyPlaceSchema | AnyContactPointSchema | NodeRefSchema>;
   /** Where the person was born. */
-  birthPlace?: PlaceSchema | CountrySchema;
-  /** The person's job title. */
-  jobTitle?: string;
+  birthPlace?: AnyPlaceSchema | NodeRefSchema;
+  /** The person's [job title](https://schema.org/jobTitle), as text or a {@link DefinedTermSchema}. */
+  jobTitle?: string | DefinedTermSchema | NodeRefSchema;
   /** A short bio. */
   description?: string;
   /** Languages the person knows, as language names or IETF BCP 47 codes. */
   knowsLanguage?: string | string[];
-  /** Topics the person knows about. */
-  knowsAbout?: string | string[];
+  /**
+   * One or more topics the person [knows about](https://schema.org/knowsAbout), as text or URLs.
+   * schema.org's range also has any [`Thing`](https://schema.org/Thing), so it takes any node
+   * {@link toJsonLd} serializes, such as a {@link DefinedTermSchema}.
+   */
+  knowsAbout?:
+    | string
+    | StructuredDataSchema
+    | NodeRefSchema
+    | Array<string | StructuredDataSchema | NodeRefSchema>;
   /** Employers, as organizations or dated {@link EmployeeRoleSchema} roles. */
   worksFor?:
-    | OrganizationSchema
+    | AnyOrganizationSchema
     | EmployeeRoleSchema
-    | Array<OrganizationSchema | EmployeeRoleSchema>;
-  /** Schools the person attended. */
-  alumniOf?:
-    | EducationalOrganizationSchema
-    | CollegeOrUniversitySchema
-    | HighSchoolSchema
-    | Array<EducationalOrganizationSchema | CollegeOrUniversitySchema | HighSchoolSchema>;
+    | NodeRefSchema
+    | Array<AnyOrganizationSchema | EmployeeRoleSchema | NodeRefSchema>;
+  /** Schools or other organizations the person [attended or was part of](https://schema.org/alumniOf). */
+  alumniOf?: ProductSchema["manufacturer"];
   /** Degrees, diplomas or certificates the person holds. */
-  hasCredential?: EducationalCredentialSchema | EducationalCredentialSchema[];
+  hasCredential?:
+    | EducationalCredentialSchema
+    | NodeRefSchema
+    | Array<EducationalCredentialSchema | NodeRefSchema>;
   /** Pages that unambiguously identify the person, such as social profiles or a Wikidata entry. */
   sameAs?: string[];
   /**
@@ -79,7 +99,10 @@ export interface PersonSchema {
    * [Interaction counts](https://schema.org/interactionStatistic) for the person, such as their
    * followers, as one or more {@link InteractionCounterSchema} nodes.
    */
-  interactionStatistic?: InteractionCounterSchema | InteractionCounterSchema[];
+  interactionStatistic?:
+    | InteractionCounterSchema
+    | NodeRefSchema
+    | Array<InteractionCounterSchema | NodeRefSchema>;
 }
 
 /**
@@ -94,7 +117,7 @@ export interface PersonSchema {
  * anywhere that is unambiguously the same person.
  *
  * Employment and education hang off the person. `worksFor` takes organizations or dated
- * {@link EmployeeRoleSchema} roles, `alumniOf` takes educational organizations, and
+ * {@link EmployeeRoleSchema} roles, `alumniOf` takes schools and other organizations, and
  * `hasCredential` takes {@link EducationalCredentialSchema} nodes.
  *
  * Give the node an `@id` so other nodes can reference it instead of repeating it.

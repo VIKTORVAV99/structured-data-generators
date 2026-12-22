@@ -35,7 +35,7 @@ const person = createPersonSchema({
 });
 ```
 
-Any other node can then point at it with a bare reference instead of repeating the data:
+Any other node can then point at it with a bare reference instead of repeating the data. Every field that takes a node also takes a reference:
 
 ```ts
 import { createNodeRef } from "structured-data-generators";

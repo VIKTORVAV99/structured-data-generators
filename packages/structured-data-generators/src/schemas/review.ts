@@ -1,8 +1,8 @@
+import type { AggregateRatingSchema } from "./aggregate-rating.js";
+import type { ArticleSchema } from "./article.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
-import type { RatingSchema } from "./rating.js";
-import type { StructuredDataSchema } from "./structured-data-schema.js";
+import type { AnyRatingSchema } from "./structured-data-schema.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const reviewType = "Review" as const;
 
@@ -14,7 +14,7 @@ export interface ReviewSchema {
   /** The review's [title](https://schema.org/name). */
   name?: string;
   /** Who [wrote](https://schema.org/author) the review. */
-  author?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  author?: ArticleSchema["author"];
   /**
    * When the review was [published](https://schema.org/datePublished), as an ISO 8601 date or
    * date-time.
@@ -23,13 +23,29 @@ export interface ReviewSchema {
   /** The review's [text](https://schema.org/reviewBody). */
   reviewBody?: string;
   /** The [rating](https://schema.org/reviewRating) the review gives, as a {@link RatingSchema}. */
-  reviewRating?: RatingSchema;
+  reviewRating?: AnyRatingSchema | NodeRefSchema;
   /**
    * The [item](https://schema.org/itemReviewed) the review is about. Like an
    * {@link AggregateRatingSchema}'s, it takes any node or a reference to one. Leave it out when the
    * review is nested in the item.
    */
-  itemReviewed?: StructuredDataSchema | NodeRefSchema;
+  itemReviewed?: AggregateRatingSchema["itemReviewed"];
+  /**
+   * What the review is [part of](https://schema.org/isPartOf), such as the {@link WebPageSchema} it
+   * is published on. It takes any creative work, a reference to one, a URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the review is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the review [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**

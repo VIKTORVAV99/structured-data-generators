@@ -1,4 +1,5 @@
-import type { ItemListSchema } from "./item-list.js";
+import type { NodeRefSchema } from "./node-ref.js";
+import type { StructuredDataSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const collectionPageType = "CollectionPage" as const;
@@ -60,8 +61,13 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
   description?: string;
   /** The listing's canonical URL. */
   url: string;
-  /** The items the page lists. */
-  mainEntity: ItemListSchema;
+  /**
+   * The [main entity](https://schema.org/mainEntity) of the page, usually the
+   * {@link ItemListSchema} of what it lists. schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as
+   * the {@link BlogSchema} a page is about, or a reference to one.
+   */
+  mainEntity: StructuredDataSchema | NodeRefSchema;
   /**
    * What the listing is about, such as a tag page's tag, as any node or a reference to one, or an
    * array of them.
@@ -73,7 +79,7 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
  * Builds a schema.org [`CollectionPage`](https://schema.org/CollectionPage) node for a listing
  * page, such as a blog index or a tag page.
  *
- * Its `mainEntity` is an {@link ItemListSchema} of what the page lists.
+ * Its `mainEntity` is usually an {@link ItemListSchema} of what the page lists.
  *
  * @remarks
  * It takes every field {@link createWebPageSchema} does, but `name`, `url` and `mainEntity` are

@@ -42,6 +42,12 @@ import {
   createWebSiteSchema,
 } from "structured-data-generators";
 
+const schools = [
+  [createEducationalOrganizationSchema, "EducationalOrganization"],
+  [createCollegeOrUniversitySchema, "CollegeOrUniversity"],
+  [createHighSchoolSchema, "HighSchool"],
+] as const;
+
 describe("options-bag factories stamp their literal @type", () => {
   const person = createPersonSchema({ name: "x" });
   const list = createItemListSchema(["https://example.com/a"]);
@@ -1343,15 +1349,25 @@ describe("subtypes take their parent's fields in the caller's key order", () => 
       telephone: "+44-20-7946-0000",
       email: "hello@example.com",
     };
-    const cases: [unknown, string][] = [
-      [createEducationalOrganizationSchema(options), "EducationalOrganization"],
-      [createCollegeOrUniversitySchema(options), "CollegeOrUniversity"],
-      [createHighSchoolSchema(options), "HighSchool"],
-    ];
-    for (const [schema, type] of cases) {
+    for (const [create, type] of schools) {
       assert.equal(
-        JSON.stringify(schema),
+        JSON.stringify(create(options)),
         `{"@type":"${type}","logo":"https://example.com/logo.png","name":"Example School","alternateName":"ES","legalName":"Example School Trust","description":"Teaches examples","address":{"@type":"PostalAddress","addressLocality":"London"},"contactPoint":{"@type":"ContactPoint","contactType":"admissions"},"telephone":"+44-20-7946-0000","email":"hello@example.com"}`,
+      );
+    }
+  });
+
+  it("the school factories with Place's fields", () => {
+    const options = {
+      openingHoursSpecification: createOpeningHoursSpecificationSchema({ opens: "08:00" }),
+      name: "Example School",
+      hasMap: "https://example.com/map",
+      geo: createGeoCoordinatesSchema({ latitude: 51.52, longitude: -0.097 }),
+    };
+    for (const [create, type] of schools) {
+      assert.equal(
+        JSON.stringify(create(options)),
+        `{"@type":"${type}","openingHoursSpecification":{"@type":"OpeningHoursSpecification","opens":"08:00"},"name":"Example School","hasMap":"https://example.com/map","geo":{"@type":"GeoCoordinates","latitude":51.52,"longitude":-0.097}}`,
       );
     }
   });
@@ -1410,6 +1426,101 @@ describe("positional factories take an optional @id", () => {
         createUrlItemListSchema(["https://a.test"], options),
       ];
       for (const node of nodes) assert.ok(!("@id" in node));
+    }
+  });
+});
+
+describe("the fields that creative works, events, organizations and places share keep the caller's key order", () => {
+  // Each creative work takes the same three fields, here before and after its required ones
+  const site = createNodeRef("https://example.com/#website");
+  const topic = createDefinedTermSchema({ name: "Engines" });
+  const ada = createPersonSchema({ name: "Ada" });
+  const mentions = [ada, createNodeRef("https://example.com/#engine")];
+  const mentionsJson =
+    '"mentions":[{"@type":"Person","name":"Ada"},{"@id":"https://example.com/#engine"}]';
+  const aboutJson = '"about":{"@type":"DefinedTerm","name":"Engines"}';
+  const isPartOfJson = '"isPartOf":{"@id":"https://example.com/#website"}';
+
+  const cases: [string, () => unknown, string][] = [
+    [
+      "createWebSiteSchema",
+      () => createWebSiteSchema({ mentions, name: "n", about: topic, url: "u", isPartOf: site }),
+      `{"@type":"WebSite",${mentionsJson},"name":"n",${aboutJson},"url":"u",${isPartOfJson}}`,
+    ],
+    [
+      "createSoftwareApplicationSchema",
+      () => createSoftwareApplicationSchema({ mentions, about: topic, name: "n", isPartOf: site }),
+      `{"@type":"SoftwareApplication",${mentionsJson},${aboutJson},"name":"n",${isPartOfJson}}`,
+    ],
+    [
+      "createSoftwareSourceCodeSchema",
+      () => createSoftwareSourceCodeSchema({ mentions, about: topic, name: "n", isPartOf: site }),
+      `{"@type":"SoftwareSourceCode",${mentionsJson},${aboutJson},"name":"n",${isPartOfJson}}`,
+    ],
+    [
+      "createImageObjectSchema",
+      () => createImageObjectSchema({ mentions, about: topic, contentUrl: "u", isPartOf: site }),
+      `{"@type":"ImageObject",${mentionsJson},${aboutJson},"contentUrl":"u",${isPartOfJson}}`,
+    ],
+    [
+      "createReviewSchema",
+      () => createReviewSchema({ mentions, about: topic, reviewBody: "b", isPartOf: site }),
+      `{"@type":"Review",${mentionsJson},${aboutJson},"reviewBody":"b",${isPartOfJson}}`,
+    ],
+    [
+      "createEducationalCredentialSchema",
+      () =>
+        createEducationalCredentialSchema({ mentions, about: topic, name: "n", isPartOf: site }),
+      `{"@type":"EducationalOccupationalCredential",${mentionsJson},${aboutJson},"name":"n",${isPartOfJson}}`,
+    ],
+    [
+      "createWebPageSchema with mentions",
+      () => createWebPageSchema({ mentions, "@id": "u", about: topic }),
+      `{"@type":"WebPage",${mentionsJson},"@id":"u",${aboutJson}}`,
+    ],
+    [
+      "createProfilePageSchema with WebPage's mentions",
+      () => createProfilePageSchema({ mentions, mainEntity: ada }),
+      `{"@type":"ProfilePage",${mentionsJson},"mainEntity":{"@type":"Person","name":"Ada"}}`,
+    ],
+    [
+      "createCollectionPageSchema with WebPage's mentions",
+      () => createCollectionPageSchema({ mentions, url: "u", mainEntity: site, name: "n" }),
+      `{"@type":"CollectionPage",${mentionsJson},"url":"u","mainEntity":{"@id":"https://example.com/#website"},"name":"n"}`,
+    ],
+    [
+      "createBlogSchema with mentions",
+      () => createBlogSchema({ mentions, name: "n" }),
+      `{"@type":"Blog",${mentionsJson},"name":"n"}`,
+    ],
+    [
+      "createEventSchema with about",
+      () => createEventSchema({ about: topic, name: "n" }),
+      `{"@type":"Event",${aboutJson},"name":"n"}`,
+    ],
+  ];
+  for (const [name, build, expected] of cases) {
+    it(name, () => {
+      assert.equal(JSON.stringify(build()), expected);
+    });
+  }
+
+  it("image on organizations and places, and on the types that are both", () => {
+    const image = [
+      createImageObjectSchema({ contentUrl: "https://example.com/a.jpg" }),
+      "https://example.com/b.jpg",
+    ];
+    const factories = [
+      [createOrganizationSchema, "Organization"],
+      [createPlaceSchema, "Place"],
+      [createLocalBusinessSchema, "LocalBusiness"],
+      ...schools,
+    ] as const;
+    for (const [create, type] of factories) {
+      assert.equal(
+        JSON.stringify(create({ image, name: "n" })),
+        `{"@type":"${type}","image":[{"@type":"ImageObject","contentUrl":"https://example.com/a.jpg"},"https://example.com/b.jpg"],"name":"n"}`,
+      );
     }
   });
 });

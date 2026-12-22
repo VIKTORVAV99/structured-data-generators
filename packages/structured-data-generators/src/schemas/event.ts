@@ -1,14 +1,10 @@
-import type { AggregateOfferSchema } from "./aggregate-offer.js";
-import type { AggregateRatingSchema } from "./aggregate-rating.js";
-import type { ImageObjectSchema } from "./image-object.js";
-import type { LocalBusinessSchema } from "./local-business.js";
-import type { OfferSchema } from "./offer.js";
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
-import type { PlaceSchema } from "./place.js";
+import type { ArticleSchema } from "./article.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PostalAddressSchema } from "./postal-address.js";
-import type { ReviewSchema } from "./review.js";
+import type { ProductSchema } from "./product.js";
+import type { AnyPlaceSchema } from "./structured-data-schema.js";
 import type { VirtualLocationSchema } from "./virtual-location.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const eventType = "Event" as const;
 
@@ -74,7 +70,7 @@ export interface EventSchema {
    * One or more [images](https://schema.org/image) of the event, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?: ArticleSchema["image"];
   /**
    * When the event [starts](https://schema.org/startDate), as an ISO 8601 date or date-time, such as
    * `"2026-09-18T19:00:00+01:00"`.
@@ -111,27 +107,25 @@ export interface EventSchema {
    */
   location?:
     | string
-    | PlaceSchema
-    | LocalBusinessSchema
+    | AnyPlaceSchema
     | PostalAddressSchema
     | VirtualLocationSchema
-    | Array<
-        string | PlaceSchema | LocalBusinessSchema | PostalAddressSchema | VirtualLocationSchema
-      >;
+    | NodeRefSchema
+    | Array<string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema | NodeRefSchema>;
   /** Who [organizes](https://schema.org/organizer) the event: one or more people or organizations. */
-  organizer?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  organizer?: ArticleSchema["author"];
   /**
    * Who [performs](https://schema.org/performer) at the event, such as a speaker or a band: one or
    * more people or organizations.
    */
-  performer?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  performer?: ArticleSchema["author"];
   /** Who [sponsors](https://schema.org/sponsor) the event: one or more people or organizations. */
-  sponsor?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
+  sponsor?: ArticleSchema["author"];
   /**
    * What it [costs](https://schema.org/offers) to attend, as one or more {@link OfferSchema} nodes,
    * such as one per ticket type, or an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: OfferSchema | AggregateOfferSchema | Array<OfferSchema | AggregateOfferSchema>;
+  offers?: ProductSchema["offers"];
   /** The event's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`. */
   inLanguage?: string | string[];
   /** Whether the event is [free to attend](https://schema.org/isAccessibleForFree). */
@@ -142,16 +136,22 @@ export interface EventSchema {
    * The event this one is [part of](https://schema.org/superEvent), such as the festival a concert
    * belongs to.
    */
-  superEvent?: EventSchema;
+  superEvent?: EventSchema | NodeRefSchema;
   /**
    * One or more events that are [part of this one](https://schema.org/subEvent), such as the talks at
    * a conference.
    */
-  subEvent?: EventSchema | EventSchema[];
+  subEvent?: EventSchema | NodeRefSchema | Array<EventSchema | NodeRefSchema>;
+  /**
+   * What the event is [about](https://schema.org/about), such as the subject of a talk.
+   * schema.org's range is any [`Thing`](https://schema.org/Thing), so it takes any node
+   * {@link toJsonLd} serializes, a reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
   /** The event's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the event. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ProductSchema["review"];
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the event, such as its Wikidata
    * entry.

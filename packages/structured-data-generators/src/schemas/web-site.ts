@@ -1,5 +1,5 @@
-import type { OrganizationSchema } from "./organization.js";
-import type { PersonSchema } from "./person.js";
+import type { ArticleSchema } from "./article.js";
+import type { WebPageSchema } from "./web-page.js";
 
 const webSiteType = "WebSite" as const;
 
@@ -21,12 +21,32 @@ export interface WebSiteSchema {
   url: string;
   /** What the site is about. */
   description?: string;
-  /** The site's language as an IETF BCP 47 tag, such as `"en"` or `"en-GB"`. */
-  inLanguage?: string;
-  /** Who made the site. */
-  author?: PersonSchema | OrganizationSchema;
-  /** Who publishes the site. */
-  publisher?: PersonSchema | OrganizationSchema;
+  /**
+   * The site's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"` or
+   * `"en-GB"`.
+   */
+  inLanguage?: string | string[];
+  /** Who [made](https://schema.org/author) the site: one or more people or organizations. */
+  author?: ArticleSchema["author"];
+  /** Who [publishes](https://schema.org/publisher) the site: one or more people or organizations. */
+  publisher?: ArticleSchema["publisher"];
+  /**
+   * What the site is [part of](https://schema.org/isPartOf), such as the larger
+   * {@link WebSiteSchema} it is a section of. It takes any creative work, a reference to one, a
+   * URL, or an array of them.
+   */
+  isPartOf?: WebPageSchema["isPartOf"];
+  /**
+   * What the site is [about](https://schema.org/about). schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
+   * reference to one, or an array of them.
+   */
+  about?: WebPageSchema["about"];
+  /**
+   * What the site [mentions](https://schema.org/mentions) but isn't necessarily about. Like
+   * `about`, it takes any node, a reference to one, or an array of them.
+   */
+  mentions?: WebPageSchema["mentions"];
 }
 
 /**
@@ -40,7 +60,8 @@ export interface WebSiteSchema {
  * `inLanguage` takes an IETF BCP 47 language tag, such as `en` or `en-GB`.
  *
  * `author` and `publisher` take a full node, or a slim one with just `@id`, `name` and `url` when
- * the full node lives on another page.
+ * the full node lives on another page. When it is in the same graph, {@link createNodeRef} is
+ * enough.
  *
  * Google's [site names](https://developers.google.com/search/docs/appearance/site-names) read
  * `name` and `alternateName` from the home page's `WebSite` node.
