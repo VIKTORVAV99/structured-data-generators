@@ -1,12 +1,15 @@
 import type { PostalAddressSchema } from "./postal-address.js";
 
-import { postalAddressType } from "../internal.js";
+import { idOf } from "../internal.js";
+import { createPostalAddressSchema } from "./postal-address.js";
 
 const placeType = "Place" as const;
 
 /** A schema.org [`Place`](https://schema.org/Place), as built by {@link createPlaceSchema}. */
 export interface PlaceSchema {
   "@type": typeof placeType;
+  /** The place's node identifier, such as `"https://example.com/#office"`. */
+  "@id"?: string;
   /** The place's postal address. */
   address: PostalAddressSchema;
 }
@@ -23,6 +26,12 @@ export interface PlaceSchema {
  * @param addressCountry - The country, emitted as the address's
  * [`addressCountry`](https://schema.org/addressCountry). schema.org recommends a two-letter
  * ISO 3166-1 alpha-2 code, such as `"GB"`.
+ * @param options - Optional settings. `@id` sets the place's node identifier, emitted right after
+ * `@type`. Without it, no `@id` key is emitted.
+ *
+ * @remarks
+ * The place's address has only a locality and a country. An organization's `address` takes a fuller
+ * one, built with {@link createPostalAddressSchema}.
  *
  * @example
  * ```ts
@@ -39,7 +48,12 @@ export interface PlaceSchema {
 export const createPlaceSchema = (
   addressLocality: string,
   addressCountry: string,
+  options?: {
+    /** The place's node identifier. */
+    "@id"?: string;
+  },
 ): PlaceSchema => ({
   "@type": placeType,
-  address: { "@type": postalAddressType, addressLocality, addressCountry },
+  ...idOf(options),
+  address: createPostalAddressSchema({ addressLocality, addressCountry }),
 });

@@ -1,5 +1,5 @@
 import type { NodeRefSchema } from "./node-ref.js";
-import type { PersonSchema } from "./person.js";
+import type { StructuredDataSchema } from "./structured-data-schema.js";
 
 const profilePageType = "ProfilePage" as const;
 
@@ -19,16 +19,21 @@ export interface ProfilePageSchema {
   dateCreated?: string;
   /** When the page last changed, as an ISO 8601 date-time. */
   dateModified?: string;
-  /** The person the page is about. */
-  mainEntity: PersonSchema;
+  /**
+   * The [main entity](https://schema.org/mainEntity) the page presents, usually a
+   * {@link PersonSchema} or an {@link OrganizationSchema}. schema.org's range is any
+   * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, or a
+   * reference to one.
+   */
+  mainEntity: StructuredDataSchema | NodeRefSchema;
 }
 
 /**
  * Builds a schema.org [`ProfilePage`](https://schema.org/ProfilePage) for an about or profile page
- * whose `mainEntity` is a person.
+ * whose `mainEntity` is the person or organization it presents.
  *
  * @remarks
- * Put the full person here and reference it by `@id` from every other page.
+ * Put the full person or organization here and reference it by `@id` from every other page.
  *
  * @example
  * ```ts
@@ -46,7 +51,8 @@ export interface ProfilePageSchema {
  * });
  * ```
  *
- * @see {@link createPersonSchema} for the page's main entity
+ * @see {@link createPersonSchema} and {@link createOrganizationSchema} for the page's main entity
+ * @see {@link createInteractionCounterSchema} for a person's follower or like counts
  * @see {@link createWebSiteSchema} for the site the page belongs to
  * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
  * how the profile page anchors the person node

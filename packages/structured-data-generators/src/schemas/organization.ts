@@ -1,4 +1,7 @@
+import type { ContactPointSchema } from "./contact-point.js";
+import type { ImageObjectSchema } from "./image-object.js";
 import type { PlaceSchema } from "./place.js";
+import type { PostalAddressSchema } from "./postal-address.js";
 
 const organizationType = "Organization" as const;
 
@@ -8,14 +11,44 @@ const organizationType = "Organization" as const;
  */
 export interface OrganizationSchema {
   "@type": typeof organizationType;
+  /**
+   * Canonical identifier for the organization node, such as `"https://example.com/#organization"`.
+   * Other nodes can reference the same organization by this `@id` instead of repeating the data.
+   */
+  "@id"?: string;
   /** The organization's name. */
   name: string;
+  /**
+   * [Other names](https://schema.org/alternateName) the organization goes by, such as an acronym.
+   */
+  alternateName?: string | string[];
+  /** The organization's official registered [legal name](https://schema.org/legalName). */
+  legalName?: string;
   /** The organization's website. */
   url?: string;
+  /** The organization's [logo](https://schema.org/logo), as an image URL or an {@link ImageObjectSchema}. */
+  logo?: string | ImageObjectSchema;
   /** What the organization does. */
   description?: string;
   /** Where the organization is based, as free text or a {@link PlaceSchema}. */
   location?: string | PlaceSchema;
+  /**
+   * The organization's physical or mailing [address](https://schema.org/address), as text or a
+   * {@link PostalAddressSchema}, or an array of them for an organization with several addresses.
+   */
+  address?: string | PostalAddressSchema | Array<string | PostalAddressSchema>;
+  /**
+   * The organization's [contact points](https://schema.org/contactPoint), such as a support line,
+   * as one or more {@link ContactPointSchema} nodes.
+   */
+  contactPoint?: ContactPointSchema | ContactPointSchema[];
+  /** The organization's [email address](https://schema.org/email). */
+  email?: string;
+  /**
+   * The organization's [phone number](https://schema.org/telephone), with its country code, such as
+   * `"+1-555-555-0100"`.
+   */
+  telephone?: string;
   /** Pages that unambiguously identify the organization, such as its Wikidata entry. */
   sameAs?: string[];
 }
@@ -31,6 +64,8 @@ export interface OrganizationSchema {
  * ```ts
  * const org = createOrganizationSchema({
  *   name: "Wikimedia Foundation",
+ *   alternateName: "WMF",
+ *   legalName: "Wikimedia Foundation, Inc.",
  *   url: "https://wikimediafoundation.org",
  *   description: "Nonprofit that hosts Wikipedia",
  *   location: createPlaceSchema("San Francisco", "US"),
@@ -43,7 +78,10 @@ export interface OrganizationSchema {
  *
  * @see {@link createEmployeeRoleSchema} for a dated role at the organization
  * @see {@link createPlaceSchema} for the organization's location
+ * @see {@link createPostalAddressSchema}, {@link createContactPointSchema} and
+ * {@link createImageObjectSchema} for its address, contact points and logo
  * @see {@link createArticleSchema}, which takes an organization as `publisher`
+ * @see {@link createProfilePageSchema} for a page that presents the organization
  *
  * @category Organization
  */

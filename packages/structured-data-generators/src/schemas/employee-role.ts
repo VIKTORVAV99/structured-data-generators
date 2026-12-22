@@ -8,6 +8,8 @@ const employeeRoleType = "EmployeeRole" as const;
  */
 export interface EmployeeRoleSchema {
   "@type": typeof employeeRoleType;
+  /** The role's node identifier, such as `"https://example.com/#role-example-corp"`. */
+  "@id"?: string;
   /** The job title in this role, such as `"Software Engineer"`. */
   roleName?: string;
   /** When the role started, as an ISO 8601 date such as `"2024-03"`. */

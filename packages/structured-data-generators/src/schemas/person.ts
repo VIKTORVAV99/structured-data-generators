@@ -6,6 +6,8 @@ import type {
   HighSchoolSchema,
 } from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
+import type { ImageObjectSchema } from "./image-object.js";
+import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PlaceSchema } from "./place.js";
@@ -25,14 +27,22 @@ export interface PersonSchema {
   mainEntityOfPage?: WebPageSchema | NodeRefSchema;
   /** The person's full name. */
   name: string;
+  /**
+   * [Other names](https://schema.org/alternateName) the person goes by, such as a username or a
+   * maiden name.
+   */
+  alternateName?: string | string[];
   /** The person's first name. */
   givenName?: string;
   /** The person's last name. */
   familyName?: string;
   /** The person's own website or profile page. */
   url?: string;
-  /** One or more image URLs of the person. */
-  image?: string | string[];
+  /**
+   * One or more [images](https://schema.org/image) of the person, as URLs or
+   * {@link ImageObjectSchema} nodes.
+   */
+  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
   /** Where the person lives, as free text or a {@link PlaceSchema}. */
   homeLocation?: string | PlaceSchema;
   /** Where the person was born. */
@@ -60,6 +70,16 @@ export interface PersonSchema {
   hasCredential?: EducationalCredentialSchema | EducationalCredentialSchema[];
   /** Pages that unambiguously identify the person, such as social profiles or a Wikidata entry. */
   sameAs?: string[];
+  /**
+   * One or more [identifiers](https://schema.org/identifier) for the person, as text or URLs, such
+   * as an ORCID iD or the user ID of a profile.
+   */
+  identifier?: string | string[];
+  /**
+   * [Interaction counts](https://schema.org/interactionStatistic) for the person, such as their
+   * followers, as one or more {@link InteractionCounterSchema} nodes.
+   */
+  interactionStatistic?: InteractionCounterSchema | InteractionCounterSchema[];
 }
 
 /**
@@ -100,6 +120,8 @@ export interface PersonSchema {
  *
  * @see {@link createProfilePageSchema} for an about page whose main entity is the person
  * @see {@link createEmployeeRoleSchema} for dated work history
+ * @see {@link createImageObjectSchema} and {@link createInteractionCounterSchema} for images and
+ * interaction counts
  * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
  * one person node referenced from every page
  *

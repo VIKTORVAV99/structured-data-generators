@@ -1,3 +1,4 @@
+import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
@@ -13,14 +14,22 @@ const blogPostingType = "BlogPosting" as const;
 export interface ArticleSchema {
   /** The article type. */
   "@type": "Article" | "BlogPosting" | "NewsArticle";
+  /**
+   * Canonical identifier for the article node, such as `"https://example.com/blog/post#article"`.
+   * Other nodes can reference the article by this `@id`.
+   */
+  "@id"?: string;
   /** The article's title. */
   headline: string;
   /** A one-sentence summary. */
   description?: string;
   /** The article's language as an IETF BCP 47 tag, such as `"en"`. */
   inLanguage?: string;
-  /** One or more image URLs for the article. */
-  image?: string | string[];
+  /**
+   * One or more [images](https://schema.org/image) for the article, as URLs or
+   * {@link ImageObjectSchema} nodes.
+   */
+  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
   /**
    * When the article was first published, as an ISO 8601 date-time such as
    * `"2026-03-15T21:07:31+01:00"`.
@@ -92,6 +101,7 @@ export interface ArticleSchema {
  *
  * @see {@link createPersonSchema} for the author
  * @see {@link createWebPageSchema} for the page the article is the main entity of
+ * @see {@link createImageObjectSchema} for an image with dimensions, a caption and license details
  * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
  * referencing one author node from every post
  *

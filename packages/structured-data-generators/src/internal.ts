@@ -1,5 +1,4 @@
 export const listItemType = "ListItem" as const;
-export const postalAddressType = "PostalAddress" as const;
 
 /**
  * Numbers `entries` from 1 as `ListItem`s. Each one carries `@type` and `position`, then the fields
@@ -14,3 +13,10 @@ export const toListItems = <Entry, Fields extends object>(
     position: i + 1,
     ...fieldsOf(entry),
   }));
+
+/**
+ * `{ "@id": id }` when the options carry an `@id`, and `{}` otherwise. Positional factories spread
+ * it right after `@type`, so a call without an `@id` emits no `@id` key.
+ */
+export const idOf = (options: { "@id"?: string } | undefined): { "@id"?: string } =>
+  options?.["@id"] === undefined ? {} : { "@id": options["@id"] };

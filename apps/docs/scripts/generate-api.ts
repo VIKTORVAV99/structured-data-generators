@@ -173,9 +173,8 @@ const typeSource = (type: SomeType): string => {
         : type.name;
     case "array": {
       const element = typeSource(type.elementType);
-      return ["union", "intersection"].includes(type.elementType.type)
-        ? `Array<${element}>`
-        : `${element}[]`;
+      // Goes by the source, because TypeDoc gives a union it can't resolve as an "unknown" type.
+      return / [|&] /.test(element) ? `Array<${element}>` : `${element}[]`;
     }
     case "union":
       return type.types.map(typeSource).join(" | ");

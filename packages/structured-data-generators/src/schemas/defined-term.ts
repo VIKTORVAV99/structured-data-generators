@@ -6,6 +6,8 @@ const definedTermType = "DefinedTerm" as const;
  */
 export interface DefinedTermSchema {
   "@type": typeof definedTermType;
+  /** The term's node identifier, such as `"https://example.com/blog/tag/typescript#term"`. */
+  "@id"?: string;
   /** The term, such as `"Degree"` or `"TypeScript"`. */
   name: string;
   /** A short code for the term, such as `"BSc"` or `"ts"`. */

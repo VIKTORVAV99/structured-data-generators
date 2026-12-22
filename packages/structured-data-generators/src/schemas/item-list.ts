@@ -1,6 +1,6 @@
 import type { ListItemSchema } from "./list-item.js";
 
-import { toListItems } from "../internal.js";
+import { idOf, toListItems } from "../internal.js";
 
 const itemListType = "ItemList" as const;
 
@@ -10,6 +10,8 @@ const itemListType = "ItemList" as const;
  */
 export interface ItemListSchema {
   "@type": typeof itemListType;
+  /** The list's node identifier, such as `"https://example.com/blog#itemlist"`. */
+  "@id"?: string;
   /** How many items the list has. */
   numberOfItems?: number;
   /** The list's items, in order. */
@@ -17,8 +19,12 @@ export interface ItemListSchema {
 }
 
 /** Wraps numbered `ListItem`s in an `ItemList` that counts them. */
-const itemListOf = (itemListElement: ItemListSchema["itemListElement"]): ItemListSchema => ({
+const itemListOf = (
+  itemListElement: ItemListSchema["itemListElement"],
+  options: { "@id"?: string } | undefined,
+): ItemListSchema => ({
   "@type": itemListType,
+  ...idOf(options),
   numberOfItems: itemListElement.length,
   itemListElement,
 });
@@ -31,6 +37,8 @@ const itemListOf = (itemListElement: ItemListSchema["itemListElement"]): ItemLis
  * Positions count from 1.
  *
  * @param urls - The URLs of the items, in the order the page lists them.
+ * @param options - Optional settings. `@id` sets the list's node identifier, emitted right after
+ * `@type`; without it, no `@id` key is emitted.
  *
  * @remarks
  * Pass the URLs the page actually lists. On a paginated listing, that is the current page's items.
@@ -49,8 +57,17 @@ const itemListOf = (itemListElement: ItemListSchema["itemListElement"]): ItemLis
  *
  * @category Site & navigation
  */
-export const createItemListSchema = (urls: string[]): ItemListSchema =>
-  itemListOf(toListItems(urls, (item) => ({ item })));
+export const createItemListSchema = (
+  urls: string[],
+  options?: {
+    /** The list's node identifier. */
+    "@id"?: string;
+  },
+): ItemListSchema =>
+  itemListOf(
+    toListItems(urls, (item) => ({ item })),
+    options,
+  );
 
 /**
  * Builds a schema.org [`ItemList`](https://schema.org/ItemList) whose items each carry their URL as
@@ -60,6 +77,8 @@ export const createItemListSchema = (urls: string[]): ItemListSchema =>
  * Positions count from 1. Each item carries only `@type`, `position` and `url`.
  *
  * @param urls - The URLs of the items' own pages, in the order the page lists them.
+ * @param options - Optional settings. `@id` sets the list's node identifier, emitted right after
+ * `@type`; without it, no `@id` key is emitted.
  *
  * @remarks
  * Use it on a summary page whose items are marked up in full on their own detail pages. The list
@@ -83,5 +102,14 @@ export const createItemListSchema = (urls: string[]): ItemListSchema =>
  *
  * @category Site & navigation
  */
-export const createUrlItemListSchema = (urls: string[]): ItemListSchema =>
-  itemListOf(toListItems(urls, (url) => ({ url })));
+export const createUrlItemListSchema = (
+  urls: string[],
+  options?: {
+    /** The list's node identifier. */
+    "@id"?: string;
+  },
+): ItemListSchema =>
+  itemListOf(
+    toListItems(urls, (url) => ({ url })),
+    options,
+  );
