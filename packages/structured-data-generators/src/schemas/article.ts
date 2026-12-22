@@ -111,7 +111,7 @@ export interface ArticleSchema {
  *
  * For `author` and `publisher` you can pass a full node, or a slim person with just `@id`, `name`
  * and `url` when the full node lives on another page. The same goes for the blog or site in
- * `isPartOf`.
+ * `isPartOf`. For a node in the same graph, {@link createNodeRef} is enough.
  *
  * @example
  * ```ts

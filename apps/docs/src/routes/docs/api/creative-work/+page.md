@@ -7,7 +7,7 @@ description: Articles, blogs and their posts, software applications, source code
   import FactoryList from "#lib/components/FactoryList.svelte";
 </script>
 
-What a site publishes: articles, blogs and their posts, apps, the code behind its projects, and the images that go with them. Articles, blogs, and source code take a `Person` as `author`, so they connect to the same person node as the rest of the site.
+What a site publishes: articles, blogs and their posts, apps, the code behind its projects, and the images that go with them. Articles, blogs, apps, and source code take people and organizations as `author`, so they connect to the same nodes as the rest of the site.
 
 A `Blog` is the blog as a whole. A post points at it through `isPartOf`, and the blog points at its site the same way. [Blog and its posts](/docs/recipes/blog) shows how the post, the blog, the site, and their pages fit together.
 

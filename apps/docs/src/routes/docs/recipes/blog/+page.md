@@ -139,12 +139,14 @@ The posts aren't in this page's graph, so the list has their URLs instead of ref
 
 ## When the blog is the main entity
 
-A blog's page doesn't have to be a `CollectionPage`. When its main entity is the blog rather than a list, use a `WebPage`:
+A blog's page can also have the blog itself as its main entity, instead of a list. The blog's `blogPost` then lists the posts:
 
 ```ts
-const blogPage = createWebPageSchema({
+const blogPage = createCollectionPageSchema({
   "@id": "https://example.com/blog",
+  name: "Blog",
   url: "https://example.com/blog",
+  isPartOf: website,
   mainEntity: fullBlog,
 });
 ```
