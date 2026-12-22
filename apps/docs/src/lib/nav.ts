@@ -40,6 +40,7 @@ export const NAV: NavSection[] = [
       { title: "React & Next.js", path: "/docs/recipes/react" },
       { title: "Breadcrumbs", path: "/docs/recipes/breadcrumbs" },
       { title: "Person entity graph", path: "/docs/recipes/person-graph" },
+      { title: "Blog and its posts", path: "/docs/recipes/blog" },
       { title: "Multi-node @graph", path: "/docs/recipes/graph" },
     ],
   },

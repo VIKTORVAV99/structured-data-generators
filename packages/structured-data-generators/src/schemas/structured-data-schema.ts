@@ -1,6 +1,7 @@
 import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
+import type { BlogSchema } from "./blog.js";
 import type { BrandSchema } from "./brand.js";
 import type { BreadcrumbListSchema } from "./breadcrumb-list.js";
 import type { CollectionPageSchema } from "./collection-page.js";
@@ -74,4 +75,5 @@ export type StructuredDataSchema =
   | BrandSchema
   | AggregateOfferSchema
   | EventSchema
-  | VirtualLocationSchema;
+  | VirtualLocationSchema
+  | BlogSchema;

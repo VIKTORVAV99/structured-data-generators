@@ -1,8 +1,10 @@
+import type { BlogSchema } from "./blog.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
 import type { WebPageSchema } from "./web-page.js";
+import type { WebSiteSchema } from "./web-site.js";
 
 const blogPostingType = "BlogPosting" as const;
 
@@ -43,8 +45,11 @@ export interface ArticleSchema {
   publisher?: OrganizationSchema | PersonSchema;
   /** The page the article is the main content of, as a {@link WebPageSchema} or its URL. */
   mainEntityOfPage?: WebPageSchema | string;
-  /** A reference to the site or blog the article belongs to. */
-  isPartOf?: NodeRefSchema;
+  /**
+   * The blog or site the article is [part of](https://schema.org/isPartOf), as a {@link BlogSchema},
+   * a {@link WebSiteSchema} or a reference to one.
+   */
+  isPartOf?: BlogSchema | WebSiteSchema | NodeRefSchema;
   /** The number of words in the article body. */
   wordCount?: number;
   /** The estimated reading time as an ISO 8601 duration, such as `"PT7M"`. */
@@ -75,7 +80,8 @@ export interface ArticleSchema {
  * duration, such as `PT9M`.
  *
  * For `author` and `publisher` you can pass a full node, or a slim person with just `@id`, `name`
- * and `url` when the full node lives on another page.
+ * and `url` when the full node lives on another page. The same goes for the blog or site in
+ * `isPartOf`.
  *
  * @example
  * ```ts
@@ -92,7 +98,11 @@ export interface ArticleSchema {
  *   }),
  *   url: "https://example.com/blog/post-title",
  *   mainEntityOfPage: createWebPageSchema({ "@id": "https://example.com/blog/post-title" }),
- *   isPartOf: createNodeRef("https://example.com/#website"),
+ *   isPartOf: createBlogSchema({
+ *     "@id": "https://example.com/#blog",
+ *     name: "Notes on Engines",
+ *     url: "https://example.com/blog",
+ *   }),
  *   keywords: ["typescript", "seo"],
  *   wordCount: 1713,
  *   timeRequired: "PT9M", // ISO 8601 duration
@@ -104,6 +114,8 @@ export interface ArticleSchema {
  * @see {@link createImageObjectSchema} for an image with dimensions, a caption and license details
  * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
  * referencing one author node from every post
+ * @see [Blog and its posts](https://structured-data-generators.com/docs/recipes/blog) for how a post,
+ * its blog and the site fit together
  *
  * @category Creative work
  */
