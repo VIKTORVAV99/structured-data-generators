@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  createAggregateOfferSchema,
   createAggregateRatingSchema,
   createArticleSchema,
+  createBrandSchema,
   createBreadcrumbListSchema,
   createCollectionPageRefSchema,
   createCollectionPageSchema,
@@ -23,6 +25,7 @@ import {
   createPersonSchema,
   createPlaceSchema,
   createPostalAddressSchema,
+  createProductSchema,
   createProfilePageSchema,
   createRatingSchema,
   createReviewSchema,
@@ -816,6 +819,98 @@ describe("SoftwareApplication and its building blocks keep the caller's key orde
         }),
       ),
       '{"@type":"SoftwareApplication","@id":"https://example.com/#app","name":"Example Notes","description":"Notes that sync","url":"https://example.com","image":"https://example.com/icon.png","screenshot":["https://example.com/1.png",{"@type":"ImageObject","contentUrl":"https://example.com/2.png"}],"applicationCategory":"UtilitiesApplication","applicationSubCategory":"Notes","operatingSystem":["Android","iOS"],"softwareRequirements":["A camera",{"@type":"SoftwareApplication","name":"Example Runtime"}],"featureList":["Sync","Search"],"inLanguage":["en","sv"],"softwareVersion":"2.1.0","releaseNotes":"https://example.com/changelog","downloadUrl":"https://example.com/app.apk","installUrl":"https://example.com/install","datePublished":"2026-01-01","dateModified":"2026-01-02","license":"https://example.com/license","author":{"@type":"Person","name":"Ada"},"publisher":{"@type":"Organization","name":"Org"},"offers":[{"@type":"Offer","price":0},{"@type":"Offer","priceCurrency":"USD","price":"4.99"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.6,"ratingCount":8864},"review":[{"@type":"Review","reviewBody":"Works well"}],"sameAs":["https://www.wikidata.org/wiki/Q1"]}',
+    );
+  });
+});
+
+describe("Product, Brand and AggregateOffer keep the caller's key order", () => {
+  it("createOfferSchema with itemCondition and priceValidUntil", () => {
+    assert.equal(
+      JSON.stringify(
+        createOfferSchema({
+          priceValidUntil: "2026-12-31",
+          itemCondition: "https://schema.org/UsedCondition",
+          price: 119.99,
+        }),
+      ),
+      '{"@type":"Offer","priceValidUntil":"2026-12-31","itemCondition":"https://schema.org/UsedCondition","price":119.99}',
+    );
+  });
+
+  it("createAggregateOfferSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createAggregateOfferSchema({
+          "@id": "https://example.com/anvil#offers",
+          lowPrice: 119.99,
+          highPrice: "199.99",
+          priceCurrency: "USD",
+          offerCount: 2,
+          offers: [createOfferSchema({ price: 119.99 }), createOfferSchema({ price: 199.99 })],
+          availability: "https://schema.org/InStock",
+          itemCondition: "https://schema.org/NewCondition",
+          url: "https://example.com/anvil/offers",
+          validFrom: "2026-01-01",
+          priceValidUntil: "2026-12-31",
+          seller: createOrganizationSchema({ name: "Org" }),
+          category: "Tools",
+        }),
+      ),
+      '{"@type":"AggregateOffer","@id":"https://example.com/anvil#offers","lowPrice":119.99,"highPrice":"199.99","priceCurrency":"USD","offerCount":2,"offers":[{"@type":"Offer","price":119.99},{"@type":"Offer","price":199.99}],"availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","url":"https://example.com/anvil/offers","validFrom":"2026-01-01","priceValidUntil":"2026-12-31","seller":{"@type":"Organization","name":"Org"},"category":"Tools"}',
+    );
+  });
+
+  it("createBrandSchema", () => {
+    assert.equal(
+      JSON.stringify(
+        createBrandSchema({
+          "@id": "https://example.com/#brand",
+          slogan: "Built to last",
+          name: "Example Tools",
+          url: "https://example.com",
+          logo: createImageObjectSchema({ contentUrl: "https://example.com/logo.png" }),
+          description: "Tools for smiths",
+          sameAs: ["https://www.wikidata.org/wiki/Q1"],
+        }),
+      ),
+      '{"@type":"Brand","@id":"https://example.com/#brand","slogan":"Built to last","name":"Example Tools","url":"https://example.com","logo":{"@type":"ImageObject","contentUrl":"https://example.com/logo.png"},"description":"Tools for smiths","sameAs":["https://www.wikidata.org/wiki/Q1"]}',
+    );
+  });
+
+  it("createProductSchema with every field", () => {
+    assert.equal(
+      JSON.stringify(
+        createProductSchema({
+          "@id": "https://example.com/anvil#product",
+          name: "Example Anvil",
+          description: "A steel anvil",
+          url: "https://example.com/anvil",
+          image: [
+            "https://example.com/1.jpg",
+            createImageObjectSchema({ contentUrl: "https://example.com/2.jpg" }),
+          ],
+          brand: createBrandSchema({ name: "Example Tools" }),
+          manufacturer: createOrganizationSchema({ name: "Org" }),
+          sku: "ANV-100",
+          gtin: "09506000134352",
+          mpn: "925872",
+          productID: "isbn:123-456-789",
+          model: "Classic",
+          category: ["Tools", "Tools > Anvils"],
+          color: ["Black", "Silver"],
+          material: ["Steel", createProductSchema({ name: "Oak block" })],
+          size: "XL",
+          releaseDate: "2026-01-01",
+          offers: [
+            createOfferSchema({ price: 119.99 }),
+            createAggregateOfferSchema({ highPrice: 199.99, lowPrice: 149.99 }),
+          ],
+          aggregateRating: createAggregateRatingSchema({ ratingValue: 4.4, reviewCount: 89 }),
+          review: [createReviewSchema({ reviewBody: "Heavy" })],
+          sameAs: ["https://www.wikidata.org/wiki/Q2"],
+        }),
+      ),
+      '{"@type":"Product","@id":"https://example.com/anvil#product","name":"Example Anvil","description":"A steel anvil","url":"https://example.com/anvil","image":["https://example.com/1.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/2.jpg"}],"brand":{"@type":"Brand","name":"Example Tools"},"manufacturer":{"@type":"Organization","name":"Org"},"sku":"ANV-100","gtin":"09506000134352","mpn":"925872","productID":"isbn:123-456-789","model":"Classic","category":["Tools","Tools > Anvils"],"color":["Black","Silver"],"material":["Steel",{"@type":"Product","name":"Oak block"}],"size":"XL","releaseDate":"2026-01-01","offers":[{"@type":"Offer","price":119.99},{"@type":"AggregateOffer","highPrice":199.99,"lowPrice":149.99}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.4,"reviewCount":89},"review":[{"@type":"Review","reviewBody":"Heavy"}],"sameAs":["https://www.wikidata.org/wiki/Q2"]}',
     );
   });
 });

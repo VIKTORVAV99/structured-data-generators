@@ -25,6 +25,7 @@ export interface DefinedTermSchema {
  *
  * @see {@link createEducationalCredentialSchema}, which takes a term as `credentialCategory`
  * @see {@link createCollectionPageSchema}, which takes a term as `about`, such as a tag page's tag
+ * @see {@link createProductSchema}, which takes a term as `size`
  *
  * @category Education
  */

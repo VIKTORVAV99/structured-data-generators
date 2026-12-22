@@ -74,8 +74,9 @@ export interface ImageObjectSchema {
  * });
  * ```
  *
- * @see {@link createArticleSchema} and {@link createPersonSchema}, which take images as `image`
- * @see {@link createOrganizationSchema}, which takes an image as `logo`
+ * @see {@link createArticleSchema}, {@link createPersonSchema}, {@link createProductSchema} and
+ * {@link createSoftwareApplicationSchema}, which take images as `image`
+ * @see {@link createOrganizationSchema} and {@link createBrandSchema}, which take an image as `logo`
  * @see {@link createWebPageSchema}, which takes an image as `primaryImageOfPage`
  *
  * @category Creative work

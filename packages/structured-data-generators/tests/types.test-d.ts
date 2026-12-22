@@ -1,10 +1,13 @@
 // Compile-time assertions, checked by `tsc --noEmit` and never executed
 // (the filename does not match the node --test glob).
 import {
+  createAggregateOfferSchema,
   createAggregateRatingSchema,
   createArticleSchema,
+  createBrandSchema,
   createBreadcrumbListSchema,
   createContactPointSchema,
+  createDefinedTermSchema,
   createImageObjectSchema,
   createInteractionCounterSchema,
   createNodeRef,
@@ -12,6 +15,7 @@ import {
   createOrganizationSchema,
   createPersonSchema,
   createPostalAddressSchema,
+  createProductSchema,
   createProfilePageSchema,
   createRatingSchema,
   createReviewSchema,
@@ -20,6 +24,7 @@ import {
   createWebSiteSchema,
   toJsonLd,
   type ItemAvailability,
+  type OfferItemCondition,
   type StructuredDataSchema,
 } from "structured-data-generators";
 
@@ -73,6 +78,12 @@ export const narrowed = (schema: StructuredDataSchema): string => {
       return schema.name;
     case "AggregateRating":
       return String(schema.ratingCount);
+    case "Product":
+      return String(schema.sku);
+    case "Brand":
+      return String(schema.slogan);
+    case "AggregateOffer":
+      return String(schema.lowPrice);
     default:
       return schema["@type"];
   }
@@ -129,6 +140,26 @@ export const availabilities: Record<ItemAvailability, true> = {
   "https://schema.org/SoldOut": true,
 };
 
+// @ts-expect-error: itemCondition takes the member's full URL, not its bare name
+export const bareCondition = createOfferSchema({ itemCondition: "NewCondition" });
+
+// Every member of schema.org's OfferItemCondition, checked the same way
+export const conditions: Record<OfferItemCondition, true> = {
+  "https://schema.org/DamagedCondition": true,
+  "https://schema.org/NewCondition": true,
+  "https://schema.org/RefurbishedCondition": true,
+  "https://schema.org/UsedCondition": true,
+};
+
+// @ts-expect-error: a Product needs its name
+export const productWithoutName = createProductSchema({ sku: "ANV-100" });
+
+// @ts-expect-error: a Brand needs its name
+export const brandWithoutName = createBrandSchema({ url: "https://example.com" });
+
+// @ts-expect-error: schema.org's brand takes a Brand or an Organization, not text
+export const productWithTextBrand = createProductSchema({ name: "x", brand: "Example Tools" });
+
 export const pageImageUrl = createWebPageSchema({
   "@id": "u",
   // @ts-expect-error: schema.org's primaryImageOfPage takes an ImageObject, not a URL
@@ -177,6 +208,31 @@ export const app = createSoftwareApplicationSchema({
   publisher: createPersonSchema({ name: "x" }),
   offers: createOfferSchema({ seller: createPersonSchema({ name: "x" }) }),
   review: createReviewSchema({ author: organization }),
+});
+const offer = createOfferSchema({ price: 1 });
+const priceRange = createAggregateOfferSchema({ offers: offer, seller: person });
+export const appWithPriceRange = createSoftwareApplicationSchema({ name: "x", offers: priceRange });
+export const appWithMixedOffers = createSoftwareApplicationSchema({
+  name: "x",
+  offers: [offer, priceRange],
+});
+export const product = createProductSchema({
+  name: "x",
+  image,
+  brand: organization,
+  category: "Tools",
+  color: "Black",
+  material: "Steel",
+  size: createDefinedTermSchema({ name: "Large", termCode: "L" }),
+  offers: priceRange,
+  review: createReviewSchema({}),
+});
+export const coBrandedProduct = createProductSchema({
+  name: "x",
+  image: "https://example.com/a.jpg",
+  brand: [createBrandSchema({ name: "x", logo: "https://example.com/logo.png" }), organization],
+  material: product,
+  offers: offer,
 });
 export const standaloneRating = createAggregateRatingSchema({
   ratingValue: "4.5",

@@ -1,3 +1,4 @@
+import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { OfferSchema } from "./offer.js";
@@ -92,9 +93,9 @@ export interface SoftwareApplicationSchema {
   publisher?: OrganizationSchema | PersonSchema;
   /**
    * What the app [costs](https://schema.org/offers), as one or more {@link OfferSchema} nodes, such
-   * as one per plan.
+   * as one per plan, or an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: OfferSchema | OfferSchema[];
+  offers?: OfferSchema | AggregateOfferSchema | Array<OfferSchema | AggregateOfferSchema>;
   /** The app's [average rating](https://schema.org/aggregateRating). */
   aggregateRating?: AggregateRatingSchema;
   /** One or more [reviews](https://schema.org/review) of the app. */
@@ -144,7 +145,8 @@ export interface SoftwareApplicationSchema {
  * });
  * ```
  *
- * @see {@link createOfferSchema} for the app's price
+ * @see {@link createOfferSchema} and {@link createAggregateOfferSchema} for the app's price or price
+ * range
  * @see {@link createAggregateRatingSchema} and {@link createReviewSchema} for its ratings and
  * reviews
  * @see {@link createImageObjectSchema} for an image or a screenshot with dimensions and a caption

@@ -81,6 +81,7 @@ export interface OrganizationSchema {
  * @see {@link createPostalAddressSchema}, {@link createContactPointSchema} and
  * {@link createImageObjectSchema} for its address, contact points and logo
  * @see {@link createArticleSchema}, which takes an organization as `publisher`
+ * @see {@link createProductSchema}, which takes an organization as `brand` or `manufacturer`
  * @see {@link createProfilePageSchema} for a page that presents the organization
  *
  * @category Organization
