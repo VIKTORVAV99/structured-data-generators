@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Identifier from "#lib/components/Identifier.svelte";
   import DocsLayout from "#lib/mdsvex/docs-layout.svelte";
   import type { PageProps } from "./$types";
 
@@ -40,6 +41,19 @@
     </table>
   {/each}
 
+  {#if api.valueTypes.length > 0}
+    <h2>Allowed values</h2>
+    {#each api.valueTypes as type (type.name)}
+      <h3 id={type.name}><Identifier name={type.name} /></h3>
+      {@html type.descriptionHtml}
+      <ul class="values">
+        {#each type.values as value (value)}
+          <li><code><Identifier name={JSON.stringify(value)} /></code></li>
+        {/each}
+      </ul>
+    {/each}
+  {/if}
+
   <h2>Example</h2>
   {@html api.exampleHtml}
 
@@ -53,6 +67,11 @@
   {#if api.remarksHtml}
     <h2>Notes</h2>
     {@html api.remarksHtml}
+  {/if}
+
+  {#if api.usedByHtml}
+    <h2>Used by</h2>
+    {@html api.usedByHtml}
   {/if}
 
   {#if api.seeHtml}

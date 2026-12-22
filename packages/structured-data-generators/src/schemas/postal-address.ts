@@ -43,9 +43,6 @@ export interface PostalAddressSchema extends Omit<ContactPointSchema, "@type"> {
  * });
  * ```
  *
- * @see {@link createOrganizationSchema}, which takes an address as `address`
- * @see {@link createPlaceSchema}, which takes an address as `address`
- * @see {@link createEventSchema}, which takes an address as `location`
  * @see {@link createContactPointSchema} for contact details without an address
  *
  * @category Organization

@@ -27,8 +27,6 @@ export interface CountrySchema {
  * ```
  *
  * @see {@link createPlaceSchema} for a place with a locality
- * @see {@link createPersonSchema}, which takes a country as `birthPlace`
- * @see {@link createContactPointSchema}, which takes a country as `areaServed`
  *
  * @category Organization
  */

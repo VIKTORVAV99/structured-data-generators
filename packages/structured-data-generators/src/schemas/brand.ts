@@ -41,7 +41,6 @@ export interface BrandSchema {
  * });
  * ```
  *
- * @see {@link createProductSchema}, which takes a brand as `brand`
  * @see {@link createOrganizationSchema} for the company behind a brand
  * @see {@link createImageObjectSchema} for a logo with dimensions
  *

@@ -31,7 +31,6 @@ export interface InteractionCounterSchema {
  * });
  * ```
  *
- * @see {@link createPersonSchema}, which takes counters as `interactionStatistic`
  * @see {@link createProfilePageSchema} for the profile page that presents the person
  *
  * @category Person

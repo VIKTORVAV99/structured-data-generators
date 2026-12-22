@@ -48,8 +48,6 @@ export interface AggregateRatingSchema extends Omit<RatingSchema, "@type"> {
  * });
  * ```
  *
- * @see {@link createProductSchema}, {@link createSoftwareApplicationSchema} and
- * {@link createEventSchema}, which take it as `aggregateRating`
  * @see {@link createReviewSchema} for a single review
  *
  * @category Offers & reviews

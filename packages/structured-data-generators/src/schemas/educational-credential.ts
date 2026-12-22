@@ -33,9 +33,6 @@ export interface EducationalCredentialSchema {
  * [`EducationalOccupationalCredential`](https://schema.org/EducationalOccupationalCredential) for
  * a degree, a diploma or a certificate.
  *
- * @remarks
- * Attach one or more to a person through `hasCredential`.
- *
  * @example
  * ```ts
  * const degree = createEducationalCredentialSchema({
@@ -50,7 +47,6 @@ export interface EducationalCredentialSchema {
  * });
  * ```
  *
- * @see {@link createPersonSchema}, which takes credentials as `hasCredential`
  * @see {@link createDefinedTermSchema} for the credential's category
  * @see {@link createCollegeOrUniversitySchema} for the institution that recognizes it
  *

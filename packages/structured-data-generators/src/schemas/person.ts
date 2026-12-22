@@ -122,7 +122,6 @@ export interface PersonSchema {
  * @see {@link createEmployeeRoleSchema} for dated work history
  * @see {@link createImageObjectSchema} and {@link createInteractionCounterSchema} for images and
  * interaction counts
- * @see {@link createEventSchema}, which takes a person as `organizer`, `performer` or `sponsor`
  * @see [Person entity graph](https://structured-data-generators.com/docs/recipes/person-graph) for
  * one person node referenced from every page
  *

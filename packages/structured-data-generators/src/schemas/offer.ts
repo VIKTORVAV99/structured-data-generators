@@ -77,8 +77,6 @@ export interface OfferSchema {
  * });
  * ```
  *
- * @see {@link createProductSchema}, {@link createSoftwareApplicationSchema} and
- * {@link createEventSchema}, which take offers as `offers`
  * @see {@link createAggregateOfferSchema} for the price range of several offers
  * @see {@link createOrganizationSchema} and {@link createPersonSchema} for the seller
  *

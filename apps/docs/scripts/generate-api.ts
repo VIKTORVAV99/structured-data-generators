@@ -1,6 +1,7 @@
 // Generates the API reference from the package's JSDoc: one page per factory, grouped by
-// `@category`. TypeDoc reads the comments; this script checks they are complete, type-checks and
-// runs every `@example` against the built package, and writes the page data to src/lib/generated/.
+// `@category`. TypeDoc reads the comments and the declared types; this script checks the comments are
+// complete, type-checks and runs every `@example` against the built package, works out which fields
+// take each type, and writes the page data to src/lib/generated/.
 // The docs dev, build and check scripts run it first. The root `npm run build` builds the package
 // before them; a docs-only build has no package to run the examples against.
 
@@ -10,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import {
   Application,
   type CommentDisplayPart,
+  Converter,
   type DeclarationReflection,
   type ParameterReflection,
   Reflection,
@@ -19,7 +21,7 @@ import {
 } from "typedoc";
 import ts from "typescript";
 
-import type { ApiCategory, ApiEntry, ApiInput, ApiPage } from "../src/lib/api.ts";
+import type { ApiCategory, ApiEntry, ApiInput, ApiPage, ApiValueType } from "../src/lib/api.ts";
 
 import { SITE_URL } from "../src/lib/config.ts";
 import { highlight } from "../src/lib/highlight.ts";
@@ -78,6 +80,21 @@ const app = await Application.bootstrap({
   tsconfig: `${PACKAGE_DIR}tsconfig.build.json`,
   sort: ["source-order"],
   treatWarningsAsErrors: true,
+});
+// By default TypeDoc resolves a field's type, which replaces an alias such as `ItemAvailability` with
+// its values and orders a union by the package's export order. This reads the type as written.
+app.converter.on(Converter.EVENT_BEGIN, (context) => {
+  context.convertingTypeNode = true;
+});
+// `typeof offerType` names a constant the package doesn't export, so it still resolves to its value.
+app.converter.on(Converter.EVENT_CREATE_DECLARATION, (context, reflection) => {
+  if (reflection.type?.type !== "query") return;
+  const symbol = context.getSymbolFromReflection(reflection);
+  if (!symbol) return;
+  reflection.type = context.converter.convertType(
+    context.withScope(reflection),
+    context.checker.getTypeOfSymbol(symbol),
+  );
 });
 const project = await app.convert();
 if (project) app.validate(project);
@@ -158,6 +175,16 @@ const marked = new Marked({
 });
 const toHtml = (markdown: string): string => marked.parse(markdown, { async: false });
 const toInlineHtml = (markdown: string): string => marked.parseInline(markdown, { async: false });
+/**
+ * Inline HTML for a table cell. Code too long for a line of the narrowest description column may wrap
+ * between words or before a URL's `#`; shorter code moves to the next line whole.
+ */
+const toCellHtml = (markdown: string): string =>
+  toInlineHtml(markdown).replace(/<code>([^<]*)<\/code>/g, (code, text: string) =>
+    text.replace(/&#?\w+;/g, "_").length > 21
+      ? code.replace(/(?<=[a-z])(?=[A-Z])|(?<=[\w/])(?=#)/g, "<wbr>")
+      : code,
+  );
 
 // ─── Types to TypeScript and Markdown ────────────────────────────────────────────────────────────
 
@@ -195,10 +222,56 @@ const typeSource = (type: SomeType): string => {
   }
 };
 
+/** The type a type alias stands for, or undefined for any other reflection. */
+const aliasedType = (target: Reflection | undefined): SomeType | undefined =>
+  target?.kindOf(ReflectionKind.TypeAlias) ? (target as DeclarationReflection).type : undefined;
+
+/**
+ * The values of a type made only of string literals, in declared order, or undefined for any other
+ * type.
+ */
+const literalValues = (type: SomeType): string[] | undefined => {
+  switch (type.type) {
+    case "literal":
+      return typeof type.value === "string" ? [type.value] : undefined;
+    case "union": {
+      const members = type.types.map(literalValues);
+      return members.every((member) => member !== undefined) ? members.flat() : undefined;
+    }
+    case "templateLiteral":
+      return type.tail.reduce<string[] | undefined>(
+        (starts, [part, text]) => {
+          const values = literalValues(part);
+          return values && starts?.flatMap((start) => values.map((value) => start + value + text));
+        },
+        [type.head],
+      );
+    case "reference": {
+      const aliased = aliasedType(type.reflection);
+      return aliased && literalValues(aliased);
+    }
+    default:
+      return undefined;
+  }
+};
+
+/**
+ * The named types made only of string literals, such as `ItemAvailability`. A page lists the values
+ * of each one its fields take, and the fields table links the name to that list.
+ */
+const valueTypes = new Map<Reflection, string[]>();
+for (const alias of project.getChildrenByKind(ReflectionKind.TypeAlias)) {
+  const values = alias.type && literalValues(alias.type);
+  if (values) valueTypes.set(alias, values);
+}
+
 const orList = (items: string[]): string =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
 
-/** A type as Markdown, linking each interface to its factory's page, for the fields table. */
+/**
+ * A type as Markdown, for the fields table. An interface links to its factory's page, and a type with
+ * a list of values to that list, further down the same page.
+ */
 const typeMarkdown = (type: SomeType): string => {
   const code = `\`${typeSource(type)}\``;
   switch (type.type) {
@@ -206,8 +279,8 @@ const typeMarkdown = (type: SomeType): string => {
     case "array": {
       // An array links where its element type does.
       const target = type.type === "array" ? type.elementType : type;
-      const href =
-        target.type === "reference" && target.reflection ? hrefOf(target.reflection) : undefined;
+      const named = target.type === "reference" ? target.reflection : undefined;
+      const href = named && (valueTypes.has(named) ? `#${named.name}` : hrefOf(named));
       return href ? `[${code}](${href})` : code;
     }
     case "union": {
@@ -244,10 +317,20 @@ interface Row {
   doc: readonly CommentDisplayPart[] | undefined;
 }
 
+/** A field's type, reading `OfferSchema["seller"]` as the type `seller` is declared with. */
+const declaredType = (type: SomeType | undefined): SomeType | undefined => {
+  if (type?.type !== "indexedAccess") return type;
+  const { objectType, indexType } = type;
+  if (objectType.type !== "reference" || indexType.type !== "literal") return type;
+  const target = objectType.reflection as DeclarationReflection | undefined;
+  const field = target?.children?.find(({ name }) => name === indexType.value);
+  return field ? declaredType(field.type) : type;
+};
+
 /** A row for an options property or a positional parameter. */
 const row = (member: DeclarationReflection | ParameterReflection): Row => ({
   name: member.name,
-  type: member.type,
+  type: declaredType(member.type),
   optional: member.flags.isOptional,
   inherited: "inheritedFrom" in member && member.inheritedFrom !== undefined,
   doc: member.comment?.summary,
@@ -289,26 +372,124 @@ const optionsRows = (type: SomeType): Row[] | undefined => {
 const rank = (row: Row): number => (row.name.startsWith("@") ? 0 : row.inherited ? 2 : 1);
 const byRank = (a: Row, b: Row): number => rank(a) - rank(b);
 
-/** The fields or parameters table of one signature. */
-const inputOf = (name: string, { parameters = [] }: SignatureReflection): ApiInput => {
+/** What one signature takes: an options object's properties, or its positional parameters. */
+interface Input {
+  takesOptions: boolean;
+  rows: Row[];
+}
+
+const inputOf = ({ parameters = [] }: SignatureReflection): Input => {
   const [only] = parameters;
   const options = parameters.length === 1 && only?.type ? optionsRows(only.type) : undefined;
-  const rows = options ?? parameters.map(row);
   return {
     takesOptions: options !== undefined,
-    fields: rows.sort(byRank).map((row) => {
-      const description = toMarkdown(name, row.doc ?? []);
-      if (!description)
-        fail(name, `${options ? "field" : "@param"} ${row.name} needs a doc comment`);
-      return {
-        name: row.name,
-        href: options ? (KEYWORD_SPECS[row.name] ?? `https://schema.org/${row.name}`) : undefined,
-        typeHtml: toInlineHtml(row.type ? typeMarkdown(row.type) : "`unknown`"),
-        required: !row.optional,
-        descriptionHtml: toInlineHtml(description),
-      };
-    }),
+    rows: (options ?? parameters.map(row)).sort(byRank),
   };
+};
+
+/** The fields or parameters table of one signature. */
+const tableOf = (name: string, { takesOptions, rows }: Input): ApiInput => ({
+  takesOptions,
+  fields: rows.map((row) => {
+    const description = toMarkdown(name, row.doc ?? []);
+    if (!description)
+      fail(name, `${takesOptions ? "field" : "@param"} ${row.name} needs a doc comment`);
+    return {
+      name: row.name,
+      href: takesOptions
+        ? (KEYWORD_SPECS[row.name] ?? `https://schema.org/${row.name}`)
+        : undefined,
+      typeHtml: toCellHtml(row.type ? typeMarkdown(row.type) : "`unknown`"),
+      required: !row.optional,
+      descriptionHtml: toCellHtml(description),
+    };
+  }),
+});
+
+// ─── Which fields take which type ────────────────────────────────────────────────────────────────
+
+/** The union of every node, which a field such as `mainEntity` takes. */
+const anyNode = project
+  .getChildrenByKind(ReflectionKind.TypeAlias)
+  .find(({ name }) => name === "StructuredDataSchema");
+if (!anyNode) fail("StructuredDataSchema", "is not exported, so no page can list its fields");
+
+/**
+ * The package's own types that a type takes, on their own, in a union or in an array. An alias counts
+ * with the types it stands for, except the union of every node, which stays one type.
+ */
+const takenTypes = (type: SomeType | undefined): Reflection[] => {
+  switch (type?.type) {
+    case "reference": {
+      const target = type.reflection;
+      if (!target) return [];
+      return target === anyNode ? [target] : [target, ...takenTypes(aliasedType(target))];
+    }
+    case "array":
+      return takenTypes(type.elementType);
+    case "union":
+      return type.types.flatMap(takenTypes);
+    default:
+      return [];
+  }
+};
+
+/** What each signature of a factory with a generated page takes. */
+const inputsOf = new Map(
+  functions
+    .filter(({ name }) => routeOf.has(name))
+    .map((fn) => [fn.name, (fn.signatures ?? []).map(inputOf)] as const),
+);
+
+/** For each type, the factories with fields that take it, and the names of those fields. */
+const usersOf = new Map<Reflection, Map<string, Set<string>>>();
+for (const [factory, inputs] of inputsOf) {
+  for (const { name, type } of inputs.flatMap(({ rows }) => rows)) {
+    for (const taken of takenTypes(type)) {
+      const users = usersOf.get(taken) ?? new Map<string, Set<string>>();
+      usersOf.set(taken, users.set(factory, (users.get(factory) ?? new Set()).add(name)));
+    }
+  }
+}
+
+/** The factories with fields that take a type, sorted by name, as Markdown links and field names. */
+const usersMarkdown = (type: Reflection): { link: string; fields: string[] }[] =>
+  [...(usersOf.get(type) ?? [])]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([factory, fields]) => ({
+      link: `[\`${factory}\`](${pagePath.get(factory)})`,
+      fields: [...fields].map((field) => `\`${field}\``),
+    }));
+
+const everyNode = new Set(takenTypes(aliasedType(anyNode)));
+
+/**
+ * The "Used by" section of a type's page: the fields that name the type, then one line for the
+ * fields that take every node.
+ */
+const usedByMarkdown = (type: Reflection): string => {
+  const named = usersMarkdown(type).map(({ link, fields }) => `- ${link}: ${fields.join(", ")}`);
+  const any = (anyNode && everyNode.has(type) ? usersMarkdown(anyNode) : []).map(
+    ({ link, fields }) => `${fields.join(" and ")} in ${link}`,
+  );
+  return [
+    named.join("\n"),
+    any.length > 0 ? `Fields that take any node also take this one: ${any.join(", ")}.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+};
+
+/** The values of each named type that the given inputs take, in the order the fields name them. */
+const valueTypesOf = (inputs: Input[]): ApiValueType[] => {
+  const taken = new Set(inputs.flatMap(({ rows }) => rows.flatMap(({ type }) => takenTypes(type))));
+  return [...taken].flatMap((type) => {
+    const values = valueTypes.get(type);
+    if (!values) return [];
+    const description = toMarkdown(type.name, type.comment?.summary ?? []);
+    if (!description) fail(type.name, "needs a doc comment");
+    return [{ name: type.name, descriptionHtml: toHtml(description), values }];
+  });
 };
 
 /** A signature as TypeScript source, broken over lines when it is long. */
@@ -425,6 +606,9 @@ for (const fn of functions) {
   const see = toMarkdown(fn.name, comment.getTag("@see")?.content ?? []);
 
   const signatures = [signature, ...overloads];
+  const inputs = inputsOf.get(fn.name) ?? [];
+  const returned = signature.type?.type === "reference" ? signature.type.reflection : undefined;
+  const usedBy = returned ? usedByMarkdown(returned) : "";
   pages.push({
     ...route,
     name: fn.name,
@@ -434,10 +618,12 @@ for (const fn of functions) {
       signatures.map((each) => signatureSource(fn.name, each)).join("\n\n"),
       "typescript",
     ),
-    inputs: signatures.map((each) => inputOf(fn.name, each)),
+    inputs: inputs.map((each) => tableOf(fn.name, each)),
+    valueTypes: valueTypesOf(inputs),
     exampleHtml: highlight(exampleCode, "typescript"),
     outputHtml: highlight(JSON.stringify(output, null, 2), "json"),
     remarksHtml: remarks ? toHtml(remarks) : "",
+    usedByHtml: usedBy ? toHtml(usedBy) : "",
     seeHtml: see ? toHtml(see.startsWith("- ") ? see : `- ${see}`) : "",
   });
   entries.push({

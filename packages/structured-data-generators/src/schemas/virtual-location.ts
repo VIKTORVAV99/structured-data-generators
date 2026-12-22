@@ -31,7 +31,6 @@ export interface VirtualLocationSchema {
  * });
  * ```
  *
- * @see {@link createEventSchema}, which takes a virtual location as `location`
  * @see {@link createPlaceSchema} for a physical location
  *
  * @category Events
