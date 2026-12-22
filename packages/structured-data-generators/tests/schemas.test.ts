@@ -1292,6 +1292,12 @@ describe("LocalBusiness and its building blocks keep the caller's key order", ()
 });
 
 describe("subtypes take their parent's fields in the caller's key order", () => {
+  const schools = [
+    [createEducationalOrganizationSchema, "EducationalOrganization"],
+    [createCollegeOrUniversitySchema, "CollegeOrUniversity"],
+    [createHighSchoolSchema, "HighSchool"],
+  ] as const;
+
   it("createProfilePageSchema with WebPage's fields", () => {
     assert.equal(
       JSON.stringify(
@@ -1343,14 +1349,9 @@ describe("subtypes take their parent's fields in the caller's key order", () => 
       telephone: "+44-20-7946-0000",
       email: "hello@example.com",
     };
-    const cases: [unknown, string][] = [
-      [createEducationalOrganizationSchema(options), "EducationalOrganization"],
-      [createCollegeOrUniversitySchema(options), "CollegeOrUniversity"],
-      [createHighSchoolSchema(options), "HighSchool"],
-    ];
-    for (const [schema, type] of cases) {
+    for (const [create, type] of schools) {
       assert.equal(
-        JSON.stringify(schema),
+        JSON.stringify(create(options)),
         `{"@type":"${type}","logo":"https://example.com/logo.png","name":"Example School","alternateName":"ES","legalName":"Example School Trust","description":"Teaches examples","address":{"@type":"PostalAddress","addressLocality":"London"},"contactPoint":{"@type":"ContactPoint","contactType":"admissions"},"telephone":"+44-20-7946-0000","email":"hello@example.com"}`,
       );
     }
@@ -1363,14 +1364,9 @@ describe("subtypes take their parent's fields in the caller's key order", () => 
       hasMap: "https://example.com/map",
       geo: createGeoCoordinatesSchema({ latitude: 51.52, longitude: -0.097 }),
     };
-    const cases: [unknown, string][] = [
-      [createEducationalOrganizationSchema(options), "EducationalOrganization"],
-      [createCollegeOrUniversitySchema(options), "CollegeOrUniversity"],
-      [createHighSchoolSchema(options), "HighSchool"],
-    ];
-    for (const [schema, type] of cases) {
+    for (const [create, type] of schools) {
       assert.equal(
-        JSON.stringify(schema),
+        JSON.stringify(create(options)),
         `{"@type":"${type}","openingHoursSpecification":{"@type":"OpeningHoursSpecification","opens":"08:00"},"name":"Example School","hasMap":"https://example.com/map","geo":{"@type":"GeoCoordinates","latitude":51.52,"longitude":-0.097}}`,
       );
     }

@@ -55,6 +55,7 @@ import {
   type PlaceSchema,
   type RatingSchema,
   type StructuredDataSchema,
+  type WebPageSchema,
 } from "structured-data-generators";
 
 // Factories preserve the literal @type
@@ -91,34 +92,26 @@ export const anyNodeGraph: string = toJsonLd([anyNode]);
 // Every node type has an "@id" field, so any node can be referenced
 export const anyNodeId: string | undefined = anyNode["@id"];
 
-// A node type with every field of a parent type extends it, so it belongs in the parent's union.
-// Each line fails when a new subtype is left out. An AggregateOffer has no `price`, so that field
-// doesn't count. A Country has none of Place's own fields, so this can't check for it.
+// Each parent type that has modelled subtypes, with the union of them all. A node type with every
+// field of the parent extends it, so it belongs in the union, and a field that takes the parent takes
+// the whole union. The error names the types left out and the fields that are too narrow, as
+// "Type.field". An AggregateOffer has no `price`, so that field doesn't count. schema.org's
+// CreativeWork isn't modelled, so the fields that every creative work has stand in for it. A Country
+// has none of Place's own fields, so this can't tell that it's a place.
+type Unions =
+  | [OrganizationSchema, AnyOrganizationSchema]
+  | [PlaceSchema, AnyPlaceSchema]
+  | [Omit<OfferSchema, "price">, AnyOfferSchema]
+  | [RatingSchema, AnyRatingSchema]
+  | [ContactPointSchema, AnyContactPointSchema]
+  | [Pick<WebPageSchema, "isPartOf" | "about" | "mentions">, AnyCreativeWorkSchema];
 type AnyNode = typeof anyNode;
-type NodeWith<Fields extends PropertyKey, Node = AnyNode> = Node extends unknown
-  ? [Fields] extends [keyof Node]
+type SubtypeOf<Parent, Node = AnyNode> = Node extends { "@type": string }
+  ? [keyof Parent] extends [keyof Node]
     ? Node
     : never
   : never;
-declare const organizations: NodeWith<keyof OrganizationSchema>;
-export const allOrganizations: AnyOrganizationSchema = organizations;
-declare const places: NodeWith<keyof PlaceSchema>;
-export const allPlaces: AnyPlaceSchema = places;
-declare const offers: NodeWith<Exclude<keyof OfferSchema, "price">>;
-export const allOffers: AnyOfferSchema = offers;
-declare const ratings: NodeWith<keyof RatingSchema>;
-export const allRatings: AnyRatingSchema = ratings;
-declare const contactPoints: NodeWith<keyof ContactPointSchema>;
-export const allContactPoints: AnyContactPointSchema = contactPoints;
-
-// A field that takes a parent type takes its whole union. Each line names the fields that don't, as
-// "Type.field", and there are none.
-type OneOf<Value> =
-  NonNullable<Value> extends infer Each
-    ? Each extends readonly (infer Element)[]
-      ? Element
-      : Each
-    : never;
+type OneOf<Value> = Value extends readonly (infer Element)[] ? Element : Value;
 type FieldsWithout<Parent, Union, Node = AnyNode> = Node extends { "@type": string }
   ? {
       [Field in keyof Node & string]-?: [Parent] extends [OneOf<Node[Field]>]
@@ -128,14 +121,11 @@ type FieldsWithout<Parent, Union, Node = AnyNode> = Node extends { "@type": stri
         : never;
     }[keyof Node & string]
   : never;
-type None<Fields extends never> = Fields;
-export type NarrowFields = [
-  None<FieldsWithout<OrganizationSchema, AnyOrganizationSchema>>,
-  None<FieldsWithout<PlaceSchema, AnyPlaceSchema>>,
-  None<FieldsWithout<OfferSchema, AnyOfferSchema>>,
-  None<FieldsWithout<RatingSchema, AnyRatingSchema>>,
-  None<FieldsWithout<ContactPointSchema, AnyContactPointSchema>>,
-];
+type Gaps<Pair = Unions> = Pair extends [infer Parent, infer Union]
+  ? Exclude<SubtypeOf<Parent>, Union>["@type"] | FieldsWithout<Parent, Union>
+  : never;
+type None<Problems extends never> = Problems;
+export type UnionGaps = None<Gaps>;
 
 // A field that takes a node also takes a reference to one. The exception is a list's
 // `itemListElement`, which the list factories build themselves.
@@ -153,6 +143,24 @@ type FieldsWithoutReference<Node = AnyNode> = Node extends { "@type": string }
 export type UnreferencedFields = None<
   Exclude<FieldsWithoutReference, `${"ItemList" | "BreadcrumbList"}.itemListElement`>
 >;
+
+// A field takes the same values on every type that has it. The exception is `worksFor` on an
+// EmployeeRole, because a role has one employer.
+type ValueOf<Field extends PropertyKey, Node = AnyNode> = Node extends unknown
+  ? Field extends keyof Node
+    ? NonNullable<Node[Field]>
+    : never
+  : never;
+type NarrowerFields<Node = AnyNode> = Node extends { "@type": string }
+  ? {
+      [Field in Exclude<keyof Node & string, "@type">]-?: [ValueOf<Field>] extends [
+        NonNullable<Node[Field]>,
+      ]
+        ? never
+        : `${Node["@type"]}.${Field}`;
+    }[Exclude<keyof Node & string, "@type">]
+  : never;
+export type UnevenFields = None<Exclude<NarrowerFields, "EmployeeRole.worksFor">>;
 
 // Every member of the union carries "@type", and each "@type" belongs to one member, so the union
 // narrows on it without an `in` check first
@@ -336,27 +344,6 @@ export const blogInPerson = createBlogSchema({
   // @ts-expect-error: isPartOf takes a creative work, not the person who runs the blog
   isPartOf: createPersonSchema({ name: "x" }),
 });
-
-// Every member of AnyCreativeWorkSchema, the types schema.org places under CreativeWork, checked the
-// same way. isPartOf takes any of them.
-export const creativeWorks: Record<AnyCreativeWorkSchema["@type"], true> = {
-  Article: true,
-  Blog: true,
-  BlogPosting: true,
-  CollectionPage: true,
-  EducationalOccupationalCredential: true,
-  ImageObject: true,
-  MobileApplication: true,
-  NewsArticle: true,
-  ProfilePage: true,
-  Review: true,
-  SoftwareApplication: true,
-  SoftwareSourceCode: true,
-  VideoGame: true,
-  WebApplication: true,
-  WebPage: true,
-  WebSite: true,
-};
 
 // @ts-expect-error: an entry is the value of the item's `item`, not an object that picks its key
 export const listOfUrlObjects = createItemListSchema([{ url: "https://example.com/blog/a" }]);
@@ -637,25 +624,21 @@ export const reviewWithAverage = createReviewSchema({
 });
 
 // mainEntityOfPage and license take what isPartOf does, because schema.org gives them the same range
-const profile = createProfilePageSchema({ mainEntity: createNodeRef("https://example.com/#x") });
 export const personOnPages = createPersonSchema({
   name: "x",
-  mainEntityOfPage: ["https://example.com/about", profile],
+  mainEntityOfPage: ["https://example.com/about", referencedProfile],
 });
 export const articleOnProfile = createArticleSchema({
   headline: "h",
   datePublished: "d",
-  mainEntityOfPage: profile,
+  mainEntityOfPage: referencedProfile,
   keywords: ["a", createDefinedTermSchema({ name: "x" })],
 });
-export const blogOnProfile = createBlogSchema({ name: "x", mainEntityOfPage: profile });
 export const licensedImage = createImageObjectSchema({
   contentUrl: "https://example.com/a.jpg",
   license: page,
   acquireLicensePage: page,
 });
-export const licensedApp = createSoftwareApplicationSchema({ name: "x", license: page });
-export const licensedCode = createSoftwareSourceCodeSchema({ name: "x", license: page });
 
 // These fields take the node types in schema.org's range, not only text
 const term = createDefinedTermSchema({ name: "x" });
@@ -672,7 +655,6 @@ export const credentialByText = createEducationalCredentialSchema({
   educationalLevel: term,
 });
 export const offerInCategory = createOfferSchema({ category: term });
-export const offersInCategory = createAggregateOfferSchema({ category: term });
 export const productInCategories = createProductSchema({ name: "x", category: ["Tools", term] });
 export const organizationAtAddress = createOrganizationSchema({ name: "x", location: address });
 export const organizationOnline = createOrganizationSchema({
@@ -712,7 +694,8 @@ export const authorOfWrongType = createArticleSchema({
   author: eventAtPlace,
 });
 
-// These fields take several values where schema.org's property makes sense more than once
+// These fields take several values, because schema.org's property makes sense more than once. One type
+// per property is enough: `UnevenFields` holds the others to it.
 const both = [person, organization];
 export const jointArticle = createArticleSchema({
   headline: "h",
@@ -720,17 +703,6 @@ export const jointArticle = createArticleSchema({
   inLanguage: ["en", "fr"],
   publisher: both,
 });
-export const jointBlog = createBlogSchema({ name: "x", publisher: both });
-export const jointSite = createWebSiteSchema({
-  name: "x",
-  url: "https://example.com",
-  inLanguage: ["en", "fr"],
-  author: both,
-  publisher: both,
-});
-export const jointCode = createSoftwareSourceCodeSchema({ name: "x", author: both });
-export const jointApp = createSoftwareApplicationSchema({ name: "x", publisher: both });
-export const bilingualPage = createWebPageSchema({ "@id": "u", inLanguage: ["en", "fr"] });
 export const jointOffer = createOfferSchema({ seller: both, category: ["Subscription", term] });
 export const jointProduct = createProductSchema({ name: "x", manufacturer: [organization, bar] });
 export const jointCredential = createEducationalCredentialSchema({
@@ -746,8 +718,3 @@ export const organizationWithOffices = createOrganizationSchema({
   location: [address, bar, "Remote"],
 });
 export const placeWithTwoAddresses = createPlaceSchema({ address: [address, "1 Example Street"] });
-export const geoWithTwoAddresses = createGeoCoordinatesSchema({
-  latitude: 51.52,
-  longitude: -0.097,
-  address: [address, "1 Example Street"],
-});
