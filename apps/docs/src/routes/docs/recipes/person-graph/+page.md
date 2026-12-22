@@ -28,9 +28,16 @@ const person = createPersonSchema({
 const profilePage = createProfilePageSchema({
   "@id": "https://example.com/about",
   url: "https://example.com/about",
+  isPartOf: createWebSiteSchema({
+    "@id": "https://example.com/#website",
+    name: "Ada Lovelace",
+    url: "https://example.com",
+  }),
   mainEntity: person,
 });
 ```
+
+The page's `isPartOf` is a slim version of the site: its `@id`, `name` and `url`. The full `WebSite` node is on the home page.
 
 ## Reference it everywhere else
 

@@ -5,9 +5,7 @@ import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
-import type { StructuredDataSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
-import type { WebSiteSchema } from "./web-site.js";
 
 const blogType = "Blog" as const;
 
@@ -56,17 +54,17 @@ export interface BlogSchema {
    * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, a
    * reference to one, or an array of them.
    */
-  about?: StructuredDataSchema | NodeRefSchema | Array<StructuredDataSchema | NodeRefSchema>;
+  about?: WebPageSchema["about"];
   /**
    * One or more [keywords](https://schema.org/keywords) for the blog, as text, URLs or
    * {@link DefinedTermSchema} nodes.
    */
   keywords?: string | DefinedTermSchema | Array<string | DefinedTermSchema>;
   /**
-   * The site the blog is [part of](https://schema.org/isPartOf), as a {@link WebSiteSchema} or a
-   * reference to one.
+   * What the blog is [part of](https://schema.org/isPartOf), usually its {@link WebSiteSchema}. It
+   * takes any creative work, a reference to one, a URL, or an array of them.
    */
-  isPartOf?: WebSiteSchema | NodeRefSchema;
+  isPartOf?: WebPageSchema["isPartOf"];
   /**
    * The page the blog is the [main entity of](https://schema.org/mainEntityOfPage), as its URL, a
    * {@link WebPageSchema}, a {@link CollectionPageSchema} or a reference to one.

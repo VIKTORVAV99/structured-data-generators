@@ -36,6 +36,25 @@ import type { WebPageSchema } from "./web-page.js";
 import type { WebSiteSchema } from "./web-site.js";
 
 /**
+ * Any node whose type schema.org places under [`CreativeWork`](https://schema.org/CreativeWork),
+ * such as a site, a page, a blog or an article.
+ *
+ * `isPartOf` takes it, because schema.org's range for that property is `CreativeWork`.
+ */
+export type AnyCreativeWorkSchema =
+  | WebSiteSchema
+  | WebPageSchema
+  | ProfilePageSchema
+  | CollectionPageSchema
+  | BlogSchema
+  | ArticleSchema
+  | SoftwareApplicationSchema
+  | SoftwareSourceCodeSchema
+  | ImageObjectSchema
+  | ReviewSchema
+  | EducationalCredentialSchema;
+
+/**
  * Any node {@link toJsonLd} serializes, on its own or as part of a graph.
  *
  * Every member carries `@type`, and each `@type` belongs to one member, so the union narrows on
@@ -43,19 +62,13 @@ import type { WebSiteSchema } from "./web-site.js";
  * left out for that reason: they go inside another node, not into `toJsonLd` on their own.
  */
 export type StructuredDataSchema =
+  | AnyCreativeWorkSchema
   | PersonSchema
   | OrganizationSchema
   | EducationalOrganizationSchema
   | CollegeOrUniversitySchema
   | HighSchoolSchema
   | EmployeeRoleSchema
-  | EducationalCredentialSchema
-  | WebPageSchema
-  | SoftwareSourceCodeSchema
-  | ArticleSchema
-  | ProfilePageSchema
-  | WebSiteSchema
-  | CollectionPageSchema
   | BreadcrumbListSchema
   | ItemListSchema
   | ListItemSchema
@@ -63,17 +76,13 @@ export type StructuredDataSchema =
   | PlaceSchema
   | CountrySchema
   | PostalAddressSchema
-  | ImageObjectSchema
   | ContactPointSchema
   | InteractionCounterSchema
-  | SoftwareApplicationSchema
   | OfferSchema
   | RatingSchema
   | AggregateRatingSchema
-  | ReviewSchema
   | ProductSchema
   | BrandSchema
   | AggregateOfferSchema
   | EventSchema
-  | VirtualLocationSchema
-  | BlogSchema;
+  | VirtualLocationSchema;

@@ -125,6 +125,23 @@ describe("createItemListSchema and createUrlItemListSchema", () => {
     );
   });
 
+  it("createItemListSchema emits each entry as the item it is", () => {
+    assert.equal(
+      JSON.stringify(
+        createItemListSchema([
+          createNodeRef("https://example.com/blog/a#article"),
+          "https://example.com/blog/b",
+          createArticleSchema({
+            url: "https://example.com/blog/c",
+            headline: "C",
+            datePublished: "2026-07-20",
+          }),
+        ]),
+      ),
+      '{"@type":"ItemList","numberOfItems":3,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@id":"https://example.com/blog/a#article"}},{"@type":"ListItem","position":2,"item":"https://example.com/blog/b"},{"@type":"ListItem","position":3,"item":{"@type":"BlogPosting","url":"https://example.com/blog/c","headline":"C","datePublished":"2026-07-20"}}]}',
+    );
+  });
+
   it("createUrlItemListSchema emits url instead of item", () => {
     assert.equal(
       JSON.stringify(createUrlItemListSchema(urls)),
@@ -555,6 +572,19 @@ describe("new fields keep the caller's key order", () => {
     );
   });
 
+  it("createImageObjectSchema with a description", () => {
+    assert.equal(
+      JSON.stringify(
+        createImageObjectSchema({
+          description: "A brass machine with columns of numbered wheels",
+          contentUrl: "https://example.com/a.jpg",
+          caption: "The Analytical Engine",
+        }),
+      ),
+      '{"@type":"ImageObject","description":"A brass machine with columns of numbered wheels","contentUrl":"https://example.com/a.jpg","caption":"The Analytical Engine"}',
+    );
+  });
+
   it("createPostalAddressSchema", () => {
     assert.equal(
       JSON.stringify(
@@ -656,6 +686,27 @@ describe("new fields keep the caller's key order", () => {
     );
   });
 
+  it("createArticleSchema with mentions, about and more than one isPartOf", () => {
+    assert.equal(
+      JSON.stringify(
+        createArticleSchema({
+          mentions: [
+            createPersonSchema({ name: "Charles Babbage" }),
+            createNodeRef("https://example.com/#person"),
+          ],
+          headline: "h",
+          isPartOf: [
+            createBlogSchema({ "@id": "https://example.com/#blog", name: "Notes" }),
+            createWebPageSchema({ "@id": "https://example.com/engines" }),
+          ],
+          about: createDefinedTermSchema({ name: "Analytical Engine" }),
+          datePublished: "d",
+        }),
+      ),
+      '{"@type":"BlogPosting","mentions":[{"@type":"Person","name":"Charles Babbage"},{"@id":"https://example.com/#person"}],"headline":"h","isPartOf":[{"@type":"Blog","@id":"https://example.com/#blog","name":"Notes"},{"@type":"WebPage","@id":"https://example.com/engines"}],"about":{"@type":"DefinedTerm","name":"Analytical Engine"},"datePublished":"d"}',
+    );
+  });
+
   it("createProfilePageSchema with an Organization mainEntity", () => {
     assert.equal(
       JSON.stringify(
@@ -693,6 +744,44 @@ describe("new fields keep the caller's key order", () => {
         }),
       ),
       '{"@type":"WebPage","@id":"https://example.com/blog/a","url":"https://example.com/blog/a","name":"A","description":"About A","inLanguage":"en","isPartOf":{"@id":"https://example.com/#website"},"breadcrumb":{"@id":"https://example.com/blog/a#breadcrumb"},"primaryImageOfPage":{"@id":"https://example.com/blog/a#primaryimage"},"datePublished":"2026-01-01","dateModified":"2026-01-02","mainEntity":{"@id":"https://example.com/blog/a#article"},"about":[{"@type":"DefinedTerm","name":"TypeScript"},{"@id":"https://example.com/#person"}]}',
+    );
+  });
+
+  it("createWebPageSchema with the site it is part of", () => {
+    assert.equal(
+      JSON.stringify(
+        createWebPageSchema({
+          isPartOf: createWebSiteSchema({
+            "@id": "https://example.com/#website",
+            name: "Example",
+            url: "https://example.com",
+          }),
+          "@id": "https://example.com/contact",
+          name: "Contact",
+        }),
+      ),
+      '{"@type":"WebPage","isPartOf":{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com"},"@id":"https://example.com/contact","name":"Contact"}',
+    );
+  });
+
+  it("createCollectionPageSchema with the blog and the listing it is part of", () => {
+    assert.equal(
+      JSON.stringify(
+        createCollectionPageSchema({
+          name: "#typescript",
+          isPartOf: [
+            createBlogSchema({
+              "@id": "https://example.com/#blog",
+              name: "Notes",
+              url: "https://example.com/blog",
+            }),
+            createCollectionPageRefSchema("https://example.com/blog"),
+          ],
+          url: "https://example.com/blog/tag/typescript",
+          mainEntity: createItemListSchema([]),
+        }),
+      ),
+      '{"@type":"CollectionPage","name":"#typescript","isPartOf":[{"@type":"Blog","@id":"https://example.com/#blog","name":"Notes","url":"https://example.com/blog"},{"@type":"CollectionPage","url":"https://example.com/blog"}],"url":"https://example.com/blog/tag/typescript","mainEntity":{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}}',
     );
   });
 

@@ -1,4 +1,6 @@
 import type { ListItemSchema } from "./list-item.js";
+import type { NodeRefSchema } from "./node-ref.js";
+import type { StructuredDataSchema } from "./structured-data-schema.js";
 
 import { idOf, toListItems } from "../internal.js";
 
@@ -30,18 +32,22 @@ const itemListOf = (
 });
 
 /**
- * Builds a schema.org [`ItemList`](https://schema.org/ItemList) from item URLs, with positions and
- * `numberOfItems` filled in.
+ * Builds a schema.org [`ItemList`](https://schema.org/ItemList) from item URLs, nodes or references,
+ * with positions and `numberOfItems` filled in.
  *
- * Each URL becomes a [`ListItem`](https://schema.org/ListItem)'s `item`, in the order given.
- * Positions count from 1.
+ * Each entry becomes a [`ListItem`](https://schema.org/ListItem)'s
+ * [`item`](https://schema.org/item) as it is, in the order given. Positions count from 1.
  *
- * @param urls - The URLs of the items, in the order the page lists them.
+ * @param items - The items, in the order the page lists them. Each one is a URL, any node
+ * {@link toJsonLd} serializes, or a reference to one.
  * @param options - Optional settings. `@id` sets the list's node identifier, emitted right after
  * `@type`; without it, no `@id` key is emitted.
  *
  * @remarks
- * Pass the URLs the page actually lists. On a paginated listing, that is the current page's items.
+ * Pass the items the page actually lists. On a paginated listing, that is the current page's items.
+ *
+ * When the items are nodes in the same graph, such as a blog's posts, point at each one with
+ * {@link createNodeRef}.
  *
  * @example
  * ```ts
@@ -58,14 +64,14 @@ const itemListOf = (
  * @category Site & navigation
  */
 export const createItemListSchema = (
-  urls: string[],
+  items: Array<string | StructuredDataSchema | NodeRefSchema>,
   options?: {
     /** The list's node identifier. */
     "@id"?: string;
   },
 ): ItemListSchema =>
   itemListOf(
-    toListItems(urls, (item) => ({ item })),
+    toListItems(items, (item) => ({ item })),
     options,
   );
 

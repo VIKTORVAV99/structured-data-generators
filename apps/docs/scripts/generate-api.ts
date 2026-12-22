@@ -413,22 +413,30 @@ const tableOf = (name: string, { takesOptions, rows }: Input): ApiInput => ({
 
 // ─── Which fields take which type ────────────────────────────────────────────────────────────────
 
-/** The union of every node, which a field such as `mainEntity` takes. */
-const anyNode = project
-  .getChildrenByKind(ReflectionKind.TypeAlias)
-  .find(({ name }) => name === "StructuredDataSchema");
-if (!anyNode) fail("StructuredDataSchema", "is not exported, so no page can list its fields");
+/** The exported unions of nodes, and what "Used by" calls a field that takes one. */
+const NODE_UNIONS: Record<string, string> = {
+  AnyCreativeWorkSchema: "any creative work",
+  StructuredDataSchema: "any node",
+};
+const nodeUnions = new Map<Reflection, string>();
+for (const [name, label] of Object.entries(NODE_UNIONS)) {
+  const union = project
+    .getChildrenByKind(ReflectionKind.TypeAlias)
+    .find((alias) => alias.name === name);
+  if (union) nodeUnions.set(union, label);
+  else fail(name, "is not exported, so no page can list the fields that take it");
+}
 
 /**
  * The package's own types that a type takes, on their own, in a union or in an array. An alias counts
- * with the types it stands for, except the union of every node, which stays one type.
+ * with the types it stands for, except a union of nodes, which stays one type.
  */
 const takenTypes = (type: SomeType | undefined): Reflection[] => {
   switch (type?.type) {
     case "reference": {
       const target = type.reflection;
       if (!target) return [];
-      return target === anyNode ? [target] : [target, ...takenTypes(aliasedType(target))];
+      return nodeUnions.has(target) ? [target] : [target, ...takenTypes(aliasedType(target))];
     }
     case "array":
       return takenTypes(type.elementType);
@@ -466,23 +474,26 @@ const usersMarkdown = (type: Reflection): { link: string; fields: string[] }[] =
       fields: [...fields].map((field) => `\`${field}\``),
     }));
 
-const everyNode = new Set(takenTypes(aliasedType(anyNode)));
+/** Whether a type is a member of a union of nodes, on its own or through a union inside it. */
+const isMember = (union: Reflection, type: Reflection): boolean =>
+  takenTypes(aliasedType(union)).some(
+    (member) => member === type || (nodeUnions.has(member) && isMember(member, type)),
+  );
 
 /**
- * The "Used by" section of a type's page: the fields that name the type, then one line for the
- * fields that take every node.
+ * The "Used by" section of a type's page: the fields that name the type, then one line for each union
+ * of nodes it is in, with the fields that take that union.
  */
 const usedByMarkdown = (type: Reflection): string => {
   const named = usersMarkdown(type).map(({ link, fields }) => `- ${link}: ${fields.join(", ")}`);
-  const any = (anyNode && everyNode.has(type) ? usersMarkdown(anyNode) : []).map(
-    ({ link, fields }) => `${fields.join(" and ")} in ${link}`,
-  );
-  return [
-    named.join("\n"),
-    any.length > 0 ? `Fields that take any node also take this one: ${any.join(", ")}.` : "",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  const unions = [...nodeUnions].flatMap(([union, label]) => {
+    const users = isMember(union, type) ? usersMarkdown(union) : [];
+    const fields = users.map(({ link, fields }) => `${fields.join(" and ")} in ${link}`);
+    return fields.length > 0
+      ? [`Fields that take ${label} also take this one: ${fields.join(", ")}.`]
+      : [];
+  });
+  return [named.join("\n"), ...unions].filter(Boolean).join("\n\n");
 };
 
 /** The values of each named type that the given inputs take, in the order the fields name them. */

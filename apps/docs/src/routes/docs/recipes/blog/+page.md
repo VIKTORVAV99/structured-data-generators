@@ -102,15 +102,36 @@ const page = createCollectionPageSchema({
   "@id": "https://example.com/blog",
   name: "Blog",
   url: "https://example.com/blog",
-  isPartOf: createNodeRef("https://example.com/#website"),
+  isPartOf: website,
   about: createNodeRef("https://example.com/#blog"),
-  mainEntity: createItemListSchema(["https://example.com/blog/first-post"]),
+  mainEntity: createItemListSchema([createNodeRef("https://example.com/blog/first-post#article")]),
 });
 
 toJsonLd([page, fullBlog]);
 ```
 
-The page's `mainEntity` is the list of posts it shows, and its `about` points at the blog. Bare references are enough here, because the blog and the site are in the same graph.
+The page's `mainEntity` is the list of posts it shows, and its `about` points at the blog. Bare references are enough for both, because the blog and its posts are in the same graph.
+
+## On a tag page
+
+A tag page is part of the blog, and it is about the tag:
+
+```ts
+const tagPage = createCollectionPageSchema({
+  "@id": "https://example.com/blog/tag/engines",
+  name: "Posts about engines",
+  url: "https://example.com/blog/tag/engines",
+  isPartOf: blog,
+  about: createDefinedTermSchema({ name: "Engines" }),
+  mainEntity: createItemListSchema(["https://example.com/blog/first-post"]),
+});
+
+toJsonLd(tagPage);
+```
+
+The posts aren't in this page's graph, so the list has their URLs instead of references.
+
+## Which page gets what
 
 - <strong>One blog, many listings.</strong> The second page of `/blog` and a tag page are each another `CollectionPage`, but there is still one `Blog`.
 - <strong>A post is part of the blog, not of a listing.</strong> It moves from one listing page to the next as you publish, and stays in the same blog.
