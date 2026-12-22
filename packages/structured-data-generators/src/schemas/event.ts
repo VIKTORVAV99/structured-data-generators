@@ -1,6 +1,7 @@
 import type { AggregateOfferSchema } from "./aggregate-offer.js";
 import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ImageObjectSchema } from "./image-object.js";
+import type { LocalBusinessSchema } from "./local-business.js";
 import type { OfferSchema } from "./offer.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
@@ -105,15 +106,18 @@ export interface EventSchema {
   eventAttendanceMode?: EventAttendanceModeEnumeration;
   /**
    * [Where](https://schema.org/location) the event happens: text, a {@link PlaceSchema}, a
-   * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}, or an array of them, such as a
-   * venue and its livestream.
+   * {@link LocalBusinessSchema} such as a bar or a stadium, a {@link PostalAddressSchema} or a
+   * {@link VirtualLocationSchema}, or an array of them, such as a venue and its livestream.
    */
   location?:
     | string
     | PlaceSchema
+    | LocalBusinessSchema
     | PostalAddressSchema
     | VirtualLocationSchema
-    | Array<string | PlaceSchema | PostalAddressSchema | VirtualLocationSchema>;
+    | Array<
+        string | PlaceSchema | LocalBusinessSchema | PostalAddressSchema | VirtualLocationSchema
+      >;
   /** Who [organizes](https://schema.org/organizer) the event: one or more people or organizations. */
   organizer?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
   /**

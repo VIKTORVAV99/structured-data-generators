@@ -16,11 +16,14 @@ import type {
 } from "./educational-organization.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
 import type { EventSchema } from "./event.js";
+import type { GeoCoordinatesSchema } from "./geo-coordinates.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
 import type { ItemListSchema } from "./item-list.js";
 import type { ListItemSchema } from "./list-item.js";
+import type { LocalBusinessSchema } from "./local-business.js";
 import type { OfferSchema } from "./offer.js";
+import type { OpeningHoursSpecificationSchema } from "./opening-hours-specification.js";
 import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
 import type { PlaceSchema } from "./place.js";
@@ -74,6 +77,9 @@ export type StructuredDataSchema =
   | ListItemSchema
   | DefinedTermSchema
   | PlaceSchema
+  | LocalBusinessSchema
+  | GeoCoordinatesSchema
+  | OpeningHoursSpecificationSchema
   | CountrySchema
   | PostalAddressSchema
   | ContactPointSchema

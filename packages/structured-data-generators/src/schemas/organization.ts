@@ -1,7 +1,9 @@
+import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ContactPointSchema } from "./contact-point.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { PlaceSchema } from "./place.js";
 import type { PostalAddressSchema } from "./postal-address.js";
+import type { ReviewSchema } from "./review.js";
 
 const organizationType = "Organization" as const;
 
@@ -49,6 +51,10 @@ export interface OrganizationSchema {
    * `"+1-555-555-0100"`.
    */
   telephone?: string;
+  /** The organization's [average rating](https://schema.org/aggregateRating). */
+  aggregateRating?: AggregateRatingSchema;
+  /** One or more [reviews](https://schema.org/review) of the organization. */
+  review?: ReviewSchema | ReviewSchema[];
   /** Pages that unambiguously identify the organization, such as its Wikidata entry. */
   sameAs?: string[];
 }
