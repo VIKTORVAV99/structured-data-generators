@@ -1,4 +1,6 @@
 import type { listItemType } from "../internal.js";
+import type { NodeRefSchema } from "./node-ref.js";
+import type { StructuredDataSchema } from "./structured-data-schema.js";
 
 /**
  * A schema.org [`ListItem`](https://schema.org/ListItem), one entry of an {@link ItemListSchema} or
@@ -12,6 +14,9 @@ export interface ListItemSchema {
   name?: string;
   /** The item's URL. */
   url?: string;
-  /** The URL of the thing the item stands for. */
-  item?: string;
+  /**
+   * The [thing the entry stands for](https://schema.org/item), as its URL, any node
+   * {@link toJsonLd} serializes, or a reference to one.
+   */
+  item?: string | StructuredDataSchema | NodeRefSchema;
 }

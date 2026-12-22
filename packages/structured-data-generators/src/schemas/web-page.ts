@@ -1,7 +1,8 @@
 import type { BreadcrumbListSchema } from "./breadcrumb-list.js";
+import type { CollectionPageRefSchema } from "./collection-page.js";
 import type { ImageObjectSchema } from "./image-object.js";
 import type { NodeRefSchema } from "./node-ref.js";
-import type { StructuredDataSchema } from "./structured-data-schema.js";
+import type { AnyCreativeWorkSchema, StructuredDataSchema } from "./structured-data-schema.js";
 
 const webPageType = "WebPage" as const;
 
@@ -14,8 +15,19 @@ export interface WebPageSchema {
   "@id": string;
   /** The page's canonical URL. */
   url?: string;
-  /** A reference to the site the page belongs to. */
-  isPartOf?: NodeRefSchema;
+  /**
+   * What the page is [part of](https://schema.org/isPartOf), such as its site, its blog or the
+   * listing above it. schema.org's range is any [`CreativeWork`](https://schema.org/CreativeWork)
+   * or a URL, so it takes a {@link WebSiteSchema}, a {@link BlogSchema}, a
+   * {@link CollectionPageSchema} or any other creative work, a reference to one, a URL, or an array
+   * of them.
+   */
+  isPartOf?:
+    | AnyCreativeWorkSchema
+    | NodeRefSchema
+    | CollectionPageRefSchema
+    | string
+    | Array<AnyCreativeWorkSchema | NodeRefSchema | CollectionPageRefSchema | string>;
   /** The page's [name](https://schema.org/name), usually its title. */
   name?: string;
   /** A short [description](https://schema.org/description) of the page. */
@@ -65,8 +77,8 @@ export interface WebPageSchema {
  * the page's breadcrumbs.
  *
  * @remarks
- * Point `isPartOf` at the site node's `@id` with {@link createNodeRef} instead of repeating the
- * site.
+ * For `isPartOf`, pass a slim site with just `@id`, `name` and `url` when the full node lives on
+ * another page. When the site is in the same graph, {@link createNodeRef} is enough.
  *
  * @example
  * ```ts
@@ -75,7 +87,11 @@ export interface WebPageSchema {
  *   url: "https://example.com/contact",
  *   name: "Contact",
  *   inLanguage: "en",
- *   isPartOf: createNodeRef("https://example.com/#website"),
+ *   isPartOf: createWebSiteSchema({
+ *     "@id": "https://example.com/#website",
+ *     name: "Example",
+ *     url: "https://example.com",
+ *   }),
  *   breadcrumb: createNodeRef("https://example.com/contact#breadcrumb"),
  * });
  * ```

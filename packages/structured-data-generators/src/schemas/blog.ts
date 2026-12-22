@@ -7,7 +7,6 @@ import type { OrganizationSchema } from "./organization.js";
 import type { PersonSchema } from "./person.js";
 import type { StructuredDataSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
-import type { WebSiteSchema } from "./web-site.js";
 
 const blogType = "Blog" as const;
 
@@ -63,10 +62,11 @@ export interface BlogSchema {
    */
   keywords?: string | DefinedTermSchema | Array<string | DefinedTermSchema>;
   /**
-   * The site the blog is [part of](https://schema.org/isPartOf), as a {@link WebSiteSchema} or a
-   * reference to one.
+   * What the blog is [part of](https://schema.org/isPartOf), usually its site. Like a page's
+   * `isPartOf`, it takes a {@link WebSiteSchema} or any other creative work, a reference to one, a
+   * URL, or an array of them.
    */
-  isPartOf?: WebSiteSchema | NodeRefSchema;
+  isPartOf?: WebPageSchema["isPartOf"];
   /**
    * The page the blog is the [main entity of](https://schema.org/mainEntityOfPage), as its URL, a
    * {@link WebPageSchema}, a {@link CollectionPageSchema} or a reference to one.

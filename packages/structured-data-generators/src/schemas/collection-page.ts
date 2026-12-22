@@ -1,5 +1,4 @@
 import type { ItemListSchema } from "./item-list.js";
-import type { NodeRefSchema } from "./node-ref.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const collectionPageType = "CollectionPage" as const;
@@ -16,15 +15,15 @@ export interface CollectionPageRefSchema {
 
 /**
  * Builds a minimal schema.org [`CollectionPage`](https://schema.org/CollectionPage) reference, a
- * type and a URL, for pointing a listing at its parent listing.
+ * type and a URL, for pointing a page or a post at the listing it sits under.
  *
- * Put it in a {@link CollectionPageSchema}'s `isPartOf`.
+ * Put it in the `isPartOf` of the page or the post.
  *
- * @param url - The parent listing's URL, emitted as [`url`](https://schema.org/url).
+ * @param url - The listing's URL, emitted as [`url`](https://schema.org/url).
  *
  * @remarks
  * Unlike {@link createNodeRef}, the reference carries a type and a URL instead of an `@id`, so it
- * works when the parent listing has no `@id`.
+ * works when the listing has no `@id`.
  *
  * @example
  * ```ts
@@ -53,7 +52,7 @@ export const createCollectionPageRefSchema = (url: string): CollectionPageRefSch
  * A schema.org [`CollectionPage`](https://schema.org/CollectionPage), as built by
  * {@link createCollectionPageSchema}.
  */
-export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id" | "isPartOf"> {
+export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id"> {
   "@type": typeof collectionPageType;
   /** The listing's node identifier, usually its canonical URL. */
   "@id"?: string;
@@ -65,11 +64,6 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
   url: string;
   /** The items the page lists. */
   mainEntity: ItemListSchema;
-  /** The site or the parent listing the page belongs to, as references. */
-  isPartOf?:
-    | CollectionPageRefSchema
-    | NodeRefSchema
-    | Array<CollectionPageRefSchema | NodeRefSchema>;
   /**
    * What the listing is about, such as a tag page's tag, as any node or a reference to one, or an
    * array of them.
@@ -87,10 +81,11 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
  * It takes every field {@link createWebPageSchema} does, but `name`, `url` and `mainEntity` are
  * required and `@id` is optional.
  *
- * `isPartOf` also takes a {@link CollectionPageRefSchema}, or an array mixing both kinds of
- * reference, for a paginated or filtered listing that belongs to a parent listing.
+ * A paginated or filtered listing can name the listing above it in `isPartOf`, next to its site or
+ * its blog in an array. {@link createCollectionPageRefSchema} points at a listing that has no `@id`.
  *
- * A tag page can set `about` to a {@link DefinedTermSchema} for its tag.
+ * A tag page can set `about` to a {@link DefinedTermSchema} for its tag, and `isPartOf` to the
+ * {@link BlogSchema} whose posts it lists.
  *
  * @example
  * ```ts
@@ -103,7 +98,11 @@ export interface CollectionPageSchema extends Omit<WebPageSchema, "@type" | "@id
  *     "https://example.com/blog/first-post",
  *     "https://example.com/blog/second-post",
  *   ]),
- *   isPartOf: createNodeRef("https://example.com/#website"),
+ *   isPartOf: createWebSiteSchema({
+ *     "@id": "https://example.com/#website",
+ *     name: "Example",
+ *     url: "https://example.com",
+ *   }),
  * });
  * ```
  *

@@ -7,6 +7,7 @@ import {
   createBlogSchema,
   createBrandSchema,
   createBreadcrumbListSchema,
+  createCollectionPageRefSchema,
   createCollectionPageSchema,
   createContactPointSchema,
   createDefinedTermSchema,
@@ -29,9 +30,11 @@ import {
   createWebPageSchema,
   createWebSiteSchema,
   toJsonLd,
+  type AnyCreativeWorkSchema,
   type EventAttendanceModeEnumeration,
   type EventStatusType,
   type ItemAvailability,
+  type ListItemSchema,
   type OfferItemCondition,
   type StructuredDataSchema,
 } from "structured-data-generators";
@@ -220,6 +223,30 @@ export const blogInPerson = createBlogSchema({
   isPartOf: createPersonSchema({ name: "x" }),
 });
 
+// Every modelled type that schema.org places under CreativeWork, checked the same way. isPartOf
+// takes any of them.
+export const creativeWorks: Record<AnyCreativeWorkSchema["@type"], true> = {
+  Article: true,
+  Blog: true,
+  BlogPosting: true,
+  CollectionPage: true,
+  EducationalOccupationalCredential: true,
+  ImageObject: true,
+  MobileApplication: true,
+  NewsArticle: true,
+  ProfilePage: true,
+  Review: true,
+  SoftwareApplication: true,
+  SoftwareSourceCode: true,
+  VideoGame: true,
+  WebApplication: true,
+  WebPage: true,
+  WebSite: true,
+};
+
+// @ts-expect-error: an entry is the value of the item's `item`, not an object that picks its key
+export const listOfUrlObjects = createItemListSchema([{ url: "https://example.com/blog/a" }]);
+
 // @ts-expect-error: a place built from a locality needs its country too
 export const placeWithoutCountry = createPlaceSchema("London");
 
@@ -381,3 +408,47 @@ export const blogAtUrl = createBlogSchema({
   name: "x",
   mainEntityOfPage: "https://example.com/blog",
 });
+export const pageOnSite = createWebPageSchema({ "@id": "u", isPartOf: site });
+export const profileOnSite = createProfilePageSchema({ mainEntity: person, isPartOf: site });
+const listing = createCollectionPageSchema({
+  name: "x",
+  url: "https://example.com/blog",
+  mainEntity: createItemListSchema([]),
+  isPartOf: site,
+});
+export const tagPageOfBlog = createCollectionPageSchema({
+  name: "x",
+  url: "https://example.com/blog/tag/x",
+  mainEntity: createItemListSchema([]),
+  isPartOf: blog,
+});
+export const pageUnderPages = createWebPageSchema({
+  "@id": "u",
+  isPartOf: [listing, page, createCollectionPageRefSchema("https://example.com/blog")],
+});
+export const postUnderPages = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  isPartOf: [blog, listing, page, "https://example.com/blog"],
+});
+export const articleOnSubjects = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  about: person,
+  mentions: [organization, createNodeRef("https://example.com/#person")],
+});
+export const blogUnderListing = createBlogSchema({ name: "x", isPartOf: listing });
+export const imageWithAltText = createImageObjectSchema({
+  contentUrl: "https://example.com/a.jpg",
+  description: "x",
+});
+export const listOfPosts = createItemListSchema([
+  { "@id": "https://example.com/blog/a#article" },
+  postInBlog,
+  "https://example.com/blog/b",
+]);
+export const listItemOfPost: ListItemSchema = {
+  "@type": "ListItem",
+  position: 1,
+  item: postInBlog,
+};

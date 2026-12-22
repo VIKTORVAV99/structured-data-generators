@@ -30,6 +30,10 @@ export interface ImageObjectSchema {
   height?: number | string;
   /** The image's [caption](https://schema.org/caption). */
   caption?: string;
+  /**
+   * A [description](https://schema.org/description) of what the image shows, such as its alt text.
+   */
+  description?: string;
   /** Who [created](https://schema.org/creator) the image: one or more people or organizations. */
   creator?: PersonSchema | OrganizationSchema | Array<PersonSchema | OrganizationSchema>;
   /**
@@ -53,6 +57,9 @@ export interface ImageObjectSchema {
  * dimensions, caption, creator and license.
  *
  * @remarks
+ * `description` says what the image shows, so it is the field for alt text. `caption` is the text
+ * that goes with the image on the page.
+ *
  * Google's
  * [image license metadata](https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata)
  * reads the creator and license fields, and needs at least one of `creator`, `creditText`,
@@ -66,6 +73,7 @@ export interface ImageObjectSchema {
  *   width: 1200,
  *   height: 675,
  *   caption: "The Analytical Engine",
+ *   description: "A brass machine with columns of numbered wheels",
  *   creator: createPersonSchema({ name: "Ada Lovelace" }),
  *   creditText: "Photo: Ada Lovelace",
  *   copyrightNotice: "Copyright 2026 Ada Lovelace",
