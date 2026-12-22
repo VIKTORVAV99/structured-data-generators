@@ -19,6 +19,7 @@ import {
   createPlaceSchema,
   createProfilePageSchema,
   createSoftwareSourceCodeSchema,
+  createUrlItemListSchema,
   createWebPageSchema,
   createWebSiteSchema,
 } from "structured-data-generators";
@@ -99,20 +100,43 @@ describe("createBreadcrumbListSchema", () => {
   });
 });
 
-describe("createItemListSchema", () => {
-  it("counts items and numbers positions from 1", () => {
-    assert.deepEqual(createItemListSchema(["https://a.test", "https://b.test"]), {
-      "@type": "ItemList",
-      numberOfItems: 2,
-      itemListElement: [
-        { "@type": "ListItem", position: 1, item: "https://a.test" },
-        { "@type": "ListItem", position: 2, item: "https://b.test" },
-      ],
-    });
+describe("createItemListSchema and createUrlItemListSchema", () => {
+  const urls = ["https://a.test", "https://b.test"];
+
+  it("createItemListSchema counts items, numbers positions from 1 and emits item", () => {
+    assert.equal(
+      JSON.stringify(createItemListSchema(urls)),
+      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":"https://a.test"},{"@type":"ListItem","position":2,"item":"https://b.test"}]}',
+    );
+  });
+
+  it("createUrlItemListSchema emits url instead of item", () => {
+    assert.equal(
+      JSON.stringify(createUrlItemListSchema(urls)),
+      '{"@type":"ItemList","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://a.test"},{"@type":"ListItem","position":2,"url":"https://b.test"}]}',
+    );
+  });
+
+  it("both handle an empty list", () => {
+    const expected = '{"@type":"ItemList","numberOfItems":0,"itemListElement":[]}';
+    assert.equal(JSON.stringify(createItemListSchema([])), expected);
+    assert.equal(JSON.stringify(createUrlItemListSchema([])), expected);
   });
 });
 
 describe("createArticleSchema @type default", () => {
+  it("an explicit undefined @type falls back to BlogPosting and stays first", () => {
+    const article = createArticleSchema({
+      "@type": undefined,
+      headline: "h",
+      datePublished: "d",
+    });
+    assert.equal(
+      JSON.stringify(article),
+      '{"@type":"BlogPosting","headline":"h","datePublished":"d"}',
+    );
+  });
+
   it("defaults to BlogPosting", () => {
     assert.equal(
       createArticleSchema({ headline: "h", datePublished: "d" })["@type"],

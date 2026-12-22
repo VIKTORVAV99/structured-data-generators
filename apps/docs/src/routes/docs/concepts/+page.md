@@ -47,7 +47,7 @@ const article = createArticleSchema({
 });
 ```
 
-Consumers that understand JSON-LD resolve the reference to the full node, even one declared on a different page of your site. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
+A consumer resolves the reference to the full node when both are in the same page's graph. Across pages the `@id` still names the same entity, but a consumer that reads each page on its own won't fetch the node from the page that declares it. Where it needs more than the identity, such as the `author` of an article, pass a slim node carrying the `@id` plus `name` and `url`. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
 
 ## Why the serializer escapes
 
