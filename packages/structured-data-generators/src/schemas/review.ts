@@ -22,7 +22,7 @@ export interface ReviewSchema {
   /** The review's [text](https://schema.org/reviewBody). */
   reviewBody?: string;
   /** The [rating](https://schema.org/reviewRating) the review gives, as a {@link RatingSchema}. */
-  reviewRating?: AnyRatingSchema;
+  reviewRating?: AnyRatingSchema | NodeRefSchema;
   /**
    * The [item](https://schema.org/itemReviewed) the review is about. Like an
    * {@link AggregateRatingSchema}'s, it takes any node or a reference to one. Leave it out when the

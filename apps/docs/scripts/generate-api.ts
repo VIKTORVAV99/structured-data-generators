@@ -541,6 +541,9 @@ const usersMarkdown = (type: Reflection): string => {
  * union of nodes it is in.
  */
 const usedByMarkdown = (type: Reflection): string => {
+  // A list of the fields that take a reference would name nearly every field. The type tests check
+  // that this holds.
+  if (type.name === "NodeRefSchema") return "Every field that takes a node also takes a reference.";
   const unions = [...nodeUnions].flatMap(([union, label]) => {
     const users = isMember(union, type) ? usersMarkdown(union) : "";
     return users ? [`Fields that take ${label} also take this one:\n\n${users}`] : [];

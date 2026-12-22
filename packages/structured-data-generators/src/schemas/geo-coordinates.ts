@@ -1,4 +1,4 @@
-import type { CountrySchema } from "./country.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 
 const geoCoordinatesType = "GeoCoordinates" as const;
@@ -30,12 +30,12 @@ export interface GeoCoordinatesSchema {
    * The [address](https://schema.org/address) at the coordinates, as text or a
    * {@link PostalAddressSchema}.
    */
-  address?: string | PostalAddressSchema;
+  address?: string | PostalAddressSchema | NodeRefSchema;
   /**
    * The [country](https://schema.org/addressCountry) the coordinates are in, preferably as a
    * two-letter ISO 3166-1 alpha-2 code such as `"GB"`, or a {@link CountrySchema}.
    */
-  addressCountry?: string | CountrySchema;
+  addressCountry?: PostalAddressSchema["addressCountry"];
   /** The [postal code](https://schema.org/postalCode) at the coordinates, such as `"EC1A 1AA"`. */
   postalCode?: string;
 }

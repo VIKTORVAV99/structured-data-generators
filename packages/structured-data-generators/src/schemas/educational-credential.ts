@@ -1,4 +1,5 @@
 import type { DefinedTermSchema } from "./defined-term.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
 
@@ -19,16 +20,16 @@ export interface EducationalCredentialSchema {
    * The [kind of credential](https://schema.org/credentialCategory), such as a degree or a
    * certificate, as text, a URL or a {@link DefinedTermSchema}.
    */
-  credentialCategory?: string | DefinedTermSchema;
+  credentialCategory?: string | DefinedTermSchema | NodeRefSchema;
   /**
    * The [level](https://schema.org/educationalLevel) of the credential, such as `"Bachelor"`, as text,
    * a URL or a {@link DefinedTermSchema}.
    */
-  educationalLevel?: string | DefinedTermSchema;
+  educationalLevel?: string | DefinedTermSchema | NodeRefSchema;
   /** When the credential was issued, as an ISO 8601 date. */
   datePublished?: string;
   /** The organization that awards or [recognizes](https://schema.org/recognizedBy) the credential. */
-  recognizedBy?: AnyOrganizationSchema;
+  recognizedBy?: AnyOrganizationSchema | NodeRefSchema;
   /**
    * What the credential is [part of](https://schema.org/isPartOf), such as a larger credential it counts towards. It takes any
    * creative work, a reference to one, a URL, or an array of them.

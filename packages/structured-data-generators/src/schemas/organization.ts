@@ -1,8 +1,8 @@
-import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
 import type { ImageObjectSchema } from "./image-object.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PostalAddressSchema } from "./postal-address.js";
-import type { ReviewSchema } from "./review.js";
+import type { ProductSchema } from "./product.js";
 import type { AnyContactPointSchema, AnyPlaceSchema } from "./structured-data-schema.js";
 import type { VirtualLocationSchema } from "./virtual-location.js";
 
@@ -30,7 +30,7 @@ export interface OrganizationSchema {
   /** The organization's website. */
   url?: string;
   /** The organization's [logo](https://schema.org/logo), as an image URL or an {@link ImageObjectSchema}. */
-  logo?: string | ImageObjectSchema;
+  logo?: string | ImageObjectSchema | NodeRefSchema;
   /**
    * One or more [images](https://schema.org/image) of the organization, such as its building or its
    * team, as URLs or {@link ImageObjectSchema} nodes.
@@ -42,17 +42,24 @@ export interface OrganizationSchema {
    * Where the organization [is](https://schema.org/location), as free text, a {@link PlaceSchema}, a
    * {@link PostalAddressSchema} or a {@link VirtualLocationSchema}.
    */
-  location?: string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema;
+  location?: string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema | NodeRefSchema;
   /**
    * The organization's physical or mailing [address](https://schema.org/address), as text or a
    * {@link PostalAddressSchema}, or an array of them for an organization with several addresses.
    */
-  address?: string | PostalAddressSchema | Array<string | PostalAddressSchema>;
+  address?:
+    | string
+    | PostalAddressSchema
+    | NodeRefSchema
+    | Array<string | PostalAddressSchema | NodeRefSchema>;
   /**
    * The organization's [contact points](https://schema.org/contactPoint), such as a support line,
    * as one or more {@link ContactPointSchema} nodes.
    */
-  contactPoint?: AnyContactPointSchema | AnyContactPointSchema[];
+  contactPoint?:
+    | AnyContactPointSchema
+    | NodeRefSchema
+    | Array<AnyContactPointSchema | NodeRefSchema>;
   /** The organization's [email address](https://schema.org/email). */
   email?: string;
   /**
@@ -61,9 +68,9 @@ export interface OrganizationSchema {
    */
   telephone?: string;
   /** The organization's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the organization. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ProductSchema["review"];
   /** Pages that unambiguously identify the organization, such as its Wikidata entry. */
   sameAs?: string[];
 }

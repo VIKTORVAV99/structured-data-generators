@@ -1,8 +1,7 @@
-import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PostalAddressSchema } from "./postal-address.js";
 import type { ProductSchema } from "./product.js";
-import type { ReviewSchema } from "./review.js";
 import type { AnyPlaceSchema } from "./structured-data-schema.js";
 import type { VirtualLocationSchema } from "./virtual-location.js";
 import type { WebPageSchema } from "./web-page.js";
@@ -111,7 +110,8 @@ export interface EventSchema {
     | AnyPlaceSchema
     | PostalAddressSchema
     | VirtualLocationSchema
-    | Array<string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema>;
+    | NodeRefSchema
+    | Array<string | AnyPlaceSchema | PostalAddressSchema | VirtualLocationSchema | NodeRefSchema>;
   /** Who [organizes](https://schema.org/organizer) the event: one or more people or organizations. */
   organizer?: ArticleSchema["author"];
   /**
@@ -136,12 +136,12 @@ export interface EventSchema {
    * The event this one is [part of](https://schema.org/superEvent), such as the festival a concert
    * belongs to.
    */
-  superEvent?: EventSchema;
+  superEvent?: EventSchema | NodeRefSchema;
   /**
    * One or more events that are [part of this one](https://schema.org/subEvent), such as the talks at
    * a conference.
    */
-  subEvent?: EventSchema | EventSchema[];
+  subEvent?: EventSchema | NodeRefSchema | Array<EventSchema | NodeRefSchema>;
   /**
    * What the event is [about](https://schema.org/about), such as the subject of a talk. schema.org's
    * range is any [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes,
@@ -149,9 +149,9 @@ export interface EventSchema {
    */
   about?: WebPageSchema["about"];
   /** The event's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the event. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ProductSchema["review"];
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the event, such as its Wikidata
    * entry.

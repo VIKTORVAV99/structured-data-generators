@@ -1,5 +1,6 @@
 import type { DefinedTermSchema } from "./defined-term.js";
 import type { ImageObjectSchema } from "./image-object.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
@@ -29,7 +30,11 @@ export interface ArticleSchema {
    * One or more [images](https://schema.org/image) for the article, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  image?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  image?:
+    | string
+    | ImageObjectSchema
+    | NodeRefSchema
+    | Array<string | ImageObjectSchema | NodeRefSchema>;
   /**
    * When the article was first published, as an ISO 8601 date-time such as
    * `"2026-03-15T21:07:31+01:00"`.
@@ -38,9 +43,13 @@ export interface ArticleSchema {
   /** When the article last changed, as an ISO 8601 date-time. */
   dateModified?: string;
   /** Who wrote the article. */
-  author?: PersonSchema | AnyOrganizationSchema | Array<PersonSchema | AnyOrganizationSchema>;
+  author?:
+    | PersonSchema
+    | AnyOrganizationSchema
+    | NodeRefSchema
+    | Array<PersonSchema | AnyOrganizationSchema | NodeRefSchema>;
   /** Who publishes the article. */
-  publisher?: PersonSchema | AnyOrganizationSchema;
+  publisher?: PersonSchema | AnyOrganizationSchema | NodeRefSchema;
   /**
    * The page the article is the [main entity of](https://schema.org/mainEntityOfPage), usually as its
    * URL or a {@link WebPageSchema}. Like `isPartOf`, it takes any creative work, a reference to one, a
@@ -72,7 +81,11 @@ export interface ArticleSchema {
    * One or more [keywords](https://schema.org/keywords) or tags for the article, as text, URLs or
    * {@link DefinedTermSchema} nodes.
    */
-  keywords?: string | DefinedTermSchema | Array<string | DefinedTermSchema>;
+  keywords?:
+    | string
+    | DefinedTermSchema
+    | NodeRefSchema
+    | Array<string | DefinedTermSchema | NodeRefSchema>;
   /** The article's full text. */
   articleBody?: string;
   /** The article's canonical URL. */

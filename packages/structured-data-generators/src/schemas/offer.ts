@@ -1,3 +1,4 @@
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema, StructuredDataSchema } from "./structured-data-schema.js";
 
@@ -54,13 +55,13 @@ export interface OfferSchema {
    */
   priceValidUntil?: string;
   /** Who [sells](https://schema.org/seller) what is offered. */
-  seller?: PersonSchema | AnyOrganizationSchema;
+  seller?: PersonSchema | AnyOrganizationSchema | NodeRefSchema;
   /**
    * The [category](https://schema.org/category) of the offer, as text or a URL, such as
    * `"Subscription"`. schema.org's range also has any [`Thing`](https://schema.org/Thing), so it takes
    * any node {@link toJsonLd} serializes, such as a {@link DefinedTermSchema}.
    */
-  category?: string | StructuredDataSchema;
+  category?: string | StructuredDataSchema | NodeRefSchema;
 }
 
 /**

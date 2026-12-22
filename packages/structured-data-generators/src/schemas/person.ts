@@ -3,6 +3,7 @@ import type { DefinedTermSchema } from "./defined-term.js";
 import type { EducationalCredentialSchema } from "./educational-credential.js";
 import type { EmployeeRoleSchema } from "./employee-role.js";
 import type { InteractionCounterSchema } from "./interaction-counter.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type {
   AnyContactPointSchema,
   AnyOrganizationSchema,
@@ -49,11 +50,11 @@ export interface PersonSchema {
    * Where the person [lives](https://schema.org/homeLocation), as free text, a {@link PlaceSchema} or
    * a {@link PostalAddressSchema}.
    */
-  homeLocation?: string | AnyPlaceSchema | AnyContactPointSchema;
+  homeLocation?: string | AnyPlaceSchema | AnyContactPointSchema | NodeRefSchema;
   /** Where the person was born. */
-  birthPlace?: AnyPlaceSchema;
+  birthPlace?: AnyPlaceSchema | NodeRefSchema;
   /** The person's [job title](https://schema.org/jobTitle), as text or a {@link DefinedTermSchema}. */
-  jobTitle?: string | DefinedTermSchema;
+  jobTitle?: string | DefinedTermSchema | NodeRefSchema;
   /** A short bio. */
   description?: string;
   /** Languages the person knows, as language names or IETF BCP 47 codes. */
@@ -63,16 +64,24 @@ export interface PersonSchema {
    * schema.org's range also has any [`Thing`](https://schema.org/Thing), so it takes any node
    * {@link toJsonLd} serializes, such as a {@link DefinedTermSchema}.
    */
-  knowsAbout?: string | StructuredDataSchema | Array<string | StructuredDataSchema>;
+  knowsAbout?:
+    | string
+    | StructuredDataSchema
+    | NodeRefSchema
+    | Array<string | StructuredDataSchema | NodeRefSchema>;
   /** Employers, as organizations or dated {@link EmployeeRoleSchema} roles. */
   worksFor?:
     | AnyOrganizationSchema
     | EmployeeRoleSchema
-    | Array<AnyOrganizationSchema | EmployeeRoleSchema>;
+    | NodeRefSchema
+    | Array<AnyOrganizationSchema | EmployeeRoleSchema | NodeRefSchema>;
   /** Schools or other organizations the person [attended or was part of](https://schema.org/alumniOf). */
-  alumniOf?: AnyOrganizationSchema | AnyOrganizationSchema[];
+  alumniOf?: AnyOrganizationSchema | NodeRefSchema | Array<AnyOrganizationSchema | NodeRefSchema>;
   /** Degrees, diplomas or certificates the person holds. */
-  hasCredential?: EducationalCredentialSchema | EducationalCredentialSchema[];
+  hasCredential?:
+    | EducationalCredentialSchema
+    | NodeRefSchema
+    | Array<EducationalCredentialSchema | NodeRefSchema>;
   /** Pages that unambiguously identify the person, such as social profiles or a Wikidata entry. */
   sameAs?: string[];
   /**
@@ -84,7 +93,10 @@ export interface PersonSchema {
    * [Interaction counts](https://schema.org/interactionStatistic) for the person, such as their
    * followers, as one or more {@link InteractionCounterSchema} nodes.
    */
-  interactionStatistic?: InteractionCounterSchema | InteractionCounterSchema[];
+  interactionStatistic?:
+    | InteractionCounterSchema
+    | NodeRefSchema
+    | Array<InteractionCounterSchema | NodeRefSchema>;
 }
 
 /**

@@ -48,6 +48,7 @@ import {
   type EventAttendanceModeEnumeration,
   type EventStatusType,
   type ItemAvailability,
+  type NodeRefSchema,
   type OfferItemCondition,
   type OfferSchema,
   type OrganizationSchema,
@@ -135,6 +136,23 @@ export type NarrowFields = [
   None<FieldsWithout<RatingSchema, AnyRatingSchema>>,
   None<FieldsWithout<ContactPointSchema, AnyContactPointSchema>>,
 ];
+
+// A field that takes a node also takes a reference to one. The exception is a list's
+// `itemListElement`, which the list factories build themselves.
+type FieldsWithoutReference<Node = AnyNode> = Node extends { "@type": string }
+  ? {
+      [Field in keyof Node & string]-?: [Extract<OneOf<Node[Field]>, { "@type": string }>] extends [
+        never,
+      ]
+        ? never
+        : NodeRefSchema extends OneOf<Node[Field]>
+          ? never
+          : `${Node["@type"]}.${Field}`;
+    }[keyof Node & string]
+  : never;
+export type UnreferencedFields = None<
+  Exclude<FieldsWithoutReference, `${"ItemList" | "BreadcrumbList"}.itemListElement`>
+>;
 
 // Every member of the union carries "@type", and each "@type" belongs to one member, so the union
 // narrows on it without an `in` check first
@@ -670,3 +688,26 @@ export const pageOfBlog = createCollectionPageSchema({
 // Every creative work has these three fields. Reading one off the union fails if a member lacks it.
 declare const work: AnyCreativeWorkSchema;
 export const workFields = [work.isPartOf, work.about, work.mentions];
+
+// A reference stands in for a node, alone or in an array
+const ref = createNodeRef("https://example.com/#x");
+export const referencingArticle = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  author: [ref, person],
+  publisher: ref,
+  image: ref,
+});
+export const referencingProduct = createProductSchema({
+  name: "x",
+  brand: ref,
+  offers: [ref, offer],
+  aggregateRating: ref,
+  review: ref,
+});
+export const authorOfWrongType = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  // @ts-expect-error: a node of the wrong type is still rejected, although it has an "@id" field
+  author: eventAtPlace,
+});

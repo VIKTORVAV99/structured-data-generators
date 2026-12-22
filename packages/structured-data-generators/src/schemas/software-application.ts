@@ -1,8 +1,6 @@
-import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
-import type { ImageObjectSchema } from "./image-object.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { ProductSchema } from "./product.js";
-import type { ReviewSchema } from "./review.js";
 import type { WebPageSchema } from "./web-page.js";
 
 const softwareApplicationType = "SoftwareApplication" as const;
@@ -36,7 +34,7 @@ export interface SoftwareApplicationSchema {
    * One or more [screenshots](https://schema.org/screenshot) of the app, as URLs or
    * {@link ImageObjectSchema} nodes.
    */
-  screenshot?: string | ImageObjectSchema | Array<string | ImageObjectSchema>;
+  screenshot?: ArticleSchema["image"];
   /**
    * The [kind of app](https://schema.org/applicationCategory), as text or a URL, such as
    * `"GameApplication"`.
@@ -59,7 +57,8 @@ export interface SoftwareApplicationSchema {
   softwareRequirements?:
     | string
     | SoftwareApplicationSchema
-    | Array<string | SoftwareApplicationSchema>;
+    | NodeRefSchema
+    | Array<string | SoftwareApplicationSchema | NodeRefSchema>;
   /** The app's [features](https://schema.org/featureList), as text or the URL of a list of them. */
   featureList?: string | string[];
   /** The app's [languages](https://schema.org/inLanguage) as IETF BCP 47 tags, such as `"en"`. */
@@ -99,9 +98,9 @@ export interface SoftwareApplicationSchema {
    */
   offers?: ProductSchema["offers"];
   /** The app's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the app. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ProductSchema["review"];
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the app, such as its app store
    * or Wikidata entries.

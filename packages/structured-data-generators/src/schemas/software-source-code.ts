@@ -1,3 +1,4 @@
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
@@ -26,7 +27,7 @@ export interface SoftwareSourceCodeSchema {
   /** The language or languages the project is written in, such as `["TypeScript", "Svelte"]`. */
   programmingLanguage?: string | string[];
   /** Who wrote the project. */
-  author?: PersonSchema | AnyOrganizationSchema;
+  author?: PersonSchema | AnyOrganizationSchema | NodeRefSchema;
   /**
    * The project's [license](https://schema.org/license), usually as a URL, such as the repository's
    * LICENSE file. It also takes any creative work, a reference to one, or an array of them.

@@ -1,4 +1,5 @@
 import type { ImageObjectSchema } from "./image-object.js";
+import type { NodeRefSchema } from "./node-ref.js";
 
 const brandType = "Brand" as const;
 
@@ -15,7 +16,7 @@ export interface BrandSchema {
   /** The brand's website, as its [URL](https://schema.org/url). */
   url?: string;
   /** The brand's [logo](https://schema.org/logo), as an image URL or an {@link ImageObjectSchema}. */
-  logo?: string | ImageObjectSchema;
+  logo?: string | ImageObjectSchema | NodeRefSchema;
   /** What the brand stands for, as its [description](https://schema.org/description). */
   description?: string;
   /** The brand's [slogan](https://schema.org/slogan) or motto. */

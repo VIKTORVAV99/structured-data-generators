@@ -1,3 +1,4 @@
+import type { NodeRefSchema } from "./node-ref.js";
 import type { AnyPlaceSchema } from "./structured-data-schema.js";
 
 const contactPointType = "ContactPoint" as const;
@@ -28,7 +29,11 @@ export interface ContactPointSchema {
    * The [area the contact point serves](https://schema.org/areaServed): text such as a country
    * code, a {@link PlaceSchema} or a {@link CountrySchema}, or an array of them.
    */
-  areaServed?: string | AnyPlaceSchema | Array<string | AnyPlaceSchema>;
+  areaServed?:
+    | string
+    | AnyPlaceSchema
+    | NodeRefSchema
+    | Array<string | AnyPlaceSchema | NodeRefSchema>;
   /**
    * The [languages](https://schema.org/availableLanguage) the contact point supports, as language
    * names or IETF BCP 47 codes.

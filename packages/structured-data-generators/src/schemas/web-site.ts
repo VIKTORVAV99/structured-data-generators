@@ -1,4 +1,5 @@
 import type { ArticleSchema } from "./article.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { PersonSchema } from "./person.js";
 import type { AnyOrganizationSchema } from "./structured-data-schema.js";
 import type { WebPageSchema } from "./web-page.js";
@@ -26,7 +27,7 @@ export interface WebSiteSchema {
   /** The site's language as an IETF BCP 47 tag, such as `"en"` or `"en-GB"`. */
   inLanguage?: string;
   /** Who made the site. */
-  author?: PersonSchema | AnyOrganizationSchema;
+  author?: PersonSchema | AnyOrganizationSchema | NodeRefSchema;
   /** Who publishes the site. */
   publisher?: ArticleSchema["publisher"];
   /**

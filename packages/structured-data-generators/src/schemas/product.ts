@@ -2,6 +2,7 @@ import type { AggregateRatingSchema } from "./aggregate-rating.js";
 import type { ArticleSchema } from "./article.js";
 import type { BrandSchema } from "./brand.js";
 import type { DefinedTermSchema } from "./defined-term.js";
+import type { NodeRefSchema } from "./node-ref.js";
 import type { ReviewSchema } from "./review.js";
 import type {
   AnyOfferSchema,
@@ -34,9 +35,13 @@ export interface ProductSchema {
    * The product's [brand](https://schema.org/brand), as one or more {@link BrandSchema} nodes, or an
    * {@link OrganizationSchema} when the brand is the company itself.
    */
-  brand?: BrandSchema | AnyOrganizationSchema | Array<BrandSchema | AnyOrganizationSchema>;
+  brand?:
+    | BrandSchema
+    | AnyOrganizationSchema
+    | NodeRefSchema
+    | Array<BrandSchema | AnyOrganizationSchema | NodeRefSchema>;
   /** Who [makes](https://schema.org/manufacturer) the product. */
-  manufacturer?: AnyOrganizationSchema;
+  manufacturer?: AnyOrganizationSchema | NodeRefSchema;
   /**
    * The product's [stock keeping unit](https://schema.org/sku), the merchant's own identifier for
    * it, such as `"ANV-100"`.
@@ -65,30 +70,34 @@ export interface ProductSchema {
    * [`Thing`](https://schema.org/Thing), so it takes any node {@link toJsonLd} serializes, such as a
    * {@link DefinedTermSchema}.
    */
-  category?: string | StructuredDataSchema | Array<string | StructuredDataSchema>;
+  category?:
+    | string
+    | StructuredDataSchema
+    | NodeRefSchema
+    | Array<string | StructuredDataSchema | NodeRefSchema>;
   /** The product's [color](https://schema.org/color) or colors, such as `"Black"`. */
   color?: string | string[];
   /**
    * What the product is [made from](https://schema.org/material), such as `"Steel"`, as text, a URL
    * or a {@link ProductSchema}, or an array of them.
    */
-  material?: string | ProductSchema | Array<string | ProductSchema>;
+  material?: string | ProductSchema | NodeRefSchema | Array<string | ProductSchema | NodeRefSchema>;
   /**
    * The product's [size](https://schema.org/size), as text such as `"XL"` or `"32Wx34L"`, or a
    * {@link DefinedTermSchema}.
    */
-  size?: string | DefinedTermSchema;
+  size?: string | DefinedTermSchema | NodeRefSchema;
   /** When the product was [released](https://schema.org/releaseDate), as an ISO 8601 date. */
   releaseDate?: string;
   /**
    * What the product [costs](https://schema.org/offers), as one or more {@link OfferSchema} nodes, or
    * an {@link AggregateOfferSchema} for a price range.
    */
-  offers?: AnyOfferSchema | AnyOfferSchema[];
+  offers?: AnyOfferSchema | NodeRefSchema | Array<AnyOfferSchema | NodeRefSchema>;
   /** The product's [average rating](https://schema.org/aggregateRating). */
-  aggregateRating?: AggregateRatingSchema;
+  aggregateRating?: AggregateRatingSchema | NodeRefSchema;
   /** One or more [reviews](https://schema.org/review) of the product. */
-  review?: ReviewSchema | ReviewSchema[];
+  review?: ReviewSchema | NodeRefSchema | Array<ReviewSchema | NodeRefSchema>;
   /**
    * Pages that [unambiguously identify](https://schema.org/sameAs) the product, such as its Wikidata
    * entry.
