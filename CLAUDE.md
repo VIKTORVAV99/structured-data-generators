@@ -19,7 +19,7 @@ npm run build        # package (tsc -p tsconfig.build.json → dist/), then docs
 npm run lint         # oxlint from the root (configs live at the root)
 npm run format       # oxfmt from the root
 npm run dev          # build package once, generate the API pages, then docs dev server (docs resolve the package via dist/)
-npm run deploy:docs  # wrangler deploy from apps/docs (manual; no CI deploy)
+npm run deploy:docs  # manual wrangler deploy; Cloudflare already deploys every push to main
 ```
 
 ## Architecture constraints
@@ -35,8 +35,11 @@ npm run deploy:docs  # wrangler deploy from apps/docs (manual; no CI deploy)
 
 ## Releasing
 
-1. Bump `version` in `packages/structured-data-generators/package.json`, commit as `release: vX.Y.Z`.
-2. Run `git tag vX.Y.Z && git push origin main --follow-tags`. `release.yaml` publishes to npm and creates the GitHub Release, which is the changelog (there's no CHANGELOG file).
+1. On a branch from the latest `main`, run `npm version <minor|patch> -w structured-data-generators --no-git-tag-version`, which updates `package.json` and `package-lock.json`. Commit as `release: vX.Y.Z` and open a pull request.
+2. Merge it once its checks pass. `main` requires the "Build" check. Admins can bypass it, but don't for a release.
+3. After CI has also passed on the release commit on `main`, run `git fetch origin && git tag vX.Y.Z <sha> && git push origin vX.Y.Z`. Push the tag by name: `--follow-tags` skips lightweight tags. Only admins can create, move or delete `v*` tags.
+4. `release.yaml` publishes to npm and creates the GitHub Release, which is the changelog (there's no CHANGELOG file). npm can take a few minutes after the workflow finishes to show the version as `latest`. That isn't a failed publish.
+5. The generated notes only list pull requests. Write the output changes and TypeScript changes above them, as in [v0.3.0](https://github.com/VIKTORVAV99/structured-data-generators/releases/tag/v0.3.0): save the body with `gh release view vX.Y.Z --json body -q .body > notes.md`, edit it, then run `gh release edit vX.Y.Z --notes-file notes.md`.
 
 Publishing uses **npm OIDC trusted publishing**. There is no NPM_TOKEN secret, and none must ever be created. The npmjs.com trusted-publisher config binds this repo + the workflow filename `release.yaml`; renaming that file silently breaks publishing until the npm-side config is updated. The first-ever publish (v0.1.0) was manual from a laptop because OIDC cannot create a new package; every publish after goes through the tag flow. `--provenance` stays explicit in the workflow. Versioning: during 0.x, new schemas = minor, fixes = patch, any emitted-JSON byte change = minor with a loud release note.
 
