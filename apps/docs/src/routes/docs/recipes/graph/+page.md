@@ -57,4 +57,6 @@ const post = createArticleSchema({
 });
 ```
 
+A consumer that reads the page on its own gets only the identifier from a bare reference. To tell it more, pass a slim node with `name` and `url` too, as in [Blog and its posts](/docs/recipes/blog).
+
 Keep `@id` values boring and stable: your canonical origin plus a short fragment (`#person`, `#website`). They're identifiers, not links, but making them resolvable URLs on your own domain is good practice.

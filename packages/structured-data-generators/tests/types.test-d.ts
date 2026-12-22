@@ -4,6 +4,7 @@ import {
   createAggregateOfferSchema,
   createAggregateRatingSchema,
   createArticleSchema,
+  createBlogSchema,
   createBrandSchema,
   createBreadcrumbListSchema,
   createCollectionPageSchema,
@@ -101,6 +102,8 @@ export const narrowed = (schema: StructuredDataSchema): string => {
       return String(schema.startDate);
     case "VirtualLocation":
       return String(schema.url);
+    case "Blog":
+      return schema.name;
     default:
       return schema["@type"];
   }
@@ -207,6 +210,15 @@ export const attendanceModes: Record<EventAttendanceModeEnumeration, true> = {
   "https://schema.org/OfflineEventAttendanceMode": true,
   "https://schema.org/OnlineEventAttendanceMode": true,
 };
+
+// @ts-expect-error: a Blog needs its name
+export const blogWithoutName = createBlogSchema({ url: "https://example.com/blog" });
+
+export const blogInPerson = createBlogSchema({
+  name: "x",
+  // @ts-expect-error: isPartOf takes the site the blog is on, not the person who runs it
+  isPartOf: createPersonSchema({ name: "x" }),
+});
 
 // @ts-expect-error: a place built from a locality needs its country too
 export const placeWithoutCountry = createPlaceSchema("London");
@@ -326,4 +338,46 @@ export const eventAtPlace = createEventSchema({
 export const eventAtAddress = createEventSchema({
   name: "x",
   location: createPostalAddressSchema({ streetAddress: "1 Example St" }),
+});
+const site = createWebSiteSchema({ name: "x", url: "https://example.com" });
+const blog = createBlogSchema({
+  name: "x",
+  image,
+  author: person,
+  publisher: person,
+  blogPost: createNodeRef("https://example.com/blog/a#article"),
+  inLanguage: "en",
+  about: person,
+  keywords: createDefinedTermSchema({ name: "x" }),
+  isPartOf: site,
+  mainEntityOfPage: createNodeRef("https://example.com/blog"),
+});
+export const postInBlog = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  isPartOf: blog,
+});
+export const articleOnSite = createArticleSchema({
+  "@type": "Article",
+  headline: "h",
+  datePublished: "d",
+  isPartOf: site,
+});
+export const blogOfOnePost = createBlogSchema({
+  name: "x",
+  image: "https://example.com/a.jpg",
+  author: organization,
+  blogPost: postInBlog,
+  keywords: "a, b",
+  isPartOf: createNodeRef("https://example.com/#website"),
+  mainEntityOfPage: createCollectionPageSchema({
+    name: "x",
+    url: "https://example.com/blog",
+    mainEntity: createItemListSchema([]),
+    about: blog,
+  }),
+});
+export const blogAtUrl = createBlogSchema({
+  name: "x",
+  mainEntityOfPage: "https://example.com/blog",
 });

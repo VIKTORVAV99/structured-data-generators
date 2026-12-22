@@ -1,6 +1,7 @@
 export * from "./aggregate-offer.js";
 export * from "./aggregate-rating.js";
 export * from "./article.js";
+export * from "./blog.js";
 export * from "./brand.js";
 export * from "./breadcrumb-list.js";
 export * from "./collection-page.js";

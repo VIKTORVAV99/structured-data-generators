@@ -4,6 +4,7 @@ import {
   createAggregateOfferSchema,
   createAggregateRatingSchema,
   createArticleSchema,
+  createBlogSchema,
   createBrandSchema,
   createBreadcrumbListSchema,
   createCollectionPageRefSchema,
@@ -1021,6 +1022,51 @@ describe("Event, VirtualLocation and Place options keep the caller's key order",
         }),
       ),
       '{"@type":"Event","@id":"https://example.com/meetup#event","name":"Example Meetup","description":"Talks about examples","url":"https://example.com/meetup","image":["https://example.com/1.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/2.jpg"}],"startDate":"2026-09-18T19:00:00+01:00","endDate":"2026-09-18T22:00:00+01:00","doorTime":"2026-09-18T18:30:00+01:00","duration":"PT3H","previousStartDate":["2026-06-18","2026-07-18"],"eventStatus":["https://schema.org/EventRescheduled","https://schema.org/EventMovedOnline"],"eventAttendanceMode":"https://schema.org/MixedEventAttendanceMode","location":[{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}},{"@type":"PostalAddress","streetAddress":"1 Example Street"},{"@type":"VirtualLocation","url":"https://example.com/live"},"The roof terrace"],"organizer":{"@type":"Organization","name":"Org"},"performer":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Band"}],"sponsor":{"@type":"Person","name":"Charles"},"offers":[{"@type":"Offer","price":25},{"@type":"AggregateOffer","highPrice":50,"lowPrice":10}],"inLanguage":["en","sv"],"isAccessibleForFree":false,"maximumAttendeeCapacity":120,"superEvent":{"@type":"Festival","name":"Example Week"},"subEvent":[{"@type":"Event","name":"Opening talk"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.8,"ratingCount":31},"review":[{"@type":"Review","reviewBody":"Good talks"}],"sameAs":["https://www.wikidata.org/wiki/Q3"]}',
+    );
+  });
+});
+
+describe("Blog keeps the caller's key order", () => {
+  it("createBlogSchema with every field", () => {
+    assert.equal(
+      JSON.stringify(
+        createBlogSchema({
+          url: "https://example.com/blog",
+          "@id": "https://example.com/#blog",
+          name: "Example Blog",
+          description: "Posts about examples",
+          isPartOf: createWebSiteSchema({
+            "@id": "https://example.com/#website",
+            name: "Example",
+            url: "https://example.com",
+          }),
+          image: [
+            "https://example.com/1.jpg",
+            createImageObjectSchema({ contentUrl: "https://example.com/2.jpg" }),
+          ],
+          author: [createPersonSchema({ name: "Ada" }), createOrganizationSchema({ name: "Org" })],
+          publisher: createOrganizationSchema({ name: "Org" }),
+          blogPost: [
+            createArticleSchema({
+              headline: "Title",
+              datePublished: "2026-07-20",
+              url: "https://example.com/blog/title",
+            }),
+            createNodeRef("https://example.com/blog/other#article"),
+          ],
+          inLanguage: ["en", "sv"],
+          dateModified: "2026-07-22",
+          datePublished: "2026-01-01",
+          about: [
+            createDefinedTermSchema({ name: "TypeScript" }),
+            createNodeRef("https://example.com/#person"),
+          ],
+          keywords: ["seo", createDefinedTermSchema({ name: "JSON-LD" })],
+          mainEntityOfPage: createWebPageSchema({ "@id": "https://example.com/blog" }),
+          sameAs: ["https://www.wikidata.org/wiki/Q4"],
+        }),
+      ),
+      '{"@type":"Blog","url":"https://example.com/blog","@id":"https://example.com/#blog","name":"Example Blog","description":"Posts about examples","isPartOf":{"@type":"WebSite","@id":"https://example.com/#website","name":"Example","url":"https://example.com"},"image":["https://example.com/1.jpg",{"@type":"ImageObject","contentUrl":"https://example.com/2.jpg"}],"author":[{"@type":"Person","name":"Ada"},{"@type":"Organization","name":"Org"}],"publisher":{"@type":"Organization","name":"Org"},"blogPost":[{"@type":"BlogPosting","headline":"Title","datePublished":"2026-07-20","url":"https://example.com/blog/title"},{"@id":"https://example.com/blog/other#article"}],"inLanguage":["en","sv"],"dateModified":"2026-07-22","datePublished":"2026-01-01","about":[{"@type":"DefinedTerm","name":"TypeScript"},{"@id":"https://example.com/#person"}],"keywords":["seo",{"@type":"DefinedTerm","name":"JSON-LD"}],"mainEntityOfPage":{"@type":"WebPage","@id":"https://example.com/blog"},"sameAs":["https://www.wikidata.org/wiki/Q4"]}',
     );
   });
 });
