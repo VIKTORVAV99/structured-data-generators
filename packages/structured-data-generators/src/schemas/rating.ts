@@ -30,7 +30,6 @@ export interface RatingSchema {
  * const rating = createRatingSchema({ ratingValue: 4, bestRating: 5, worstRating: 1 });
  * ```
  *
- * @see {@link createReviewSchema}, which takes a rating as `reviewRating`
  * @see {@link createAggregateRatingSchema} for the average of many ratings
  *
  * @category Offers & reviews

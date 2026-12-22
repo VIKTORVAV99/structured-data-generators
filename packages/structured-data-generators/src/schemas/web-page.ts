@@ -81,7 +81,6 @@ export interface WebPageSchema {
  * ```
  *
  * @see {@link createWebSiteSchema} for the site the page belongs to
- * @see {@link createArticleSchema}, which takes a page as `mainEntityOfPage`
  * @see {@link createBreadcrumbListSchema} for the trail to the page
  * @see {@link createImageObjectSchema} for the page's primary image
  *

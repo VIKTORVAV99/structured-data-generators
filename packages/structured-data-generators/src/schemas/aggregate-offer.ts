@@ -89,8 +89,6 @@ export interface AggregateOfferSchema extends Omit<OfferSchema, "@type" | "price
  * ```
  *
  * @see {@link createOfferSchema} for a single offer
- * @see {@link createProductSchema}, {@link createSoftwareApplicationSchema} and
- * {@link createEventSchema}, which take it as `offers`
  *
  * @category Offers & reviews
  */

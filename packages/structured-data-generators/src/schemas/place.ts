@@ -49,9 +49,6 @@ export interface PlaceSchema {
  *
  * @see {@link createPostalAddressSchema} for the place's address
  * @see {@link createCountrySchema} when only the country is known
- * @see {@link createEventSchema}, {@link createOrganizationSchema} and
- * {@link createEducationalOrganizationSchema}, which take a place as `location`
- * @see {@link createPersonSchema}, which takes a place as `homeLocation` or `birthPlace`
  * @see {@link createVirtualLocationSchema} for somewhere online
  *
  * @category Organization

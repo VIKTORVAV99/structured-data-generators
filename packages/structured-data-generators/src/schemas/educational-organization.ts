@@ -29,8 +29,6 @@ export interface EducationalOrganizationSchema extends Omit<OrganizationSchema, 
  * {@link createCollegeOrUniversitySchema} and {@link createHighSchoolSchema} take the same fields;
  * only `@type` differs. Pick the most specific one.
  *
- * Use it as a person's `alumniOf` or a credential's `recognizedBy`.
- *
  * @example
  * ```ts
  * const academy = createEducationalOrganizationSchema({
@@ -79,8 +77,6 @@ export interface CollegeOrUniversitySchema extends Omit<EducationalOrganizationS
  * {@link createEducationalOrganizationSchema} and {@link createHighSchoolSchema} take the same
  * fields; only `@type` differs.
  *
- * Use it as a person's `alumniOf` or a credential's `recognizedBy`.
- *
  * @example
  * ```ts
  * const university = createCollegeOrUniversitySchema({
@@ -92,7 +88,6 @@ export interface CollegeOrUniversitySchema extends Omit<EducationalOrganizationS
  * ```
  *
  * @see {@link createEducationalCredentialSchema} for a degree it awards
- * @see {@link createPersonSchema}, which takes it as `alumniOf`
  * @see {@link createEducationalOrganizationSchema} for other kinds of school
  *
  * @category Education
@@ -130,8 +125,6 @@ export interface HighSchoolSchema extends Omit<EducationalOrganizationSchema, "@
  * {@link createEducationalOrganizationSchema} and {@link createCollegeOrUniversitySchema} take the
  * same fields; only `@type` differs.
  *
- * Use it as a person's `alumniOf` or a diploma's `recognizedBy`.
- *
  * @example
  * ```ts
  * const school = createHighSchoolSchema({
@@ -141,7 +134,6 @@ export interface HighSchoolSchema extends Omit<EducationalOrganizationSchema, "@
  * ```
  *
  * @see {@link createEducationalCredentialSchema} for a diploma it awards
- * @see {@link createPersonSchema}, which takes it as `alumniOf`
  * @see {@link createEducationalOrganizationSchema} for other kinds of school
  *
  * @category Education

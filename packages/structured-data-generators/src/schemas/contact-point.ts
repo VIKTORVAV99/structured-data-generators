@@ -55,7 +55,6 @@ export interface ContactPointSchema {
  * });
  * ```
  *
- * @see {@link createOrganizationSchema}, which takes contact points as `contactPoint`
  * @see {@link createCountrySchema} and {@link createPlaceSchema} for an `areaServed` node
  *
  * @category Organization

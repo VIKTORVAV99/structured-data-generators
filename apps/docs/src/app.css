@@ -112,6 +112,8 @@
   background-color: var(--color-surface-800);
   border-radius: var(--radius-sm);
   padding: 0.125rem 0.375rem;
+  /* A URL longer than the line, such as an example `@id`, breaks instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 .prose pre {
@@ -156,15 +158,29 @@
 }
 
 /* A factory's fields table holds long identifiers (mainEntityOfPage,
-   EducationalOrganizationSchema), which must never break mid-word. Four columns don't fit a
-   phone, so there each row stacks: the name, then its type and whether it's required, then the
-   description. */
-.prose table.fields td:first-child,
-.prose table.fields td:nth-child(2) code {
+   EducationalOrganizationSchema), which must never break mid-word. The type column makes room for
+   the longest of them and no more, so no type can push the table past its page column. The
+   description gives way first: `anywhere` lets it get narrower than the URLs in it. */
+.prose table.fields td:first-child {
   white-space: nowrap;
 }
 
-@media (width < 40rem) {
+.prose table.fields td:nth-child(2) code {
+  display: inline-block;
+  width: max-content;
+  max-width: 16rem;
+  line-height: 1.2;
+  /* A link's underline doesn't reach into an inline block. */
+  text-decoration: inherit;
+}
+
+.prose table.fields td:nth-child(4) code {
+  overflow-wrap: anywhere;
+}
+
+/* Four columns don't fit a phone or a small tablet, so there each row stacks: the name, then its type
+   and whether it's required, then the description. */
+@media (width < 48rem) {
   .prose table.fields thead {
     display: none;
   }
@@ -193,6 +209,17 @@
   .prose table.fields td:nth-child(4) {
     margin-top: var(--spacing);
   }
+}
+
+/* The fields table links to these headings, which would otherwise land under the sticky header. */
+.prose h3[id] {
+  scroll-margin-top: calc(var(--spacing) * 20);
+}
+
+/* The values a named type allows, in two columns where a full schema.org URL fits in one. */
+.prose ul.values {
+  columns: 22rem;
+  font-size: var(--text-sm);
 }
 
 .prose blockquote {

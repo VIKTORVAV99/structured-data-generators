@@ -40,7 +40,6 @@ export interface EmployeeRoleSchema {
  * });
  * ```
  *
- * @see {@link createPersonSchema}, whose `worksFor` takes the role
  * @see {@link createOrganizationSchema} for the employer
  *
  * @category Person

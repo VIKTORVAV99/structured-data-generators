@@ -34,6 +34,14 @@ export interface ApiInput {
   fields: ApiField[];
 }
 
+/** A named type made only of string literals, such as `ItemAvailability`. */
+export interface ApiValueType {
+  /** Also the `id` of its list, which the fields table links to. */
+  name: string;
+  descriptionHtml: string;
+  values: string[];
+}
+
 /** A factory's page. */
 export interface ApiPage {
   /** The route's `[category]` param. */
@@ -47,9 +55,13 @@ export interface ApiPage {
   signatureHtml: string;
   /** One per signature: a factory has several when it is overloaded. */
   inputs: ApiInput[];
+  /** The named types in `inputs` whose values the page lists below the tables. */
+  valueTypes: ApiValueType[];
   exampleHtml: string;
   outputHtml: string;
   remarksHtml: string;
+  /** Which fields of which factories take what this factory returns. */
+  usedByHtml: string;
   seeHtml: string;
 }
 
