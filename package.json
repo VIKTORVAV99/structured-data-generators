@@ -17,7 +17,7 @@
     "deploy:docs": "npm run deploy -w docs"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
+    "@arethetypeswrong/cli": "^0.18.6",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.97.0",
     "publint": "^0.3.25",
