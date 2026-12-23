@@ -53,3 +53,12 @@ Anywhere else, it's a plain string. Interpolate it into whatever produces your H
 ## Check your work
 
 Paste a rendered page into the [validation tools](/docs/validation) to confirm search engines read what you meant to say.
+
+## Versioning
+
+The package is still 0.x. Two things to know before you update:
+
+- <strong>Output:</strong> existing calls keep emitting the same bytes, unless a release note says otherwise.
+- <strong>Types:</strong> a minor release can add schema types, members of the `@type` lists and `Any…Schema` unions, and optional fields. If your code switches on `@type`, keep a `default`.
+
+The [release notes](https://github.com/VIKTORVAV99/structured-data-generators/releases) are the changelog.
