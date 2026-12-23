@@ -56,9 +56,6 @@ Paste a rendered page into the [validation tools](/docs/validation) to confirm s
 
 ## Versioning
 
-The package is still 0.x. Two things to know before you update:
+This package follows [semantic versioning](https://semver.org). From 1.0.0 on, only major versions (x.0.0) can contain breaking changes. Until then, any 0.x version can contain them, including patch versions.
 
-- <strong>Output:</strong> existing calls keep emitting the same bytes, unless a release note says otherwise.
-- <strong>Types:</strong> a minor release can add schema types, members of the `@type` lists and `Any…Schema` unions, and optional fields. If your code switches on `@type`, keep a `default`.
-
-The [release notes](https://github.com/VIKTORVAV99/structured-data-generators/releases) are the changelog.
+The [release notes](https://github.com/VIKTORVAV99/structured-data-generators/releases) list the changes in each version.
