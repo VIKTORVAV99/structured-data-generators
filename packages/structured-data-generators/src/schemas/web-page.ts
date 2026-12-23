@@ -81,8 +81,8 @@ export interface WebPageSchema {
  * the page's breadcrumbs.
  *
  * @remarks
- * For `isPartOf`, pass a slim site with just `@id`, `name` and `url` when the full node lives on
- * another page. When the site is in the same graph, {@link createNodeRef} is enough.
+ * For `isPartOf`, call {@link createWebSiteSchema} with just an `@id`, a `name` and a `url` when the
+ * full site lives on another page. When it is in the same graph, {@link createNodeRef} is enough.
  *
  * @example
  * ```ts

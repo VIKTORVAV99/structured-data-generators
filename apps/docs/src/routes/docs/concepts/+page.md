@@ -47,7 +47,7 @@ const article = createArticleSchema({
 });
 ```
 
-A consumer resolves the reference to the full node when both are in the same page's graph. Across pages the `@id` still names the same entity, but a consumer that reads each page on its own won't fetch the node from the page that declares it. Where it needs more than the identity, such as the `author` of an article, pass a slim node carrying the `@id` plus `name` and `url`. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
+A consumer resolves the reference to the full node when both are in the same page's graph. Across pages the `@id` still names the same entity, but a consumer that reads each page on its own won't fetch the node from the page that declares it. Where it needs more than the identity, such as the `author` of an article, pass a slim node instead: call its factory with just the `@id`, `name` and `url`. The factory adds the `@type`, and an object with those fields but no `@type` is a type error. See [Person entity graph](/docs/recipes/person-graph) for the full pattern.
 
 ## Why the serializer escapes
 

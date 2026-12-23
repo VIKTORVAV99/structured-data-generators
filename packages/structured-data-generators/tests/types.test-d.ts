@@ -7,6 +7,7 @@ import {
   createBlogSchema,
   createBrandSchema,
   createBreadcrumbListSchema,
+  createCollectionPageRefSchema,
   createCollectionPageSchema,
   createCollegeOrUniversitySchema,
   createContactPointSchema,
@@ -690,9 +691,40 @@ export const referencingProduct = createProductSchema({
 export const authorOfWrongType = createArticleSchema({
   headline: "h",
   datePublished: "d",
-  // @ts-expect-error: a node of the wrong type is still rejected, although it has an "@id" field
-  author: eventAtPlace,
+  // @ts-expect-error: a page isn't an author, and its required "@id" doesn't make it a reference
+  author: createWebPageSchema({ "@id": "https://example.com/#page", url: "https://example.com" }),
 });
+export const authorWithoutType = createArticleSchema({
+  headline: "h",
+  datePublished: "d",
+  // @ts-expect-error: a node needs its "@type", and a reference has no name or url
+  author: { "@id": "https://example.com/#ada", name: "Ada", url: "https://example.com" },
+});
+
+// No node passes as a reference, even one whose "@id" is set. The error names the types that do.
+export type NodesAsReferences = None<Extract<AnyNode & { "@id": string }, NodeRefSchema>["@type"]>;
+
+// A reference can say what type it refers to, and an interface can extend it
+interface LabelledSiteRef extends NodeRefSchema {
+  "@type": "WebSite";
+  label: string;
+}
+declare const siteRef: LabelledSiteRef;
+export const pageOfReferences = createWebPageSchema({
+  "@id": "u",
+  isPartOf: [
+    ref,
+    siteRef,
+    { "@id": "https://example.com/#website" },
+    { "@type": "WebSite", "@id": "https://example.com/#website" },
+    createCollectionPageRefSchema("https://example.com/blog"),
+  ],
+});
+
+// An `in` check on "@type" tells a node from a reference
+declare const nodeOrReference: StructuredDataSchema | NodeRefSchema;
+export const onlyNode: StructuredDataSchema | undefined =
+  "@type" in nodeOrReference ? nodeOrReference : undefined;
 
 // These fields take several values, because schema.org's property makes sense more than once. One type
 // per property is enough: `UnevenFields` holds the others to it.
