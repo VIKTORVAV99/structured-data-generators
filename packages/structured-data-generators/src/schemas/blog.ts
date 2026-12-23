@@ -72,10 +72,10 @@ export interface BlogSchema {
    */
   mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
-   * Pages that [unambiguously identify](https://schema.org/sameAs) the blog, such as its Wikidata
-   * entry.
+   * One or more pages that [unambiguously identify](https://schema.org/sameAs) the blog, such as its
+   * Wikidata entry.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
 }
 
 /**

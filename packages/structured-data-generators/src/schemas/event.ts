@@ -153,10 +153,10 @@ export interface EventSchema {
   /** One or more [reviews](https://schema.org/review) of the event. */
   review?: ProductSchema["review"];
   /**
-   * Pages that [unambiguously identify](https://schema.org/sameAs) the event, such as its Wikidata
-   * entry.
+   * One or more pages that [unambiguously identify](https://schema.org/sameAs) the event, such as its
+   * Wikidata entry.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
 }
 
 /**

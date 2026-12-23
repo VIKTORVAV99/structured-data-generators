@@ -72,8 +72,8 @@ export interface OrganizationSchema {
   aggregateRating?: ProductSchema["aggregateRating"];
   /** One or more [reviews](https://schema.org/review) of the organization. */
   review?: ProductSchema["review"];
-  /** Pages that unambiguously identify the organization, such as its Wikidata entry. */
-  sameAs?: string[];
+  /** One or more pages that unambiguously identify the organization, such as its Wikidata entry. */
+  sameAs?: string | string[];
 }
 
 /**

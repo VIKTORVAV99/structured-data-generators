@@ -21,10 +21,10 @@ export interface BrandSchema {
   /** The brand's [slogan](https://schema.org/slogan) or motto. */
   slogan?: string;
   /**
-   * Pages that [unambiguously identify](https://schema.org/sameAs) the brand, such as its Wikidata
-   * entry.
+   * One or more pages that [unambiguously identify](https://schema.org/sameAs) the brand, such as its
+   * Wikidata entry.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
 }
 
 /**

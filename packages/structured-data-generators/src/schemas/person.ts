@@ -59,8 +59,15 @@ export interface PersonSchema {
     | Array<string | AnyPlaceSchema | AnyContactPointSchema | NodeRefSchema>;
   /** Where the person was born. */
   birthPlace?: AnyPlaceSchema | NodeRefSchema;
-  /** The person's [job title](https://schema.org/jobTitle), as text or a {@link DefinedTermSchema}. */
-  jobTitle?: string | DefinedTermSchema | NodeRefSchema;
+  /**
+   * One or more [job titles](https://schema.org/jobTitle) the person has, as text or
+   * {@link DefinedTermSchema} nodes.
+   */
+  jobTitle?:
+    | string
+    | DefinedTermSchema
+    | NodeRefSchema
+    | Array<string | DefinedTermSchema | NodeRefSchema>;
   /** A short bio. */
   description?: string;
   /** Languages the person knows, as language names or IETF BCP 47 codes. */
@@ -88,8 +95,11 @@ export interface PersonSchema {
     | EducationalCredentialSchema
     | NodeRefSchema
     | Array<EducationalCredentialSchema | NodeRefSchema>;
-  /** Pages that unambiguously identify the person, such as social profiles or a Wikidata entry. */
-  sameAs?: string[];
+  /**
+   * One or more pages that unambiguously identify the person, such as social profiles or a Wikidata
+   * entry.
+   */
+  sameAs?: string | string[];
   /**
    * One or more [identifiers](https://schema.org/identifier) for the person, as text or URLs, such
    * as an ORCID iD or the user ID of a profile.

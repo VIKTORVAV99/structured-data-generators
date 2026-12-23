@@ -80,9 +80,14 @@ export interface ProductSchema {
   material?: string | ProductSchema | NodeRefSchema | Array<string | ProductSchema | NodeRefSchema>;
   /**
    * The product's [size](https://schema.org/size), as text such as `"XL"` or `"32Wx34L"`, or a
-   * {@link DefinedTermSchema}.
+   * {@link DefinedTermSchema}. An array gives the same size in several systems, such as
+   * `["US 10", "EU 44"]`.
    */
-  size?: string | DefinedTermSchema | NodeRefSchema;
+  size?:
+    | string
+    | DefinedTermSchema
+    | NodeRefSchema
+    | Array<string | DefinedTermSchema | NodeRefSchema>;
   /** When the product was [released](https://schema.org/releaseDate), as an ISO 8601 date. */
   releaseDate?: string;
   /**
@@ -95,10 +100,10 @@ export interface ProductSchema {
   /** One or more [reviews](https://schema.org/review) of the product. */
   review?: ReviewSchema | NodeRefSchema | Array<ReviewSchema | NodeRefSchema>;
   /**
-   * Pages that [unambiguously identify](https://schema.org/sameAs) the product, such as its Wikidata
-   * entry.
+   * One or more pages that [unambiguously identify](https://schema.org/sameAs) the product, such as its
+   * Wikidata entry.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
 }
 
 /**

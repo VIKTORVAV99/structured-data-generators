@@ -145,6 +145,18 @@ export type UnreferencedFields = None<
   Exclude<FieldsWithoutReference, `${"ItemList" | "BreadcrumbList"}.itemListElement`>
 >;
 
+// A field that takes an array also takes one value. A list's `itemListElement` is the exception again.
+type ArrayOnlyFields<Node = AnyNode> = Node extends { "@type": string }
+  ? {
+      [Field in keyof Node & string]-?: [NonNullable<Node[Field]>] extends [readonly unknown[]]
+        ? `${Node["@type"]}.${Field}`
+        : never;
+    }[keyof Node & string]
+  : never;
+export type FieldsWithoutOneValue = None<
+  Exclude<ArrayOnlyFields, `${"ItemList" | "BreadcrumbList"}.itemListElement`>
+>;
+
 // A field takes the same values on every type that has it. The exception is `worksFor` on an
 // EmployeeRole, because a role has one employer.
 type ValueOf<Field extends PropertyKey, Node = AnyNode> = Node extends unknown
@@ -750,3 +762,13 @@ export const organizationWithOffices = createOrganizationSchema({
   location: [address, bar, "Remote"],
 });
 export const placeWithTwoAddresses = createPlaceSchema({ address: [address, "1 Example Street"] });
+export const personWithTwoJobs = createPersonSchema({
+  name: "x",
+  jobTitle: ["Mathematician", term, ref],
+});
+export const productInTwoSizes = createProductSchema({ name: "x", size: ["US 10", term, ref] });
+export const pageWithTwoEntities = createWebPageSchema({
+  "@id": "u",
+  // @ts-expect-error: schema.org reserves mainEntity for the primary entity, and about takes several
+  mainEntity: both,
+});
