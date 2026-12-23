@@ -61,6 +61,15 @@ Factories stamp `@type` and pass your options through verbatim: no hidden defaul
 - `toJsonLd` returns `"{}"` (and logs the error) if the schema cannot be stringified, so a bad node never breaks the page.
 - Set `inLanguage`, dates, and other locale-specific fields yourself. The factories add nothing behind your back.
 
+## Versioning
+
+The package is still 0.x. Two things to know before you update:
+
+- **Output:** existing calls keep emitting the same bytes, unless a release note says otherwise.
+- **Types:** a minor release can add schema types, members of the `@type` lists and `Any…Schema` unions, and optional fields. If your code switches on `@type`, keep a `default`.
+
+The [release notes](https://github.com/VIKTORVAV99/structured-data-generators/releases) are the changelog.
+
 ## Author
 
 Made by [Viktor Andersson](https://viktor.andersson.tech).

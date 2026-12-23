@@ -102,10 +102,10 @@ export interface SoftwareApplicationSchema {
   /** One or more [reviews](https://schema.org/review) of the app. */
   review?: ProductSchema["review"];
   /**
-   * Pages that [unambiguously identify](https://schema.org/sameAs) the app, such as its app store
-   * or Wikidata entries.
+   * One or more pages that [unambiguously identify](https://schema.org/sameAs) the app, such as its
+   * app store or Wikidata entries.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
   /**
    * What the app is [part of](https://schema.org/isPartOf), such as the suite it belongs to. It
    * takes any creative work, a reference to one, a URL, or an array of them.

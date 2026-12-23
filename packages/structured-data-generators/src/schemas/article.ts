@@ -109,8 +109,8 @@ export interface ArticleSchema {
  * Dates are ISO 8601 strings, and the factory does no date math. `timeRequired` is an ISO 8601
  * duration, such as `PT9M`.
  *
- * For `author` and `publisher` you can pass a full node, or a slim person with just `@id`, `name`
- * and `url` when the full node lives on another page. The same goes for the blog or site in
+ * `author` and `publisher` take a full node, or a slim one when the full node lives on another page:
+ * call its factory with just an `@id`, a `name` and a `url`. The same goes for the blog or site in
  * `isPartOf`. For a node in the same graph, {@link createNodeRef} is enough.
  *
  * @example

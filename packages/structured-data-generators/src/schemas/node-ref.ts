@@ -1,8 +1,21 @@
+import type { StructuredDataSchema } from "./structured-data-schema.js";
+
+/** The names of the fields that any member of a union of nodes has. */
+type FieldOf<Node> = Node extends unknown ? keyof Node : never;
+
+// `@type` stays allowed below. Forbidding it would reject `{ "@type": "WebSite", "@id": "..." }` and
+// stop `"@type" in node` from telling a node from a reference.
+
 /**
  * A bare `@id` reference to a node declared elsewhere in the graph, as built by
  * {@link createNodeRef}.
+ *
+ * It can't have any other field that a node has, except `@type`, so a node of the wrong type or an
+ * object with a missing `@type` doesn't pass as a reference.
  */
-export interface NodeRefSchema {
+export interface NodeRefSchema extends Partial<
+  Record<Exclude<FieldOf<StructuredDataSchema>, "@id" | "@type">, never>
+> {
   /** The referenced node's `@id`. */
   "@id": string;
 }
@@ -20,8 +33,9 @@ export interface NodeRefSchema {
  * Every field that takes a node also takes a reference to one.
  *
  * A consumer that reads a page on its own can only resolve a reference to a node on the same page.
- * To tell it more about a node on another page, pass a slim node with an `@id`, a `name` and a
- * `url`.
+ * To tell it more about a node on another page, pass a slim node instead: call the node's factory
+ * with just an `@id`, a `name` and a `url`. The factory adds the `@type`, which a node needs and a
+ * reference doesn't.
  *
  * @example
  * ```ts

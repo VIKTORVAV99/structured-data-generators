@@ -36,10 +36,10 @@ export interface SoftwareSourceCodeSchema {
   /** When the project last changed, as an ISO 8601 date. */
   dateModified?: string;
   /**
-   * Reference pages that unambiguously identify the project, such as its npm package page or
-   * GitHub repository. The official homepage belongs in `url`.
+   * One or more reference pages that unambiguously identify the project, such as its npm package page
+   * or GitHub repository. The official homepage belongs in `url`.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
   /**
    * What the project is [part of](https://schema.org/isPartOf), such as the larger project it
    * belongs to. It takes any creative work, a reference to one, a URL, or an array of them.

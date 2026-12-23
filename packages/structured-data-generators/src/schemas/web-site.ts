@@ -59,9 +59,9 @@ export interface WebSiteSchema {
  * @remarks
  * `inLanguage` takes an IETF BCP 47 language tag, such as `en` or `en-GB`.
  *
- * `author` and `publisher` take a full node, or a slim one with just `@id`, `name` and `url` when
- * the full node lives on another page. When it is in the same graph, {@link createNodeRef} is
- * enough.
+ * `author` and `publisher` take a full node, or a slim one when the full node lives on another page:
+ * call its factory with just an `@id`, a `name` and a `url`. When it is in the same graph,
+ * {@link createNodeRef} is enough.
  *
  * Google's [site names](https://developers.google.com/search/docs/appearance/site-names) read
  * `name` and `alternateName` from the home page's `WebSite` node.

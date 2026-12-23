@@ -72,10 +72,10 @@ export interface BlogSchema {
    */
   mainEntityOfPage?: WebPageSchema["isPartOf"];
   /**
-   * Pages that [unambiguously identify](https://schema.org/sameAs) the blog, such as its Wikidata
-   * entry.
+   * One or more pages that [unambiguously identify](https://schema.org/sameAs) the blog, such as its
+   * Wikidata entry.
    */
-  sameAs?: string[];
+  sameAs?: string | string[];
 }
 
 /**
@@ -83,9 +83,9 @@ export interface BlogSchema {
  * author, its posts and the site it is part of.
  *
  * @remarks
- * A post's page can name its blog without repeating it: pass a slim blog with just `@id`, `name` and
- * `url` as the post's `isPartOf`. A consumer that reads the page on its own then still knows which
- * blog the post is part of.
+ * A post's page can name its blog without repeating it: call this factory with just an `@id`, a
+ * `name` and a `url`, and pass the result as the post's `isPartOf`. A consumer that reads the page on
+ * its own then still knows which blog the post is part of.
  *
  * A `Blog` is a [`CreativeWork`](https://schema.org/CreativeWork), not a
  * [`WebPage`](https://schema.org/WebPage). The page that lists its posts is a separate
