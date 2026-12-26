@@ -29,7 +29,7 @@
     "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "typedoc": "^0.28.20",
-    "typescript": "~6.0.3",
+    "typescript": "~7.1.2",
     "vite": "^8.4.4"
   }
 }
