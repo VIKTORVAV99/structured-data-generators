@@ -24,7 +24,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "marked": "^18.4.1",
     "mdsvex": "^1.2.0",
-    "shiki": "^4.6.1",
+    "shiki": "^4.8.2",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
